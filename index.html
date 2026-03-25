@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>NYC Building Dashboard</title>
+<title>Energy.Watch - NYC Building Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -212,11 +212,8 @@ details summary{font-size:12px;color:#6a8e4e;cursor:pointer;padding:4px 0;user-s
     <h1>NYC Building Data Dashboard</h1>
     <p>Search by address, BBL, or BIN to view DOB violations, LL84 energy benchmarking, LL95 energy grades, and LL97 carbon emissions from NYC Open Data.</p>
     <div class="quick-btns">
-      <button class="qb" onclick="quickSearch('285 Fulton St, Manhattan','address')">
-        <div class="ql">Address</div><div class="qv">285 Fulton St, Manhattan</div>
-      </button>
-      <button class="qb" onclick="quickSearch('11 MetroTech Center, Brooklyn','address')">
-        <div class="ql">Address</div><div class="qv">11 MetroTech Center, Brooklyn</div>
+      <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
+        <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
       </button>
       <button class="qb" onclick="quickSearch('1000477501','bbl')">
         <div class="ql">BBL</div><div class="qv">1000477501</div>
@@ -1024,7 +1021,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,comp
   const G=gstyle(grade)
 
   document.getElementById('results').innerHTML=`
-    <div style="display:grid;grid-template-columns:2fr 2fr 2fr 2fr;gap:10px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:2fr 3fr 2fr 1fr;gap:10px;margin-bottom:16px">
       <div class="stat" style="background:${openV>0||civilPenaltyTotal>0?'#fef2f2':'#f9fafb'};border:1px solid ${openV>0||civilPenaltyTotal>0?'#fecaca':'#e5e7eb'}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div><div class="stat-label">Open Violations (Energy)</div><div class="stat-val" style="color:${openV>0?'#991b1b':'#111'}">${openV}</div><div class="stat-sub">${violations.length} total</div></div>
