@@ -1043,7 +1043,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,comp
           <div style="text-align:right"><div class="stat-label">LL95 grade${L84?` (${L84.report_year})`:''}</div><div class="stat-val" style="color:${G.tx}">${grade}</div><div class="stat-sub" style="color:${G.tx};opacity:.7">${L84?'Based on score':''}</div></div>
         </div>
       </div>
-      <div class="stat" id="ll97-penalty-stat" style="${ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''}"><div class="stat-label">LL97 Penalty (2024–2029)</div><div class="stat-val" style="color:${ll97Penalty2024>0?'#991b1b':'#059669'};font-size:${ll97Penalty2024>0?'14px':'19px'}">${ll97Penalty2024===null?'N/A':ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr':'No penalty'}</div><div class="stat-sub">${ll97Penalty2024>0?'Est. annual fine':L84?'Under threshold':''}</div></div>
+      <div class="stat" id="ll97-penalty-stat" style="${ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''}"><div class="stat-label">LL97 Penalty<br>(2024–2029)</div><div class="stat-val" style="color:${ll97Penalty2024>0?'#991b1b':'#059669'};font-size:${ll97Penalty2024>0?'14px':'19px'}">${ll97Penalty2024===null?'N/A':ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr':'No penalty'}</div><div class="stat-sub">${ll97Penalty2024>0?'Est. annual fine':L84?'Under threshold':''}</div></div>
     </div>
     <div class="map-info-grid">
       <div class="card">
@@ -1445,6 +1445,9 @@ function rLL84(ll84){
               const dataRows = [
                 ['Natural Gas (kBtu)',        'natural_gas_use_kbtu'],
                 ['Electricity (kWh)',          'electricity_use_grid_purchase'],
+                ['Steam (kBtu)',               'district_steam_use_kbtu'],
+                ['Fuel Oil #2 (kBtu)',         'fuel_oil_2_use_kbtu'],
+                ['Fuel Oil #4 (kBtu)',         'fuel_oil_4_use_kbtu'],
                 ['Total GHG (mtCO₂e)',         'total_location_based_ghg'],
                 ['Direct GHG (mtCO₂e)',        'direct_ghg_emissions_metric'],
                 ['Indirect GHG (mtCO₂e)',      'indirect_location_based_ghg'],
