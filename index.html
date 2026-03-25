@@ -98,8 +98,7 @@ details summary{font-size:12px;color:#6a8e4e;cursor:pointer;padding:4px 0;user-s
   #ll97-chart-wrap{height:350px!important;page-break-inside:avoid}
   #ll97-chart-wrap canvas{height:350px!important}
   header,.print-btn,#action-btns,.gate-bar,#empty,#debug-panel,.search-wrap,.mode-tabs,.boro-hint,.how,.quick-btns,.footer{display:none!important}
-  #print-footer{display:flex!important}
-  main{padding-bottom:48px!important}
+  #print-footer{display:flex!important;page-break-inside:avoid}
   body{background:#fff;font-size:12px}
   main{max-width:100%;padding:0}
   .card{break-inside:avoid;border:1px solid #e5e7eb;border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:none}
@@ -190,22 +189,6 @@ details summary{font-size:12px;color:#6a8e4e;cursor:pointer;padding:4px 0;user-s
   </div>
 </header>
 
-<div id="print-footer" style="display:none;position:fixed;bottom:0;left:0;right:0;padding:10px 15mm;border-top:2px solid #e5e7eb;background:#fff;flex-direction:row;justify-content:space-between;align-items:center;gap:12px">
-  <!-- Left: logo + brand -->
-  <div style="display:flex;align-items:center;gap:12px;min-width:200px">
-    <img src="/logo.png?v=2" style="height:36px;width:auto" alt="EnergyWatch.NYC"/>
-    <div>
-      <div style="font-size:14px;font-weight:700;color:#1e3a5f;line-height:1.2">By Energy.Watch</div>
-      <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
-    </div>
-  </div>
-  <!-- Center: report title -->
-  <div style="text-align:center;flex:1">
-    <div style="font-size:13px;font-weight:600;color:#374151">Energy &amp; Compliance Report</div>
-  </div>
-  <!-- Right: address + BBL + BIN -->
-  <div id="print-footer-info" style="text-align:right;font-size:11px;color:#6b7280;line-height:1.6;min-width:200px"></div>
-</div>
 <main>
   <div id="empty" class="empty">
     <div class="empty-icon"><img src="/logo.png?v=2" style="height:80px;width:auto" alt="EnergyWatch.NYC"/></div>
@@ -233,6 +216,23 @@ details summary{font-size:12px;color:#6a8e4e;cursor:pointer;padding:4px 0;user-s
   </div>
   <div id="results" style="display:none"></div>
 </main>
+
+<div id="print-footer" style="display:none;padding:12px 0 0;margin-top:24px;border-top:2px solid #e5e7eb;background:#fff;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact">
+  <!-- Left: logo + brand -->
+  <div style="display:flex;align-items:center;gap:12px;min-width:200px">
+    <img src="/logo.png?v=2" style="height:36px;width:auto" alt="EnergyWatch.NYC"/>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#1e3a5f;line-height:1.2">By Energy.Watch</div>
+      <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
+    </div>
+  </div>
+  <!-- Center: report title -->
+  <div style="text-align:center;flex:1">
+    <div style="font-size:13px;font-weight:600;color:#374151">Energy &amp; Compliance Report</div>
+  </div>
+  <!-- Right: address + BBL + BIN -->
+  <div id="print-footer-info" style="text-align:right;font-size:11px;color:#6b7280;line-height:1.6;min-width:200px"></div>
+</div>
 
 <script>
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzocj0YSU4Fij8eTrcb7zg8Z4He4nqcoxGppOi1x3D-SfeP7KL2o6XvCPy5KY8cyn-R/exec'
