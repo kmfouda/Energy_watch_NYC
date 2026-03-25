@@ -253,16 +253,15 @@ function unlockReport(){
   const role=document.getElementById('gate-role').value
   if(!email||!role)return
   userEmail=email
+  userRole=role
   sessionStorage.setItem('nycdb_email',email)
-  // Log email entry with role
+  // Log report unlock with role
   try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
-    action:'email_entry',
+    action:'Unlocked Report',
     email:userEmail,
-    role:role,
+    role:userRole,
     searchType:mode,
-    searchValue:document.getElementById('q').value.trim(),
-    address:window._printAddress||'',
-    borough:''
+    address:window._printAddress||document.getElementById('q').value.trim()
   })}).catch(()=>{})}catch(e){}
   document.getElementById('full-report').style.display='block'
   // Populate print footer with building info
@@ -293,8 +292,8 @@ function printAndLog(){
     try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
       action:'Print',
       email:userEmail,
-      address:window._printAddress||'',
-      borough:''
+      role:userRole,
+      address:window._printAddress||document.getElementById('q').value.trim()
     })}).catch(()=>{})}catch(e){}
   }
   window.print()
@@ -303,13 +302,12 @@ function printAndLog(){
 function seekHelp(){
   if(userEmail){
     try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
-      action:'SeekHelp',
+      action:'Contact',
       email:userEmail,
-      address:window._printAddress||'',
-      borough:''
+      role:userRole,
+      address:window._printAddress||document.getElementById('q').value.trim()
     })}).catch(()=>{})}catch(e){}
   }
-  // Same mailto as contact expert
   _openExpertEmail()
 }
 
@@ -318,8 +316,8 @@ function contactExpert(){
     try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
       action:'Contact',
       email:userEmail,
-      address:window._printAddress||'',
-      borough:''
+      role:userRole,
+      address:window._printAddress||document.getElementById('q').value.trim()
     })}).catch(()=>{})}catch(e){}
   }
   _openExpertEmail()
@@ -373,17 +371,17 @@ function logSearch(searchType, searchValue, address, borough){
     fetch(SHEET_URL,{
       method:'POST',
       body:JSON.stringify({
+        action:'Search',
         email:userEmail,
+        role:userRole,
         searchType,
-        searchValue,
-        address:address||'',
-        borough:borough||''
+        address:address||(borough?searchValue+', '+borough:searchValue)||''
       })
-    }).catch(()=>{})  // silent fail — never block the UI
+    }).catch(()=>{})
   }catch(e){}
 }
 
-let mode='address', leafMap=null, euiChart=null, scoreChart=null
+let mode='address', leafMap=null, euiChart=null, scoreChart=null, userRole=''
 
 const HINTS = {
   address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
