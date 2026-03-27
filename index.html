@@ -71,7 +71,7 @@ header{
 
 /* ── Search ── */
 .search-wrap{flex:1;min-width:260px;max-width:640px}
-.mode-tabs{display:flex;gap:2px;margin-bottom:6px}
+.mode-tabs{display:flex;gap:2px;margin-top:6px}
 .mode-btn{
   padding:4px 14px;border-radius:var(--radius-sm);border:1px solid transparent;
   cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
@@ -473,11 +473,6 @@ details summary{
   <div class="logo"><a href="/" style="display:flex;align-items:center"><img src="/logo.png?v=5" style="height:60px;width:auto" alt="EnergyWatch.NYC"/></a></div>
   
   <div class="search-wrap">
-    <div class="mode-tabs">
-      <button class="mode-btn active" onclick="setMode('address')">Address</button>
-      <button class="mode-btn" onclick="setMode('bbl')">BBL</button>
-      <button class="mode-btn" onclick="setMode('bin')">BIN</button>
-    </div>
     <div class="search-row">
       <div class="ac-wrap" style="flex:1">
         <input id="q" class="search-input" style="width:100%" placeholder="e.g. 285 Fulton St, Manhattan"
@@ -485,6 +480,11 @@ details summary{
         <div id="ac-list" class="ac-list" style="display:none"></div>
       </div>
       <button class="search-btn" id="sbtn" onclick="doSearch()">Search</button>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" onclick="setMode('address')">Address</button>
+      <button class="mode-btn" onclick="setMode('bbl')">BBL</button>
+      <button class="mode-btn" onclick="setMode('bin')">BIN</button>
     </div>
     <div class="boro-hint" id="hint">Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island</div>
   </div>
