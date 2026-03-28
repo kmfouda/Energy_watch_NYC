@@ -366,6 +366,10 @@ details summary{
   details summary{display:none}
   details>*{display:block}
   canvas{max-width:100%}
+  /* Map: hide the iframe (doesn't print), show the static image instead */
+  .map-screen-iframe{display:none!important}
+  .map-print-img{display:block!important;width:100%!important;height:auto!important;max-height:280px;object-fit:cover;border-radius:8px}
+  #map{height:auto!important}
   .ll84-section{break-before:page}
   .ll95-section{break-before:page}
   .violations-section{break-inside:avoid;break-before:avoid}
@@ -1532,15 +1536,20 @@ function renderMapIframe(container, lat, lng, label){
   const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
   const d = 0.003
   const bbox = `${lng-d},${lat-d*0.7},${lng+d},${lat+d*0.7}`
+  // Static map image used only for printing (iframes don't print reliably)
+  const staticMapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=15&size=640x300&maptype=mapnik&markers=${lat},${lng},ol-marker`
   container.style.position = 'relative'
   container.innerHTML = `
-    <iframe
+    <iframe class="map-screen-iframe"
       src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}"
       style="width:100%;height:100%;border:0;border-radius:10px;display:block"
       loading="lazy"
       title="Map of ${label}">
     </iframe>
-    <a href="${gmapsUrl}" target="_blank"
+    <img class="map-print-img" src="${staticMapUrl}"
+      alt="Map of ${label}"
+      style="display:none;width:100%;height:auto;border-radius:10px;object-fit:cover"/>
+    <a href="${gmapsUrl}" target="_blank" class="map-screen-iframe"
       style="position:absolute;bottom:10px;right:10px;background:white;padding:4px 11px;border-radius:6px;font-size:11px;color:#6a8e4e;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none">
       📍 Open in Google Maps ↗
     </a>`
