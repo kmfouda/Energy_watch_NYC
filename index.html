@@ -359,7 +359,7 @@ details summary{
   main{max-width:100%;padding:0;padding-bottom:80px!important}
   .card{break-inside:avoid;border:1px solid #CBD5E0;border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:none}
   .stats-grid,.stats-grid>div{break-inside:avoid}
-  #full-report{display:block!important}
+  .report-unlocked #full-report{display:block!important}
   #gate-bar{display:none!important}
   .print-header{display:block!important}
   details{display:block}
@@ -571,6 +571,7 @@ function unlockReport(){
     address:window._printAddress||document.getElementById('q').value.trim()
   })}).catch(()=>{})}catch(e){}
   document.getElementById('full-report').style.display='block'
+  document.body.classList.add('report-unlocked')
   // Populate print footer with building info
   const q=document.getElementById('q').value.trim()
   const pfi=document.getElementById('print-footer-info')
@@ -1087,6 +1088,7 @@ document.addEventListener('click',e=>{
 async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
   const btn=document.getElementById('sbtn')
   btn.disabled=true;btn.textContent='Loading…'
+  document.body.classList.remove('report-unlocked')
   document.getElementById('empty').style.display='none'
   const r=document.getElementById('results')
   r.style.display='block'
@@ -1141,6 +1143,7 @@ async function doSearch(){
   if(!raw)return
   const btn=document.getElementById('sbtn')
   btn.disabled=true;btn.textContent='Loading…'
+  document.body.classList.remove('report-unlocked')
   document.getElementById('empty').style.display='none'
   const r=document.getElementById('results')
   r.style.display='block'
