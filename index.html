@@ -870,7 +870,7 @@ function renderDebug(){
 
 // ── LL84 multi-dataset fetch ────────────────────────────────────────────────
 // Each dataset has different field names — normalize to a common schema
-function normalizeLL84(r, schema){
+function normalizeLL84(r, schema, bblField){
   const yr = r[schema.year]
   const calYear = yr ? (yr.length===4 ? yr : yr.slice(0,4)) : '?'
   return {
@@ -894,6 +894,9 @@ function normalizeLL84(r, schema){
     fuel_oil_4_use_kbtu:      r[schema.oil4]          || null,
     district_steam_use_kbtu:  r[schema.steam]         || null,
     electricity_use_grid_purchase_1: r[schema.elec1]  || null,
+    bbl:                      (bblField ? r[bblField] : null) || r.nyc_borough_block_and_lot || null,
+    address_1_self_reported:  r.address_1_self_reported || null,
+    postal_code:              r.postal_code             || null,
   }
 }
 
@@ -939,10 +942,11 @@ const LL84_DATASETS = [
 async function fetchAllLL84(bin, bbl){
   const results = await Promise.all(LL84_DATASETS.map(async ds => {
     try {
-      // Try BIN first, then BBL as fallback
-      let rows = bin ? await nycFetch(ds.id+'.json', `${ds.binField}='${bin}'`, ds.schema.year+' DESC', 10) : []
+      // Try BIN first — field may contain semicolon-separated list for multi-building properties
+      const binQ = bin ? `${ds.binField}='${bin}' OR ${ds.binField} LIKE '${bin};%' OR ${ds.binField} LIKE '%;${bin}' OR ${ds.binField} LIKE '%;${bin};%'` : null
+      let rows = binQ ? await nycFetch(ds.id+'.json', binQ, ds.schema.year+' DESC', 10) : []
       if(!rows.length && bbl) rows = await nycFetch(ds.id+'.json', `${ds.bblField}='${bbl}'`, ds.schema.year+' DESC', 10)
-      return rows.map(r => normalizeLL84(r, ds.schema))
+      return rows.map(r => normalizeLL84(r, ds.schema, ds.bblField))
     } catch(e){ return [] }
   }))
   // Merge all years, deduplicate by report_year, sort ascending
@@ -1088,6 +1092,7 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
     const ll84first=ll84[0]||null
+    if(!bbl&&ll84first?.bbl) bbl=normBBL(ll84first.bbl)
     if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(bin?`BIN ${bin}`:'—')
     if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
     if(!zip) zip=ll84first?.postal_code||''
@@ -1180,6 +1185,7 @@ async function doSearch(){
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
     const ll84first=ll84[0]||null
+    if(!bbl&&ll84first?.bbl) bbl=normBBL(ll84first.bbl)
     if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
     if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
     if(!zip) zip=ll84first?.postal_code||''
