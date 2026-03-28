@@ -1245,10 +1245,9 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
   },0)
   const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
 
-  // Compute LL97 2024-2029 penalty for stat bar
-  const ll97Penalty2024=(()=>{
-    if(!L84) return null
-    // Use same full 59-type table as LL97 card — period index 0 = 2024-2029
+  // Compute LL97 2024-2029 emissions, threshold and penalty for stat bar
+  const ll97Stats=(()=>{
+    if(!L84) return {penalty:null,building:null,threshold:null}
     const LL97FULL={
       'Adult Education':0.00758,'Ambulatory Surgical Center':0.01181,'Automobile Dealership':0.00675,
       'Bank Branch':0.00987,'Bowling Alley':0.00574,'College/University':0.00987,
@@ -1296,8 +1295,9 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
     const building=(elec*0.000288962)+(gas*0.00005311)+(oil2*0.00007421)+(oil4*0.00007529)+(steam*0.00004493)
     const threshold=uses.reduce((s,u)=>{const f=getF97(u.type);return s+(f>0?(u.gfa*f):0)},0)
     const penalty=Math.max(0,building-threshold)*268
-    return penalty>0?penalty:0
+    return {penalty:penalty>0?penalty:0, building, threshold}
   })()
+  const ll97Penalty2024=ll97Stats.penalty
   // Derive LL95 grade from most recent LL84 ENERGY STAR score
   function deriveGrade(score){
     if(!score||score==='Not Available')return'N'
@@ -1312,7 +1312,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
   const G=gstyle(grade)
 
   document.getElementById('results').innerHTML=`
-    <div style="display:grid;grid-template-columns:2fr 3fr 2fr 1fr;gap:10px;margin-bottom:16px">
+    <div style="display:grid;grid-template-columns:2fr 3fr 2fr 2fr;gap:10px;margin-bottom:16px">
       <div class="stat" style="background:${openV>0||civilPenaltyTotal>0?'#fef2f2':'#f9fafb'};border:1px solid ${openV>0||civilPenaltyTotal>0?'#fecaca':'#e5e7eb'}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div><div class="stat-label">Open Violations (Energy)</div><div class="stat-val" style="color:${openV>0?'#991b1b':'#111'}">${openV}</div><div class="stat-sub">${violations.length} total</div></div>
@@ -1326,7 +1326,27 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
           <div style="text-align:right"><div class="stat-label">LL95 grade${L84?` (${L84.report_year})`:''}</div><div class="stat-val" style="color:${G.tx}">${grade}</div><div class="stat-sub" style="color:${G.tx};opacity:.7">${L84?'Based on score':''}</div></div>
         </div>
       </div>
-      <div class="stat" id="ll97-penalty-stat" style="${ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''}"><div class="stat-label">LL97 Penalty<br>(2024–2029)</div><div class="stat-val" style="color:${ll97Penalty2024>0?'#991b1b':'#059669'};font-size:${ll97Penalty2024>0?'14px':'19px'}">${ll97Penalty2024===null?'N/A':ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr':'No penalty'}</div><div class="stat-sub">${ll97Penalty2024>0?'Est. annual fine':L84?'Under threshold':''}</div></div>
+      ${(()=>{
+        if(ll97Penalty2024===null) return`<div class="stat" id="ll97-penalty-stat"><div class="stat-label">LL97 Carbon Emissions<br>(2024–2029)</div><div class="stat-val" style="font-size:14px;color:#6b7280">N/A</div><div class="stat-sub">No LL84 data</div></div>`
+        const b=ll97Stats.building, t=ll97Stats.threshold
+        const hasThr=t>0
+        const pct=hasThr?(b/t*100):null
+        const pctStr=pct!==null?pct.toFixed(1)+'%':'—'
+        const barW=pct!==null?Math.min(100,pct):0
+        const barColor=pct>100?'#dc2626':pct>85?'#d97706':'#059669'
+        const penaltyStr=ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr est. fine':'$0 fine'
+        const bgStyle=ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''
+        const ratioStr=hasThr?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
+        return`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
+          <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
+          <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
+          <div style="font-size:11px;color:${ll97Penalty2024>0?'#dc2626':'#059669'};font-weight:600;margin:2px 0 6px">${penaltyStr}</div>
+          <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
+            <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
+          </div>
+          <div style="font-size:10px;color:#6b7280">${ratioStr}</div>
+        </div>`
+      })()}
     </div>
     <div class="map-info-grid">
       <div class="card">
