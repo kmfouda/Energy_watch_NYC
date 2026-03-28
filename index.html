@@ -597,7 +597,12 @@ function unlockReport(){
   const ll84Data=window._ll84Cache||[]
   if(ll84Data.length>1){
     const s=[...ll84Data].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
-    setTimeout(()=>{drawEUI(s);drawScore(s);drawLL97Chart(ll84Data)},80)
+    setTimeout(()=>{
+      drawEUI(s);drawScore(s);drawLL97Chart(ll84Data)
+      // Sync the "N years charted" badge to match the chart's x-axis count
+      const ccEl=document.querySelector('.ll84-section .cc')
+      if(ccEl) ccEl.textContent=s.length+' year'+(s.length!==1?'s':'')+' charted'
+    },80)
   } else {
     setTimeout(()=>drawLL97Chart(ll84Data),80)
   }
