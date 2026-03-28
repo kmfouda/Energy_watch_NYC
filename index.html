@@ -932,21 +932,55 @@ const LL84_DATASETS = [
       oil2:'fuel_oil_2_use_kbtu', oil4:'fuel_oil_4_use_kbtu', steam:'district_steam_use_kbtu', elec1:'electricity_use_grid_purchase_1' }},
 ]
 
-async function fetchAllLL84(bin, bbl){
-  const results = await Promise.all(LL84_DATASETS.map(async ds => {
-    try {
-      // Try BIN first — field may contain semicolon-separated list for multi-building properties
-      const binQ = bin ? `${ds.binField}='${bin}' OR ${ds.binField} LIKE '${bin};%' OR ${ds.binField} LIKE '%;${bin}' OR ${ds.binField} LIKE '%;${bin};%'` : null
-      let rows = binQ ? await nycFetch(ds.id+'.json', binQ, ds.schema.year+' DESC', 10) : []
-      if(!rows.length && bbl) rows = await nycFetch(ds.id+'.json', `${ds.bblField}='${bbl}'`, ds.schema.year+' DESC', 10)
-      return rows.map(r => normalizeLL84(r, ds.schema, ds.bblField))
-    } catch(e){ return [] }
-  }))
-  // Merge all years, deduplicate by report_year, sort ascending
-  const all = results.flat()
-  const seen = new Set()
-  const deduped = all.filter(r => { if(seen.has(r.report_year)) return false; seen.add(r.report_year); return true })
-  return deduped.sort((a,b) => parseInt(a.report_year)-parseInt(b.report_year))
+// ── Session search cache (10-minute TTL) ─────────────────────────────────────
+const _sCache=new Map(), _CACHE_TTL=10*60*1000
+function _getCached(k){const e=_sCache.get(k);if(!e||Date.now()-e.ts>_CACHE_TTL){_sCache.delete(k);return null}return e}
+function _setCached(k,d){_sCache.set(k,{...d,ts:Date.now()})}
+
+// Build BIN WHERE clause (handles semicolon-separated multi-BIN fields in LL84)
+function _binQL(ds,bin){
+  if(!bin)return null
+  return`${ds.binField}='${bin}' OR ${ds.binField} LIKE '${bin};%' OR ${ds.binField} LIKE '%;${bin}' OR ${ds.binField} LIKE '%;${bin};%'`
+}
+
+// Deduplicate by report_year and sort ascending
+function _dedupeLL84(all){
+  const seen=new Set()
+  return all.filter(r=>{if(seen.has(r.report_year))return false;seen.add(r.report_year);return true})
+            .sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+}
+
+// Fast path: fetch only 5zyy-y8am (covers 2022, 2023, 2024) — runs before render
+async function fetchLatestLL84(bin,bbl){
+  const ds=LL84_DATASETS[LL84_DATASETS.length-1]
+  try{
+    const bq=_binQL(ds,bin)
+    let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
+    if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',10)
+    return _dedupeLL84(rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
+  }catch(e){return[]}
+}
+
+// Background: fetch 2019-2021 datasets after render, merge into cache silently
+async function _loadHistLL84(bin,bbl,cacheKey){
+  try{
+    const hist=(await Promise.all(LL84_DATASETS.slice(0,-1).map(async ds=>{
+      try{
+        const bq=_binQL(ds,bin)
+        let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
+        if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',10)
+        return rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField))
+      }catch(e){return[]}
+    }))).flat()
+    if(!hist.length)return
+    const cached=_getCached(cacheKey)
+    if(cached){
+      const merged=_dedupeLL84([...cached.ll84,...hist])
+      _setCached(cacheKey,{...cached,ll84:merged})
+      window._ll84Cache=merged
+      dbLog('info',`Historical LL84 loaded: ${merged.length} years cached for ${cacheKey}`)
+    }
+  }catch(e){}
 }
 
 // ── Address autocomplete ────────────────────────────────────────────────────
@@ -1044,6 +1078,11 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
   r.style.display='block'
   r.innerHTML=`<div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
 
+  // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
+  const _ck=bbl||('bin:'+bin)
+  const _hit=_getCached(_ck)
+  if(_hit){renderDash(_hit);return}
+
   try{
     // Resolve missing BBL/BIN
     if(bin&&!bbl){
@@ -1061,7 +1100,7 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
 
     const [violations,ll84]=await Promise.all([
       bin?fetchViolations(bin):Promise.resolve([]),
-      bin||bbl?fetchAllLL84(bin,bbl):Promise.resolve([]),
+      bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1074,6 +1113,9 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     zip=ll84last?.postal_code||''
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    const _ck2=bbl||('bin:'+bin)
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    _loadHistLL84(bin,bbl,_ck2)
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
@@ -1137,9 +1179,14 @@ async function doSearch(){
       return
     }
 
+    // Cache shortcut — skip all API calls if we've searched this BBL/BIN recently
+    const _ck=bbl||('bin:'+bin)
+    const _hit=_getCached(_ck)
+    if(_hit){renderDash(_hit);return}
+
     const [violations,ll84]=await Promise.all([
       bin?fetchViolations(bin):Promise.resolve([]),
-      bin||bbl?fetchAllLL84(bin,bbl):Promise.resolve([]),
+      bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1152,6 +1199,9 @@ async function doSearch(){
     zip=ll84last?.postal_code||''
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    const _ck2=bbl||('bin:'+bin)
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    _loadHistLL84(bin,bbl,_ck2)
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
