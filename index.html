@@ -724,8 +724,6 @@ function daysSince(raw){
 function fn(v,d=0){const n=parseFloat(v);return isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function sc(s){const n=parseInt(s||0);return n>=85?'#065f46':n>=70?'#854d0e':n>=55?'#d97706':'#991b1b'}
 function gstyle(g){return{A:{bg:'#bbf7d0',tx:'#065f46',bd:'#6ee7b7',lb:'Excellent'},B:{bg:'#fefce8',tx:'#854d0e',bd:'#fde68a',lb:'Good'},C:{bg:'#fff7ed',tx:'#d97706',bd:'#fed7aa',lb:'Needs improvement'},D:{bg:'#fee2e2',tx:'#991b1b',bd:'#fecaca',lb:'Poor'},F:{bg:'#fef2f2',tx:'#991b1b',bd:'#fecaca',lb:'Failing'}}[g]||{bg:'#f9fafb',tx:'#6b7280',bd:'#e5e7eb',lb:'Not rated'}}
-function catLabel(c){return({'01':'No permit','05':'Elevator – no cert','06':'Boiler – no permit','09':'Facade falling','10':'Construction equipment','31':'Work w/o permit','45':'Illegal conversion','49':'Structural failure','71':'No cert of occupancy','67':'HVAC – commercial'})[String(c).padStart(2,'0')]||'Complaint #'+c}
-function pb(s){const l=(s||'').toLowerCase();if(l.includes('issued')||l.includes('renew'))return['bg',s||'Issued'];if(l.includes('expir'))return['bz','Expired'];if(l.includes('suspend'))return['br','Suspended'];return['by',s||'Pending']}
 function vb(c){const u=(c||'').toUpperCase();if(u.includes('IMMEDIATELY'))return['br','Immed. hazardous'];if(u.includes('MAJOR'))return['by','Major'];return['bz',c||'Unknown']}
 function fmtBBL(b){return b&&b.length===10?`${b[0]}-${b.slice(1,6)}-${b.slice(6)}`:b||'—'}
 
@@ -794,19 +792,7 @@ async function geocodeByAddress(raw){
   const rows=await nycFetch('ic3t-wcy2.json',where,'latest_action_date DESC',5)
 
   if(!rows.length){
-    // Fallback: try permits dataset with house__ field
-    const where2=`house__='${houseNo}' AND upper(street_name) LIKE '${streetName.replace(/'/g,"''")}%' AND borough='${boro.name}'`
-    const rows2=await nycFetch('ipu4-2q9a.json',where2,'issuance_date DESC',5)
-    if(!rows2.length) throw new Error(`Address not found: "${raw}".\n\nTips:\n• Include borough: "285 Fulton St, Manhattan"\n• Use full street name: "Fulton Street" not "Fulton St"\n• Try BBL or BIN instead (find at zola.planning.nyc.gov)`)
-    const r=rows2[0]
-    return{
-      bin:r.bin__||'',
-      bbl:r.bbl__||'',
-      address:`${r.house__} ${r.street_name}`,
-      borough:r.borough||boro.name,
-      zip:r.zip_code||'',
-      lat:null,lng:null
-    }
+    throw new Error(`Address not found: "${raw}".\n\nTips:\n• Include borough: "285 Fulton St, Manhattan"\n• Use full street name: "Fulton Street" not "Fulton St"\n• Try BBL or BIN instead (find at zola.planning.nyc.gov)`)
   }
 
   const r=rows[0]
@@ -1093,31 +1079,20 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
       bin=v1[0]?.bin||''
     }
 
-    const [permits,violations,complaints,ll84]=await Promise.all([
-      Promise.resolve([]),
+    const [violations,ll84]=await Promise.all([
       bin?fetchViolations(bin):Promise.resolve([]),
-      Promise.resolve([]),
       bin||bbl?fetchAllLL84(bin,bbl):Promise.resolve([]),
     ])
 
-    if(!bin&&permits[0]) bin=permits[0].bin__||''
     if(!bin&&violations[0]) bin=violations[0].bin||''
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
-    if(!address){
-      const src=permits[0]||violations[0]||{}
-      const hn=src.house__||src.house_no||''
-      const st=src.street_name||src.street||''
-      address=ll84[0]?.property_name||(hn&&st?`${hn} ${st}`:`BIN ${bin}`)
-    }
-    if(!borough){
-      const src=permits[0]||violations[0]||{}
-      borough=src.borough||src.boro||''
-      if(!borough&&bbl) borough=BORO_NAMES[bbl[0]]||''
-    }
-    if(!zip){const src=permits[0]||violations[0]||{};zip=src.zip_code||src.zip||''}
+    const ll84first=ll84[0]||null
+    if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(bin?`BIN ${bin}`:'—')
+    if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
+    if(!zip) zip=ll84first?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,complaints,ll84})
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
@@ -1196,37 +1171,20 @@ async function doSearch(){
       return
     }
 
-    const [permits,violations,complaints,ll84]=await Promise.all([
-      Promise.resolve([]),
+    const [violations,ll84]=await Promise.all([
       bin?fetchViolations(bin):Promise.resolve([]),
-      Promise.resolve([]),
       bin||bbl?fetchAllLL84(bin,bbl):Promise.resolve([]),
     ])
-    // If BIN lookup failed, extract from permit or violation results
-    if(!bin&&permits[0])    bin=permits[0].bin__||''
+
     if(!bin&&violations[0]) bin=violations[0].bin||''
-    // Re-attempt BBL from violations if still missing
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
-    // Fill in address/borough/zip from available data sources
-    if(!address){
-      const src=permits[0]||violations[0]||{}
-      const hn=src.house__||src.house_no||''
-      const st=src.street_name||src.street||''
-      address=ll84[0]?.property_name||(hn&&st?`${hn} ${st}`:mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
-    }
-    if(!borough){
-      const src=permits[0]||violations[0]||{}
-      borough=src.borough||src.boro||''
-      // Derive from BBL borough digit if still empty
-      if(!borough&&bbl) borough=['MANHATTAN','BRONX','BROOKLYN','QUEENS','STATEN ISLAND'][parseInt(bbl[0])-1]||''
-    }
-    if(!zip){
-      const src=permits[0]||violations[0]||{}
-      zip=src.zip_code||src.zip||''
-    }
+    const ll84first=ll84[0]||null
+    if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
+    if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
+    if(!zip) zip=ll84first?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,complaints,ll84})
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
@@ -1237,20 +1195,18 @@ function showErr(msg){
   const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
 }
 
-function renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,complaints,ll84}){
+function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84}){
   window._ll84Cache=ll84
   window._printAddress=address+(borough?', '+borough:'')
   window._printBBL=bbl||''
   window._printBIN=bin||''
   logSearch(mode, document.getElementById('q').value.trim(), address, borough)
   const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
-  const openV=violations.length  // filtered at fetch: BENCH/EGRADE + disposition_date IS NULL
+  const openV=violations.length
   const civilPenaltyTotal=violations.reduce((sum,v)=>{
     const code=(v.violation_type_code||'').toUpperCase()
     return sum+(code==='EGRADE'?1250:code==='BENCH'?500:0)
   },0)
-  const openC=complaints.filter(c=>!c.disposition_date?.trim()).length
-  const activeP=permits.filter(p=>(p.permit_status||'').toLowerCase().includes('issued')).length
   const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
 
   // Compute LL97 2024-2029 penalty for stat bar
@@ -1352,26 +1308,29 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,permits,violations,comp
       <div class="card">
         <div class="card-title">Building info</div>
         <div class="rows">
-          <div class="row"><span class="k">Address</span><span class="v">${address}</span></div>
+          <div class="row"><span class="k">Address</span><span class="v">${address||'—'}</span></div>
           <div class="row"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
-          <div class="row"><span class="k">BIN</span><span class="v">${bin||'—'}</span></div>
+          <div class="row"><span class="k">BIN</span><span class="v">${bin==='1999999'
+            ? `${bin} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`
+            : bin||'—'}</span></div>
           <div class="row"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
           <div class="row"><span class="k">ZIP</span><span class="v">${zip||'—'}</span></div>
           ${(()=>{
             if(!L84?.list_of_all_property_use) return ''
-            // Parse all entries: "Type A (12345.0), Type B (6789.0)"
             const entries = L84.list_of_all_property_use.split(',').map(s=>s.trim())
             const parsed = entries.map(e=>{
               const m = e.match(/^(.+?)\s*\(([\d.]+)\)$/)
               return m ? {type:m[1].trim(), gfa:parseFloat(m[2])} : {type:e.replace(/\s*\(.*?\)/g,'').trim(), gfa:0}
             })
             const typeStr = parsed.map(p=>p.type).join(', ')
-            // Sum ALL GFA values — not just first match
-            const totalGfa = parsed.reduce((sum,p)=>sum+p.gfa, 0)
-            const totalGfaStr = totalGfa > 0 ? Math.round(totalGfa).toLocaleString() : null
+            // Prefer direct LL84 field; fall back to summing the use-type list
+            const directGfa = parseFloat(L84.property_gfa_self_reported||L84.property_gfa_calculated||0)
+            const summedGfa = parsed.reduce((s,p)=>s+p.gfa, 0)
+            const gfa = directGfa > 0 ? directGfa : summedGfa
+            const gfaStr = gfa > 0 ? Math.round(gfa).toLocaleString() : null
             return (
               '<div class="row"><span class="k">Property Use</span><span class="v" style="text-align:right;max-width:60%;word-break:break-word">'+typeStr+'</span></div>' +
-              (totalGfaStr ? '<div class="row"><span class="k">Gross Floor Area (GFA)</span><span class="v">'+totalGfaStr+' sq.ft.</span></div>' : '')
+              (gfaStr ? '<div class="row"><span class="k">Gross Floor Area (GFA)</span><span class="v">'+gfaStr+' sq.ft.</span></div>' : '')
             )
           })()}
           ${L84?.year_built?`<div class="row"><span class="k">Year Built</span><span class="v">${L84.year_built}</span></div>`:''}
@@ -1517,11 +1476,6 @@ async function initMap(lat, lng, label, borough){
   setTimeout(()=>leafMap&&leafMap.invalidateSize(),800)
 }
 
-function rPermits(permits){
-  if(!permits.length)return`<div class="card"><div class="card-title">DOB permits</div><div class="ep">No permits found.</div></div>`
-  return`<div class="card"><div class="card-title">DOB permits <span class="cc">${permits.length} records</span></div><div class="items">${permits.map(p=>{const[bc,bl]=pb(p.permit_status);return`<div class="item"><div class="il"><div class="it">${p.permit_type||'Permit'}</div><div class="is">${[p.work_type,p.filing_status].filter(Boolean).join(' · ')}</div><div class="is">Issued: ${fd(p.issuance_date)}${p.expiration_date?' · Exp: '+fd(p.expiration_date):''}</div></div><span class="badge ${bc}">${bl}</span></div>`}).join('')}</div></div>`
-}
-
 async function fetchViolations(bin){
   // Query 1: classic DOB Violations — EGRADE only, no disposition date
   const egrades = await nycFetch('3h2n-5cm9.json',
@@ -1549,36 +1503,6 @@ async function fetchViolations(bin){
   const egradeNorm = egrades.map(r=>({...r, _source:'classic'}))
 
   return [...egradeNorm, ...benchNorm]
-}
-
-function rInactivePermits(permits){
-  const inactive=permits.filter(p=>!(p.permit_status||'').toLowerCase().includes('issued'))
-  if(!inactive.length) return`<div class="card"><div class="card-title">Inactive permits</div><div class="ep">No inactive permits found.</div></div>`
-  return`<div class="card">
-    <div class="card-title">Inactive permits <span class="cc">${inactive.length} record${inactive.length!==1?'s':''}</span></div>
-    <div class="items">${inactive.map(p=>{
-      const[bc,bl]=pb(p.permit_status)
-      const permitNum=p.permit_number||p.job__||''
-      return`<div class="item"><div class="il">
-        <div class="it">${p.permit_type||'Permit'}${permitNum?` <span style="font-size:11px;color:#9ca3af;font-weight:400">#${permitNum}</span>`:''}</div>
-        <div class="is">${[p.work_type,p.filing_status].filter(Boolean).join(' · ')}</div>
-        <div class="is">Issued: ${fd(p.issuance_date)}${p.expiration_date?' · Exp: '+fd(p.expiration_date):''}</div>
-      </div><span class="badge ${bc}">${bl}</span></div>`
-    }).join('')}</div>
-  </div>`
-}
-
-function rOpenComplaints(complaints){
-  const open=complaints.filter(c=>!c.disposition_date?.trim())
-  if(!open.length) return`<div class="card"><div class="card-title">Open Complaints</div><div class="ep">No open complaints found.</div></div>`
-  return`<div class="card">
-    <div class="card-title">Open complaints <span class="cc">${open.length} record${open.length!==1?'s':''}</span></div>
-    <div class="items">${open.map(c=>`<div class="item"><div class="il">
-      <div class="it">${catLabel(c.complaint_category)}</div>
-      ${c.disposition_description?`<div class="is">${c.disposition_description}</div>`:''}
-      <div class="is">Entered: ${fd(c.date_entered)}</div>
-    </div><span class="badge by">Open</span></div>`).join('')}</div>
-  </div>`
 }
 
 function rViolations(violations){
@@ -1634,13 +1558,6 @@ function rViolations(violations){
     <div class="card-title">DOB violations (Energy Related) — active <span style="display:flex;gap:8px;align-items:center"><span class="cc">${violations.length} record${violations.length!==1?'s':''}</span>${penaltyHtml}</span></div>
     ${violations.map(vr).join('')}
   </div>`
-}
-
-function rComplaints(complaints){
-  if(!complaints.length)return`<div class="card"><div class="card-title">DOB complaints</div><div class="ep">No complaints found.</div></div>`
-  const open=complaints.filter(c=>!c.disposition_date?.trim()).length
-  const op=open?`<span class="pill yp">${open} open</span>`:''
-  return`<div class="card"><div class="card-title">DOB complaints <span style="display:flex;gap:6px;align-items:center">${op}<span class="cc">${complaints.length} total</span></span></div><div class="items">${complaints.map(c=>`<div class="item"><div class="il"><div class="it">${catLabel(c.complaint_category)}</div>${c.disposition_description?`<div class="is">${c.disposition_description}</div>`:''}<div class="is">Entered: ${fd(c.date_entered)}${c.disposition_date?' · Closed: '+fd(c.disposition_date):''}</div></div><span class="badge ${c.disposition_date?'bg':'by'}">${c.status||'Unknown'}</span></div>`).join('')}</div></div>`
 }
 
 function rLL84(ll84){
