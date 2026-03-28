@@ -1045,7 +1045,9 @@ async function fetchAC(q){
   const where=`upper(address_1) LIKE '${hn} ${st}%'${boroClause}`
   try{
     const rows=await nycFetch('5zyy-y8am.json',where,'address_1 ASC',8)
-    acResults=rows
+    // Deduplicate by address+borough — same building may have multiple filing years
+    const seen=new Set()
+    acResults=rows.filter(r=>{const k=(r.address_1||'')+'|'+(r.borough||'');if(seen.has(k))return false;seen.add(k);return true})
     acIdx=-1
     renderAC()
   }catch(e){hideAC()}
