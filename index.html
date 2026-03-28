@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Energy.Watch - NYC Building Dashboard</title>
+<title>NYCenergy.watch - NYC Building Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 /* ═══════════════════════════════════════════════════════════════
@@ -669,7 +669,7 @@ function _openExpertEmail(){
     'Hello,\n\n' +
     'I am reaching out regarding the energy compliance status of the following property:\n\n' +
     '  Address / Search: ' + addr + '\n\n' +
-    'I recently reviewed the EnergyWatch.NYC report for this building and would like to discuss:\n' +
+    'I recently reviewed the NYCenergy.watch report for this building and would like to discuss:\n' +
     '  - LL84 Energy Benchmarking compliance\n' +
     '  - LL97 Carbon Emissions and potential penalties\n' +
     '  - Available energy efficiency solutions\n\n' +
@@ -1615,8 +1615,8 @@ function buildPrintCanvas(container, lat, lng){
     loads.push(new Promise(res=>{
       img.onload=()=>{ctx.drawImage(img,c*ts,r*ts,ts,ts);res()}
       img.onerror=res
-      // CartoDB Positron — clean light basemap, CORS-enabled, no API key needed
-      img.src=`https://cartodb-basemaps-a.global.ssl.fastly.net/light_all/${z}/${tx-1+c}/${ty-1+r}.png`
+      // CartoDB Voyager — full detail (roads, labels, POIs) matching Google Maps look, CORS-enabled
+      img.src=`https://cartodb-basemaps-a.global.ssl.fastly.net/rastertiles/voyager/${z}/${tx-1+c}/${ty-1+r}.png`
     }))
   }
   Promise.all(loads).then(()=>{
