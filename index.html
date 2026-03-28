@@ -944,20 +944,28 @@ function _binQL(ds,bin){
   return`${ds.binField}='${bin}' OR ${ds.binField} LIKE '${bin};%' OR ${ds.binField} LIKE '%;${bin}' OR ${ds.binField} LIKE '%;${bin};%'`
 }
 
-// Deduplicate by report_year and sort ascending
+// Deduplicate by report_year — for each year keep the row with the most BINs
+// (some BBLs have multiple filings per year; the one with more BINs is the canonical group record)
 function _dedupeLL84(all){
-  const seen=new Set()
-  return all.filter(r=>{if(seen.has(r.report_year))return false;seen.add(r.report_year);return true})
-            .sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+  const byYear=new Map()
+  all.forEach(r=>{
+    const yr=r.report_year
+    const binCount=(r.all_bins||'').split(';').filter(Boolean).length
+    const prev=byYear.get(yr)
+    const prevCount=prev?(prev.all_bins||'').split(';').filter(Boolean).length:0
+    if(!prev||binCount>prevCount) byYear.set(yr,r)
+  })
+  return [...byYear.values()].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
 }
 
 // Fast path: fetch only 5zyy-y8am (covers 2022, 2023, 2024) — runs before render
+// Limit 30: some BBLs have multiple filings per year; dedup picks the one with most BINs
 async function fetchLatestLL84(bin,bbl){
   const ds=LL84_DATASETS[LL84_DATASETS.length-1]
   try{
     const bq=_binQL(ds,bin)
-    let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
-    if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',10)
+    let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30):[]
+    if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',30)
     return _dedupeLL84(rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
   }catch(e){return[]}
 }
