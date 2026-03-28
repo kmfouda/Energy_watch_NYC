@@ -510,7 +510,7 @@ details summary{
   <div id="empty" class="empty">
     <div class="empty-icon"><img src="/logo.png?v=7" style="height:160px;width:auto" alt="EnergyWatch.NYC"/></div>
     <h1>NYC Building Data Dashboard</h1>
-    <p>Search by address, BBL, or BIN to view DOB violations, LL84 energy benchmarking, LL95 energy grades, and LL97 carbon emissions from NYC Open Data.</p>
+    <p>Search by address, BBL, or BIN to view DOB violations, LL84 energy benchmarking, LL95 energy grades, and LL97 carbon emissions from NYC DOB.</p>
     <div class="quick-btns">
       <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
         <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
@@ -1028,11 +1028,10 @@ async function _loadHistLL84(bin,bbl,cacheKey){
   }catch(e){}
 }
 
-// ── Address autocomplete ────────────────────────────────────────────────────
-let acDebounce=null, acResults=[], acIdx=-1
+// ── Address / BBL autocomplete ───────────────────────────────────────────────
+let acDebounce=null, acResults=[], acIdx=-1, acMode='address'
 
 function onAddressInput(){
-  if(mode!=='address'){hideAC();return}
   const q=document.getElementById('q').value.trim()
   if(q.length<3){hideAC();return}
   clearTimeout(acDebounce)
@@ -1040,22 +1039,47 @@ function onAddressInput(){
 }
 
 async function fetchAC(q){
+  const stripped=q.replace(/[-\s]/g,'')
+  // BBL-like: all digits, 3-10 chars, starts with valid boro digit 1-5 (not exactly 7 = BIN)
+  if(/^\d{3,10}$/.test(stripped) && '12345'.includes(stripped[0]) && stripped.length!==7){
+    acMode='bbl'
+    await fetchBBLAC(stripped)
+    return
+  }
+  // BIN (exactly 7 digits starting with boro) → no suggestions
+  if(/^\d{7}$/.test(stripped) && '12345'.includes(stripped[0])){
+    hideAC(); return
+  }
+  // Address search
+  acMode='address'
   const m=q.match(/^(\d+[-\d\/]*)\s+(.+)$/)
   if(!m){hideAC();return}
   const hn=m[1]
   const st=m[2].toUpperCase().replace(/'/g,"''")
-
   const boro=parseBoro(q)
   const boroClause=boro?` AND borough='${boro.name.toUpperCase()}'`:''
-
   const where=`upper(address_1) LIKE '${hn} ${st}%'${boroClause}`
   try{
     const rows=await nycFetch('5zyy-y8am.json',where,'address_1 ASC',8)
-    // Deduplicate by address+borough — same building may have multiple filing years
     const seen=new Set()
     acResults=rows.filter(r=>{const k=(r.address_1||'')+'|'+(r.borough||'');if(seen.has(k))return false;seen.add(k);return true})
     acIdx=-1
     renderAC()
+  }catch(e){hideAC()}
+}
+
+async function fetchBBLAC(digits){
+  try{
+    const where=`nyc_borough_block_and_lot LIKE '${digits}%'`
+    const rows=await nycFetch('5zyy-y8am.json',where,'report_year DESC',20)
+    const seen=new Set()
+    acResults=rows.filter(r=>{
+      const bbl=r.nyc_borough_block_and_lot||''
+      if(!bbl||seen.has(bbl))return false
+      seen.add(bbl); return true
+    }).slice(0,8)
+    acIdx=-1
+    renderACBBL()
   }catch(e){hideAC()}
 }
 
@@ -1094,15 +1118,48 @@ function pickAC(i){
   runBuildingSearch({bin, bbl, address:'', borough:'', zip:'', lat, lng})
 }
 
+function renderACBBL(){
+  const list=document.getElementById('ac-list')
+  if(!acResults.length){list.style.display='none';return}
+  list.innerHTML=acResults.map((r,i)=>{
+    const rawBbl=r.nyc_borough_block_and_lot||''
+    const bbl=normBBL(rawBbl)
+    const bblFmt=fmtBBL(bbl)
+    const addr=r.address_1||''
+    const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+    const propName=r.property_name&&r.property_name!==addr?r.property_name:addr
+    const sub=[bblFmt, bName, r.postal_code].filter(Boolean).join(' · ')
+    return `<div class="ac-item${i===acIdx?' ac-active':''}" onmousedown="pickBBLAC(${i})">
+      <div class="ac-main">${propName}<span style="color:#6b7280;font-size:11px">${propName!==addr&&addr?' — '+addr:''}</span></div>
+      <div class="ac-sub">${sub}</div>
+    </div>`
+  }).join('')
+  list.style.display='block'
+}
+
+function pickBBLAC(i){
+  const r=acResults[i]
+  if(!r)return
+  const bbl=normBBL(r.nyc_borough_block_and_lot)
+  const bin=(r.nyc_building_identification||'').split(';')[0].trim()
+  document.getElementById('q').value=fmtBBL(bbl)
+  hideAC()
+  const lat=r.latitude?parseFloat(r.latitude):null
+  const lng=r.longitude?parseFloat(r.longitude):null
+  runBuildingSearch({bin, bbl, address:'', borough:'', zip:'', lat, lng})
+}
+
 function onAddressKey(e){
   const list=document.getElementById('ac-list')
+  const rerender=()=>acMode==='bbl'?renderACBBL():renderAC()
+  const pick=idx=>acMode==='bbl'?pickBBLAC(idx):pickAC(idx)
   if(list.style.display==='none'){
     if(e.key==='Enter')doSearch()
     return
   }
-  if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,acResults.length-1);renderAC()}
-  else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,-1);renderAC()}
-  else if(e.key==='Enter'){e.preventDefault();if(acIdx>=0)pickAC(acIdx);else{hideAC();doSearch()}}
+  if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,acResults.length-1);rerender()}
+  else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,-1);rerender()}
+  else if(e.key==='Enter'){e.preventDefault();if(acIdx>=0)pick(acIdx);else{hideAC();doSearch()}}
   else if(e.key==='Escape'){hideAC()}
 }
 
@@ -1788,6 +1845,8 @@ function rLL84(ll84){
   if(!ll84.length)return`<div class="card"><div class="card-title">LL84 — energy benchmarking</div><div class="ep">No LL84 data. Building may be below the 50,000 ft² threshold or data not yet filed.</div></div>`
   const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
   const L=sorted[sorted.length-1]
+  // Count years that actually contribute a data point to the charts
+  const chartYears=sorted.filter(r=>(r.energy_star_score&&r.energy_star_score!=='Not Available')||parseFloat(r.site_eui_kbtu_ft)>0).length
 
   // Static table: one row per year, always visible
   const staticRows=sorted.map(r=>{
@@ -1818,7 +1877,7 @@ function rLL84(ll84){
   </tr>`).reverse().join('')
 
   return`<div class="card">
-    <div class="card-title">LL84 — energy benchmarking <span class="cc">${sorted.length} year${sorted.length!==1?'s':''}</span></div>
+    <div class="card-title">LL84 — energy benchmarking <span class="cc">${chartYears} year${chartYears!==1?'s':''} charted</span></div>
     <div style="font-size:11px;color:#9ca3af;margin-bottom:16px">${L.property_name||''}</div>
 
     ${sorted.length>1?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">
@@ -1882,8 +1941,6 @@ function rLL84Details(ll84){
     ['Fuel Oil #2 (kBtu)',        'fuel_oil_2_use_kbtu'],
     ['Fuel Oil #4 (kBtu)',        'fuel_oil_4_use_kbtu'],
     ['Total GHG (mtCO₂e)',        'total_location_based_ghg'],
-    ['Direct GHG (mtCO₂e)',       'direct_ghg_emissions_metric'],
-    ['Indirect GHG (mtCO₂e)',     'indirect_location_based_ghg'],
     ['Natl Median GHG (mtCO₂e)', 'national_median_total_location'],
   ].map(([label,field])=>'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
     sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fn2(r[field])||'—')+'</td>').join('')+'</tr>'
