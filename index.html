@@ -665,19 +665,22 @@ function contactExpert(){
 }
 
 function _openExpertEmail(){
-  // Build mailto with template
-  const addr = document.getElementById('q')?.value?.trim() || 'my property'
+  const addr = window._printAddress || document.getElementById('q')?.value?.trim() || 'my property'
+  const bbl  = window._printBBL || ''
+  const ll87yr = nextLL87Year(bbl)
+  const propLine = addr + (bbl ? ', BBL: ' + bbl : '')
   const subject = encodeURIComponent('Energy & Compliance Services – ' + addr)
   const to = encodeURIComponent('info@nrg-concepts.com')
   const cc = encodeURIComponent(userEmail||'')
   const body = encodeURIComponent(
     'Hello,\n\n' +
-    'I am reaching out regarding the energy compliance status of the following property:\n\n' +
-    '  Address / Search: ' + addr + '\n\n' +
+    'I am reaching out regarding the energy compliance status of the following property:\n' +
+    '  Property Address: ' + propLine + '\n\n' +
     'I recently reviewed the NYCenergy.watch report for this building and would like to discuss:\n' +
     '  - LL84 Energy Benchmarking compliance\n' +
+    '  - LL95 Energy Grade\n' +
     '  - LL97 Carbon Emissions and potential penalties\n' +
-    '  - Available energy efficiency solutions\n\n' +
+    '  - LL87 Energy Audit & Retro-Commissioning' + (ll87yr ? ' (on ' + ll87yr + ')' : '') + '\n\n' +
     'Please let me know your availability for a consultation.\n\n' +
     'Best regards'
   )
