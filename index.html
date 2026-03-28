@@ -1623,9 +1623,9 @@ async function fetchViolations(bin, bbl){
     egrades=[]
   }
 
-  // Query 2: DOB Safety Violations — VIO-FTF-EN-BENCH + Active status (BIN only, no reliable BBL field)
+  // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH + Active status (BIN only)
   const bench = bin ? await nycFetch('855j-jady.json',
-    `bin='${bin}' AND violation_status='Active' AND violation_number LIKE '%FTF-EN-BENCH%'`,
+    `bin='${bin}' AND violation_status='Active' AND violation_type LIKE '%FTF-EN-BENCH%'`,
     'violation_issue_date DESC', 50) : []
 
   // Normalize bench records to match classic violation shape
