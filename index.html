@@ -198,6 +198,11 @@ main{max-width:1200px;margin:0 auto;padding:28px 24px}
 /* ── Map ── */
 #map-container{width:100%;margin-bottom:12px}
 
+/* ── Inline tooltip ── */
+.tip{position:relative;display:inline-block;cursor:help;color:#b45309;font-size:10px;vertical-align:middle;margin-left:3px}
+.tip:hover .tip-box,.tip:focus .tip-box{display:block}
+.tip-box{display:none;position:absolute;z-index:9999;bottom:130%;left:50%;transform:translateX(-50%);width:300px;background:#1e293b;color:#f1f5f9;font-size:10px;font-weight:400;font-style:normal;line-height:1.55;padding:9px 11px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none;text-align:left;white-space:normal}
+.tip-box::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1e293b}
 /* ── Data Rows ── */
 .rows{border-top:1px solid var(--border-lt)}
 .row{
@@ -1391,7 +1396,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
       </div>
     </div>
     <div style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:8px;padding:10px 16px;margin-bottom:14px;font-size:8px;color:#9ca3af;line-height:1.6;display:flex;justify-content:space-between;align-items:center;gap:16px">
-      <span>⚠ <em>This report is generated from publicly available NYC Open Data and contains estimates only. Building emissions, thresholds, and penalty calculations are approximations.</em></span>
+      <span>⚠ <em>This report is generated from publicly available NYC DOB and contains estimates only. Building emissions, thresholds, and penalty calculations are approximations.</em></span>
       <a href="#" onclick="seekHelp();return false;" style="color:#6a8e4e;font-weight:500;text-decoration:underline;white-space:nowrap;flex-shrink:0">Consult a qualified energy professional →</a>
     </div>
     <div id="gate-bar" class="gate-bar">
@@ -1632,7 +1637,8 @@ function rDeadlines(compliance,bbl){
     lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL97</em></div>`)
   } else {
     const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
-    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+    const ll97Tip=`This information is based on DOB&#39;s LL97 Covered Building List (CBL), which includes preliminary compliance pathways associated with this BBL according to DOB&#39;s current records. For BBLs with multiple buildings, the CBL doesn&#39;t distinguish which building/BIN is subject to a particular compliance pathway. Compliance pathways must be confirmed in LL97 compliance report at the BIN level.`
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
   }
 
   // LL88
