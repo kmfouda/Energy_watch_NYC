@@ -1113,9 +1113,10 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    const compliance=await fetchComplianceData(bbl)
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     const _ck2=bbl||('bin:'+bin)
-    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     _loadHistLL84(bin,bbl,_ck2)
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
@@ -1207,9 +1208,10 @@ async function doSearch(){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    const compliance=await fetchComplianceData(bbl)
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     const _ck2=bbl||('bin:'+bin)
-    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84})
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     _loadHistLL84(bin,bbl,_ck2)
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
@@ -1221,7 +1223,7 @@ function showErr(msg){
   const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
 }
 
-function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84}){
+function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance}){
   window._ll84Cache=ll84
   window._printAddress=address+(borough?', '+borough:'')
   window._printBBL=bbl||''
@@ -1309,15 +1311,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84}){
           <div style="text-align:right"><div class="stat-label">Civil Penalty</div><div class="stat-val" style="color:${civilPenaltyTotal>0?'#991b1b':'#059669'};font-size:${civilPenaltyTotal>0?'14px':'19px'}">${civilPenaltyTotal>0?'$'+civilPenaltyTotal.toLocaleString():'$0'}</div><div class="stat-sub">${civilPenaltyTotal>0?'due':''}</div></div>
         </div>
       </div>
-      <div class="stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
-        <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">2025 Filing — Important Deadlines</div>
-        <div style="font-size:11px;line-height:1.8;color:#374151">
-          <div><span style="font-weight:600;color:#991b1b">5/1/2026</span> — LL84 Benchmarking Report</div>
-          <div><span style="font-weight:600;color:#991b1b">5/1/2026</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span></div>
-          <div><span style="font-weight:600;color:#991b1b">5/1/2026</span> — LL88 Lighting Cert. <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span></div>
-          <div><span style="font-weight:600;color:#b45309">10/1/2026</span> — LL95 Energy Grade Posting</div>
-        </div>
-      </div>
+      ${rDeadlines(compliance,bbl)}
       <div class="stat grade-stat" style="background:${G.bg};border-color:${G.bd}">
         <div style="display:flex;justify-content:space-between;align-items:flex-start">
           <div><div class="stat-label">ENERGY STAR Score</div><div class="stat-val" style="color:${sc(L84?.energy_star_score)};font-size:${L84?'19px':'14px'}">${L84?fn(L84.energy_star_score):'N/A'}</div><div class="stat-sub">${L84?.report_year||'No LL84 data'}</div></div>
@@ -1508,6 +1502,53 @@ async function initMap(lat, lng, label, borough){
   setTimeout(()=>leafMap&&leafMap.invalidateSize(),800)
 }
 
+// ── Compliance data from Google Sheet ────────────────────────────────────────
+const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
+const LL97_PATHWAY={
+  0:'Article 320 (beginning 2024)',
+  1:'Article 320 — 2026 Rent Regulated Properties',
+  2:'Article 320 — 2035 Income Restricted Properties',
+  3:'Article 321 — Affordable Housing & Houses of Worship',
+  4:'DCAS-Identified Building'
+}
+
+function nextMay1(){
+  const now=new Date()
+  const y=(now.getMonth()<4||(now.getMonth()===4&&now.getDate()<=1))?now.getFullYear():now.getFullYear()+1
+  return`5/1/${y}`
+}
+
+// 5th digit of block = bbl[5] (boro=bbl[0], block=bbl[1..5])
+function nextLL87Year(bbl){
+  if(!bbl||bbl.length<6)return null
+  const digit=parseInt(bbl[5])
+  let y=new Date().getFullYear()
+  while(y%10!==digit)y++
+  return y
+}
+
+async function fetchComplianceData(bbl){
+  if(!bbl)return null
+  try{
+    const bblNum=parseInt(bbl,10)
+    const q=encodeURIComponent(`SELECT A,C,D,E,G,H WHERE A=${bblNum} LIMIT 1`)
+    const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
+    const res=await fetch(url)
+    const text=await res.text()
+    const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
+    const row=json.table?.rows?.[0]
+    if(!row)return null
+    const c=row.c
+    return{
+      ll97:(c[1]?.v??'').toString().toUpperCase(),
+      ll97Pathway:c[2]?.v,
+      ll84:(c[3]?.v??'').toString().toUpperCase(),
+      ll88:(c[4]?.v??'').toString().toUpperCase(),
+      ll87:(c[5]?.v??'').toString().toUpperCase(),
+    }
+  }catch(e){dbLog('err','fetchComplianceData: '+e.message);return null}
+}
+
 async function fetchViolations(bin, bbl){
   // Query 1: classic DOB Violations — EGRADE only, no disposition date
   // Prefer BBL (boro+block+lot) so violations filed under any BIN on the lot are included
@@ -1547,6 +1588,50 @@ async function fetchViolations(bin, bbl){
   const egradeNorm = egrades.map(r=>({...r, _source:'classic', bin:r.bin||bin||''}))
 
   return [...egradeNorm, ...benchNorm]
+}
+
+function rDeadlines(compliance,bbl){
+  const may1=nextMay1()
+  const mayYear=may1.split('/')[2]
+  const lines=[]
+
+  // LL84
+  if(compliance?.ll84==='N'){
+    lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL84</em></div>`)
+  } else {
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL84 Benchmarking Report</div>`)
+  }
+
+  // LL97
+  if(compliance?.ll97==='N'){
+    lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL97</em></div>`)
+  } else {
+    const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+  }
+
+  // LL88
+  if(compliance?.ll88==='N'){
+    lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL88</em></div>`)
+  } else {
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span></div>`)
+  }
+
+  // LL95 — always shown
+  lines.push(`<div><span style="font-weight:600;color:#b45309">10/1/2026</span> — LL95 Energy Grade Posting</div>`)
+
+  // LL87
+  if(compliance?.ll87==='Y'){
+    const yr=nextLL87Year(bbl)
+    lines.push(`<div>Year of Next LL87 Energy Audit/Retro-commissioning Deadline: <strong>${yr||'—'}</strong></div>`)
+  } else if(compliance?.ll87==='N'){
+    lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL87</em></div>`)
+  }
+
+  return`<div class="stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
+    <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">Important Deadlines</div>
+    <div style="font-size:11px;line-height:1.8;color:#374151">${lines.join('')}</div>
+  </div>`
 }
 
 function rViolations(violations){
