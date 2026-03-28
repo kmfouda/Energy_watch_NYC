@@ -1091,11 +1091,11 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     if(!bin&&violations[0]) bin=violations[0].bin||''
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
-    const ll84first=ll84[0]||null
-    if(!bbl&&ll84first?.bbl) bbl=normBBL(ll84first.bbl)
-    if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(bin?`BIN ${bin}`:'—')
-    if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
-    if(!zip) zip=ll84first?.postal_code||''
+    const ll84last=ll84.length?ll84[ll84.length-1]:null
+    if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
+    address=ll84last?.address_1_self_reported||ll84last?.property_name||(bin?`BIN ${bin}`:'—')
+    borough=BORO_NAMES[bbl?.[0]]||''
+    zip=ll84last?.postal_code||''
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
   }catch(e){
@@ -1138,23 +1138,12 @@ async function doSearch(){
       const blockPad = bbl.slice(1,6)               // "04289" — 5 digits, matches violations
       const lotPad4  = bbl.slice(6)                  // "0016"  — 4 digits (BBL format)
       const lotPad5  = lotPad4.padStart(5,'0')       // "00016" — 5 digits (violations format)
-      const blockInt = String(parseInt(blockPad,10)) // "4289"  — no leading zeros (job filings)
-      const lotInt   = String(parseInt(lotPad4,10))  // "16"    — no leading zeros (job filings)
 
-      // violations stores lot as 5-digit zero-padded: confirmed "00001" from live API
+      // BIN resolved from violations only — address/zip/borough come from LL84
       const whereViol = "boro='" + boroCode + "' AND block='" + blockPad + "' AND lot='" + lotPad5 + "'"
-      const whereJobs = "borough='" + boroCode + "' AND block='" + blockInt + "' AND lot='" + lotInt + "'"
-      const [vRes,jRes]=await Promise.all([
-        nycFetch('3h2n-5cm9.json', whereViol, 'issue_date DESC', 1),
-        nycFetch('ic3t-wcy2.json', whereJobs, 'latest_action_date DESC', 1),
-      ])
-      bin=vRes[0]?.bin||jRes[0]?.bin__||jRes[0]?.gis_bin||''
+      const vRes=await nycFetch('3h2n-5cm9.json', whereViol, 'issue_date DESC', 1)
+      bin=vRes[0]?.bin||''
       dbLog(bin?'ok':'warn',bin?'BIN resolved: '+bin:'No BIN — LL84/LL95 will still load')
-
-      if(jRes[0]?.house__&&jRes[0]?.street_name){
-        address=jRes[0].house__+' '+jRes[0].street_name
-        zip=jRes[0].zip_code||jRes[0].zip||''
-      }
       borough=boroName
 
     } else {
@@ -1164,11 +1153,7 @@ async function doSearch(){
         // violations: block="04289", lot="00001" — already zero-padded
         bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
       }
-      if(!bbl){
-        // fallback: job filings has block/lot too
-        const jf=await nycFetch('ic3t-wcy2.json',`bin__='${bin}'`,'latest_action_date DESC',1)
-        if(jf[0]) bbl=buildBBL(boroNameToCode(jf[0].borough),jf[0].block,jf[0].lot)
-      }
+      // BBL fallback from LL84 happens below after LL84 fetch
     }
 
     if(!bbl&&!bin){
@@ -1184,11 +1169,11 @@ async function doSearch(){
     if(!bin&&violations[0]) bin=violations[0].bin||''
     if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
 
-    const ll84first=ll84[0]||null
-    if(!bbl&&ll84first?.bbl) bbl=normBBL(ll84first.bbl)
-    if(!address) address=ll84first?.address_1_self_reported||ll84first?.property_name||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
-    if(!borough) borough=BORO_NAMES[bbl?.[0]]||''
-    if(!zip) zip=ll84first?.postal_code||''
+    const ll84last=ll84.length?ll84[ll84.length-1]:null
+    if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
+    address=ll84last?.address_1_self_reported||ll84last?.property_name||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
+    borough=BORO_NAMES[bbl?.[0]]||''
+    zip=ll84last?.postal_code||''
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84})
   }catch(e){
