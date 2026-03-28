@@ -1171,7 +1171,15 @@ async function doSearch(){
         // violations: block="04289", lot="00001" — already zero-padded
         bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
       }
-      // BBL fallback from LL84 happens below after LL84 fetch
+      // BBL still unknown (BIN has no violations) — resolve from LL84 NOW so
+      // fetchViolations can do a lot-wide BBL search and find violations on sibling BINs
+      if(!bbl){
+        const ds=LL84_DATASETS[LL84_DATASETS.length-1]
+        const bq=_binQL(ds,bin)
+        const l1=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',1):[]
+        if(l1[0]) bbl=normBBL(l1[0][ds.bblField]||'')
+        dbLog(bbl?'ok':'warn',bbl?'BBL resolved from LL84: '+bbl:'BBL unknown after LL84 fallback for BIN '+bin)
+      }
     }
 
     if(!bbl&&!bin){
