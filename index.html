@@ -766,45 +766,37 @@ function parseBoro(input){
   return null
 }
 
-// ── Address geocode via DOB Job Filings (ic3t-wcy2) ─────────────────────────
-// Fields: house__ (house number), street_name, borough (1-5 code), bin__ , block, lot
-// Also has gis_latitude, gis_longitude
+// ── Address geocode via LL84 most-recent year (5zyy-y8am) ────────────────────
+// LL84 has address_1, nyc_borough_block_and_lot, nyc_building_identification,
+// latitude, longitude, borough — no ic3t-wcy2 used anywhere in the app
 async function geocodeByAddress(raw){
-  const boro=parseBoro(raw)
-  if(!boro) throw new Error('Please include a borough name — e.g. "285 Fulton St, Manhattan"')
-
-  // Strip borough name and state from the address string
+  // Strip borough + state suffixes to isolate the street address
   let addr=raw
     .replace(/,?\s*(manhattan|brooklyn|bronx|queens|staten island|new york|ny|nyc)\s*,?\s*/gi,'')
     .replace(/\s+/g,' ').trim()
 
-  // Split into house number and street
   const m=addr.match(/^(\d+[-\d\/]*)\s+(.+)$/)
   if(!m) throw new Error('Could not parse house number. Use format: "285 Fulton St, Manhattan"')
 
-  const houseNo=m[1].trim()
-  // Normalise street name: uppercase, trim
-  const streetName=m[2].trim().toUpperCase()
+  const hn=m[1].trim()
+  const st=m[2].trim().toUpperCase().replace(/'/g,"''")
+  const boro=parseBoro(raw)
 
-  // Query DOB filings: house__ and street_name with LIKE for partial match
-  // DOB stores borough as numeric code string ('1'..'5')
-  const where=`house__='${houseNo}' AND upper(street_name) LIKE '${streetName.replace(/'/g,"''")}%' AND borough='${boro.code}'`
-  const rows=await nycFetch('ic3t-wcy2.json',where,'latest_action_date DESC',5)
+  let where=`upper(address_1) LIKE '${hn} ${st}%'`
+  if(boro) where+=` AND borough='${boro.name.toUpperCase()}'`
+
+  const rows=await nycFetch('5zyy-y8am.json',where,'report_year DESC',5)
 
   if(!rows.length){
-    throw new Error(`Address not found: "${raw}".\n\nTips:\n• Include borough: "285 Fulton St, Manhattan"\n• Use full street name: "Fulton Street" not "Fulton St"\n• Try BBL or BIN instead (find at zola.planning.nyc.gov)`)
+    throw new Error(`Address not found: "${raw}".\n\nNote: Address search only covers buildings required to file LL84 (generally 25,000+ sq ft). For smaller buildings use BBL or BIN instead (find yours at zola.planning.nyc.gov).${!boro?'\n\n• Try adding a borough: "'+raw+', Manhattan"':''}`)
   }
 
   const r=rows[0]
   return{
-    bin:r.bin__||r.gis_bin||'',
-    // job filings: block="04289"(5 digits), lot="00001"(5 digits) — take last 4 of lot
-    bbl:r.block&&r.lot ? (boro.code+String(r.block).padStart(5,'0')+String(r.lot).slice(-4)) : '',
-    address:`${r.house__} ${r.street_name}`,
-    borough:boro.name,
-    zip:r.zip||'',
-    lat:r.gis_latitude?parseFloat(r.gis_latitude):null,
-    lng:r.gis_longitude?parseFloat(r.gis_longitude):null
+    bin:(r.nyc_building_identification||'').split(';')[0].trim(),
+    bbl:normBBL(r.nyc_borough_block_and_lot),
+    lat:r.latitude?parseFloat(r.latitude):null,
+    lng:r.longitude?parseFloat(r.longitude):null
   }
 }
 
@@ -969,27 +961,18 @@ function onAddressInput(){
 }
 
 async function fetchAC(q){
-  // Parse house number and street from input
   const m=q.match(/^(\d+[-\d\/]*)\s+(.+)$/)
   if(!m){hideAC();return}
   const hn=m[1]
   const st=m[2].toUpperCase().replace(/'/g,"''")
 
-  // Detect borough from input if present
   const boro=parseBoro(q)
-  const boroClause=boro ? ` AND borough='${boro.code}'` : ''
+  const boroClause=boro?` AND borough='${boro.name.toUpperCase()}'`:''
 
-  const where=`house__='${hn}' AND upper(street_name) LIKE '${st}%'${boroClause}`
+  const where=`upper(address_1) LIKE '${hn} ${st}%'${boroClause}`
   try{
-    const rows=await nycFetch('ic3t-wcy2.json',where,'street_name ASC',8)
-    // Deduplicate by address+borough
-    const seen=new Set()
-    acResults=rows.filter(r=>{
-      const key=`${r.house__}|${r.street_name}|${r.borough}`
-      if(seen.has(key))return false
-      seen.add(key)
-      return true
-    })
+    const rows=await nycFetch('5zyy-y8am.json',where,'address_1 ASC',8)
+    acResults=rows
     acIdx=-1
     renderAC()
   }catch(e){hideAC()}
@@ -1004,12 +987,12 @@ function renderAC(){
   const list=document.getElementById('ac-list')
   if(!acResults.length){list.style.display='none';return}
   list.innerHTML=acResults.map((r,i)=>{
-    const addr=`${r.house__} ${r.street_name}`
-    const borough=BORO_NAMES[r.borough]||r.borough||''
-    const zip=r.zip||r.zip_code||''
-    const sub=[borough,zip].filter(Boolean).join(' · ')
+    const addr=r.address_1||''
+    const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+    const sub=[bName,r.postal_code].filter(Boolean).join(' · ')
+    const propName=r.property_name&&r.property_name!==addr?`<span style="color:#6b7280;font-size:11px"> — ${r.property_name}</span>`:''
     return `<div class="ac-item${i===acIdx?' ac-active':''}" onmousedown="pickAC(${i})">
-      <div class="ac-main">${addr}</div>
+      <div class="ac-main">${addr}${propName}</div>
       <div class="ac-sub">${sub}</div>
     </div>`
   }).join('')
@@ -1019,23 +1002,15 @@ function renderAC(){
 function pickAC(i){
   const r=acResults[i]
   if(!r)return
-  // job filings: borough="BROOKLYN", block="04289" (5 digits), lot="00001" (5 digits)
-  const boroCode = boroNameToCode(r.borough)  // "BROOKLYN" → "3"
-  const boroName = r.borough.charAt(0)+r.borough.slice(1).toLowerCase() // "Brooklyn"
-  const addr = r.house__+' '+r.street_name+', '+boroName
-  document.getElementById('q').value=addr
+  const bbl=normBBL(r.nyc_borough_block_and_lot)
+  const bin=(r.nyc_building_identification||'').split(';')[0].trim()
+  const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+  const addr=r.address_1||''
+  document.getElementById('q').value=addr+(bName?', '+bName:'')
   hideAC()
-  const bin = r.bin__||r.gis_bin||''
-  // block="04289" already 5 digits ✓
-  // lot="00001" is 5 digits — take last 4 only: "0001"
-  const bbl = (boroCode && r.block && r.lot)
-    ? (boroCode
-       + String(r.block).padStart(5,'0')
-       + String(r.lot).slice(-4))
-    : ''
-  const lat = r.gis_latitude  ? parseFloat(r.gis_latitude)  : null
-  const lng = r.gis_longitude ? parseFloat(r.gis_longitude) : null
-  runBuildingSearch({bin, bbl, address:r.house__+' '+r.street_name, borough:boroName, zip:r.zip||r.zip_code||'', lat, lng})
+  const lat=r.latitude?parseFloat(r.latitude):null
+  const lng=r.longitude?parseFloat(r.longitude):null
+  runBuildingSearch({bin, bbl, address:'', borough:'', zip:'', lat, lng})
 }
 
 function onAddressKey(e){
@@ -1118,12 +1093,12 @@ async function doSearch(){
     let bbl='',bin='',address='',borough='',zip='',lat=null,lng=null
 
     if(mode==='address'){
-      // geocodeByAddress resolves via job filings — gives us bin,bbl,lat,lng
+      // geocodeByAddress resolves via LL84 — bin, bbl, lat, lng only
+      // address/borough/zip come from LL84 inside runBuildingSearch
       const geo=await geocodeByAddress(raw)
       return runBuildingSearch({
         bin:geo.bin, bbl:normBBL(geo.bbl),
-        address:geo.address, borough:geo.borough,
-        zip:geo.zip, lat:geo.lat, lng:geo.lng
+        address:'', borough:'', zip:'', lat:geo.lat, lng:geo.lng
       })
     } else if(mode==='bbl'){
       bbl=normBBL(raw)
