@@ -2077,17 +2077,27 @@ function rLL97(ll84){
 
   const penalties=thresholds.map((t,i)=>Math.max(0,buildingEmissions[i]-t)*268)
   window._ll97Penalty2024=penalties[0]  // expose for stat bar
-  // Update stat bar card with authoritative value from LL97 card
+  // Rebuild stat bar card with authoritative values from the full LL97 card (period 0)
   setTimeout(()=>{
     const el=document.getElementById('ll97-penalty-stat')
     if(!el) return
-    const p=window._ll97Penalty2024||0
-    el.style.background=p>0?'#fef2f2':''
-    el.style.border=p>0?'1px solid #fecaca':''
-    el.querySelector('.stat-val').style.color=p>0?'#991b1b':'#059669'
-    el.querySelector('.stat-val').style.fontSize=p>0?'14px':'19px'
-    el.querySelector('.stat-val').textContent=p>0?'$'+Math.round(p).toLocaleString()+'/yr':'No penalty'
-    el.querySelector('.stat-sub').textContent=p>0?'Est. annual fine':'Under threshold'
+    const b=buildingEmissions[0], t=thresholds[0], p=penalties[0]
+    const pct=t>0?(b/t*100):null
+    const pctStr=pct!==null?pct.toFixed(1)+'%':'—'
+    const barW=pct!==null?Math.min(100,pct):0
+    const barColor=pct!==null&&pct>100?'#dc2626':pct!==null&&pct>85?'#d97706':'#059669'
+    const penaltyStr=p>0?'$'+Math.round(p).toLocaleString()+'/yr est. fine':'$0 fine'
+    const bgStyle=p>0?'background:#fef2f2;border:1px solid #fecaca':''
+    const ratioStr=t>0?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
+    el.outerHTML=`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
+      <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
+      <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
+      <div style="font-size:17px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
+      <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
+        <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
+      </div>
+      <div style="font-size:10px;color:#6b7280">${ratioStr}</div>
+    </div>`
   },150)
   const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
   const fmtD=n=>'$'+Math.round(n).toLocaleString('en-US')
