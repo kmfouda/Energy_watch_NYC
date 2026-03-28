@@ -371,10 +371,12 @@ details summary{
   .map-print-img{display:block!important;width:100%!important;height:auto!important;max-height:280px;object-fit:cover;border-radius:8px}
   #map{height:auto!important}
   .ll84-section{break-before:page}
+  .ll84-details-section{break-before:page}
   .ll95-section{break-before:page}
   .violations-section{break-inside:avoid;break-before:avoid}
   /* One-page PDF mode — no breaks, footer at end of content */
   body.print-one-page .ll84-section,
+  body.print-one-page .ll84-details-section,
   body.print-one-page .ll95-section,
   body.print-one-page .violations-section{break-before:avoid!important;page-break-before:avoid!important}
   body.print-one-page .card{break-inside:auto!important;page-break-inside:auto!important}
@@ -1481,6 +1483,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
     <div id="full-report" style="display:none">
 
       <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
+      <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
       <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
       <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
       <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
@@ -1815,7 +1818,7 @@ function rLL84(ll84){
   </tr>`).reverse().join('')
 
   return`<div class="card">
-    <div class="card-title">LL84 — energy benchmarking <span class="cc">${ll84.length} year${ll84.length!==1?'s':''}</span></div>
+    <div class="card-title">LL84 — energy benchmarking <span class="cc">${sorted.length} year${sorted.length!==1?'s':''}</span></div>
     <div style="font-size:11px;color:#9ca3af;margin-bottom:16px">${L.property_name||''}</div>
 
     ${sorted.length>1?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">
@@ -1846,56 +1849,56 @@ function rLL84(ll84){
       </table>
     </div>
 
-    <div style="margin-top:16px">
-      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Full Details — All Years</div>
-      <div style="overflow-x:auto">
-        <table class="htable" style="width:100%">
-          <thead><tr>
-            <th style="text-align:left;white-space:nowrap;min-width:180px">Field</th>
-            ${sorted.map(r=>`<th style="text-align:right;white-space:nowrap">${r.report_year}</th>`).join('')}
-          </tr></thead>
-          <tbody>
-            ${(()=>{
-              // Parse "Type A (12345.0), Type B (6789.0)" into sorted use rows
-              function parseUses(str){
-                if(!str||str==='Not Available') return []
-                return str.split(',').map(s=>{
-                  const m = s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/)
-                  return m ? {type:m[1].trim(), gfa:Math.round(parseFloat(m[2]))} : null
-                }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa)
-              }
-              const useLabels = ['Largest Property Use Type','Largest Use GFA (ft²)','2nd Largest Property Use','2nd Largest GFA (ft²)','3rd Largest Property Use','3rd Largest GFA (ft²)']
-              const useRows = useLabels.map((label,i)=>{
-                const idx = Math.floor(i/2)
-                const isGfa = i%2===1
-                return '<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
-                  sorted.map(r=>{
-                    const uses = parseUses(r.list_of_all_property_use)
-                    const u = uses[idx]
-                    const val = u ? (isGfa ? u.gfa.toLocaleString()+' ft²' : u.type) : '—'
-                    return '<td style="text-align:right;font-size:12px">'+(val||'—')+'</td>'
-                  }).join('')+'</tr>'
-              }).join('')
+  </div>`
+}
 
-              const dataRows = [
-                ['Natural Gas (kBtu)',        'natural_gas_use_kbtu'],
-                ['Electricity (kWh)',          'electricity_use_grid_purchase'],
-                ['Steam (kBtu)',               'district_steam_use_kbtu'],
-                ['Fuel Oil #2 (kBtu)',         'fuel_oil_2_use_kbtu'],
-                ['Fuel Oil #4 (kBtu)',         'fuel_oil_4_use_kbtu'],
-                ['Total GHG (mtCO₂e)',         'total_location_based_ghg'],
-                ['Direct GHG (mtCO₂e)',        'direct_ghg_emissions_metric'],
-                ['Indirect GHG (mtCO₂e)',      'indirect_location_based_ghg'],
-                ['Natl Median GHG (mtCO₂e)',  'national_median_total_location'],
-              ].map(([label,field])=>'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
-                sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fn2(r[field])||'—')+'</td>').join('')+'</tr>'
-              ).join('')
-
-              return useRows + dataRows
-            })()}
-          </tbody>
-        </table>
-      </div>
+function rLL84Details(ll84){
+  if(!ll84.length) return''
+  const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+  const yrs=sorted.length
+  const span=yrs>1?` (${sorted[0].report_year}–${sorted[yrs-1].report_year})`:` (${sorted[0].report_year})`
+  function parseUses(str){
+    if(!str||str==='Not Available') return []
+    return str.split(',').map(s=>{
+      const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/)
+      return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null
+    }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa)
+  }
+  const useLabels=['Largest Property Use Type','Largest Use GFA (ft²)','2nd Largest Property Use','2nd Largest GFA (ft²)','3rd Largest Property Use','3rd Largest GFA (ft²)']
+  const useRows=useLabels.map((label,i)=>{
+    const idx=Math.floor(i/2), isGfa=i%2===1
+    return'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
+      sorted.map(r=>{
+        const uses=parseUses(r.list_of_all_property_use)
+        const u=uses[idx]
+        const val=u?(isGfa?u.gfa.toLocaleString()+' ft²':u.type):'—'
+        return'<td style="text-align:right;font-size:12px">'+(val||'—')+'</td>'
+      }).join('')+'</tr>'
+  }).join('')
+  const dataRows=[
+    ['Natural Gas (kBtu)',       'natural_gas_use_kbtu'],
+    ['Electricity (kWh)',         'electricity_use_grid_purchase'],
+    ['Steam (kBtu)',              'district_steam_use_kbtu'],
+    ['Fuel Oil #2 (kBtu)',        'fuel_oil_2_use_kbtu'],
+    ['Fuel Oil #4 (kBtu)',        'fuel_oil_4_use_kbtu'],
+    ['Total GHG (mtCO₂e)',        'total_location_based_ghg'],
+    ['Direct GHG (mtCO₂e)',       'direct_ghg_emissions_metric'],
+    ['Indirect GHG (mtCO₂e)',     'indirect_location_based_ghg'],
+    ['Natl Median GHG (mtCO₂e)', 'national_median_total_location'],
+  ].map(([label,field])=>'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
+    sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fn2(r[field])||'—')+'</td>').join('')+'</tr>'
+  ).join('')
+  return`<div class="card">
+    <div class="card-title">LL84 — Full Utility Data &nbsp;·&nbsp; <span class="cc">${yrs} year${yrs!==1?'s':''}${span}</span></div>
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:14px">Annual energy consumption reported under Local Law 84 — NYC Energy Benchmarking</div>
+    <div style="overflow-x:auto">
+      <table class="htable" style="width:100%">
+        <thead><tr>
+          <th style="text-align:left;white-space:nowrap;min-width:180px">Field</th>
+          ${sorted.map(r=>`<th style="text-align:right;white-space:nowrap">${r.report_year}</th>`).join('')}
+        </tr></thead>
+        <tbody>${useRows}${dataRows}</tbody>
+      </table>
     </div>
   </div>`
 }
