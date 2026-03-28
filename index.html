@@ -477,8 +477,6 @@ details summary{
 </style>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body>
 <header>
@@ -711,7 +709,7 @@ function logSearch(searchType, searchValue, address, borough){
   }catch(e){}
 }
 
-let mode='address', leafMap=null, euiChart=null, scoreChart=null, userRole=''
+let mode='address', euiChart=null, scoreChart=null, userRole=''
 
 const HINTS = {
   address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
@@ -764,7 +762,8 @@ async function nycFetch(dataset,where,order,limit=50){
   const url=`${OD}/${dataset}?$where=${whereEnc}&$order=${orderEnc}&$limit=${limit}`
   dbLog('info',`→ ${dataset} | ${where}`,url)
   try{
-    const r=await fetch(url,{headers:{'Accept':'application/json'}})
+    const _timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Timeout: ${dataset}`)),20000))
+    const r=await Promise.race([fetch(url,{headers:{'Accept':'application/json'}}),_timeout])
     if(!r.ok){
       dbLog('err',`✗ ${dataset} HTTP ${r.status}`)
       console.warn(dataset,r.status)
@@ -1136,10 +1135,9 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
       bin=v1[0]?.bin||''
     }
 
-    const [violations,ll84,compliance]=await Promise.all([
+    const [violations,ll84]=await Promise.all([
       (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
-      fetchComplianceData(bbl),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1151,10 +1149,19 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     const _ck2=bbl||('bin:'+bin)
-    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     _loadHistLL84(bin,bbl,_ck2)
+    // Compliance loads in background — patches deadlines card when ready
+    const _bbl2=bbl
+    fetchComplianceData(_bbl2).then(compliance=>{
+      if(!compliance) return
+      const el=document.getElementById('deadlines-stat')
+      if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+      const cached=_getCached(_ck2)
+      if(cached) _setCached(_ck2,{...cached,compliance})
+    }).catch(()=>{})
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
@@ -1232,10 +1239,9 @@ async function doSearch(){
     const _hit=_getCached(_ck)
     if(_hit){renderDash(_hit);return}
 
-    const [violations,ll84,compliance]=await Promise.all([
+    const [violations,ll84]=await Promise.all([
       (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
-      fetchComplianceData(bbl),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1247,10 +1253,19 @@ async function doSearch(){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     const _ck2=bbl||('bin:'+bin)
-    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     _loadHistLL84(bin,bbl,_ck2)
+    // Compliance loads in background — patches deadlines card when ready
+    const _bbl2=bbl
+    fetchComplianceData(_bbl2).then(compliance=>{
+      if(!compliance) return
+      const el=document.getElementById('deadlines-stat')
+      if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+      const cached=_getCached(_ck2)
+      if(cached) _setCached(_ck2,{...cached,compliance})
+    }).catch(()=>{})
   }catch(e){
     showErr(e.message.replace(/\n/g,'<br>'))
   }
@@ -1478,29 +1493,32 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
   const ll84Latest = ll84.length ? ll84[ll84.length-1] : null
   const mapLat = lat || (ll84Latest?.latitude ? parseFloat(ll84Latest.latitude) : null)
   const mapLng = lng || (ll84Latest?.longitude ? parseFloat(ll84Latest.longitude) : null)
-  setTimeout(()=>initMap(mapLat,mapLng,address,borough),500)
+  setTimeout(()=>showMap(mapLat,mapLng,address,borough),500)
   // Charts drawn on report unlock
 }
 
 async function showMap(lat, lng, address, borough){
-  const container = document.getElementById('map-container')
+  const container = document.getElementById('map')
   if(!container) return
 
-  // If we have coords, use OpenStreetMap iframe directly
   if(lat && lng){
     renderMapIframe(container, lat, lng, address)
     return
   }
 
-  // Otherwise geocode via Nominatim first
+  // No coords — geocode via Nominatim with a 10s timeout
   try{
     const addr = address + (borough ? ', ' + borough : '') + ', New York'
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1&countrycodes=us`, {headers:{'Accept-Language':'en'}})
+    const _t = new Promise((_,rej)=>setTimeout(()=>rej(new Error('geo timeout')),10000))
+    const r = await Promise.race([
+      fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1&countrycodes=us`,{headers:{'Accept-Language':'en'}}),
+      _t
+    ])
     const j = await r.json()
     if(j[0]) renderMapIframe(container, parseFloat(j[0].lat), parseFloat(j[0].lon), address)
-    else container.style.display='none'
+    else container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable — coordinates not found</div>`
   } catch(e){
-    container.style.display='none'
+    container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable</div>`
   }
 }
 
@@ -1520,42 +1538,6 @@ function renderMapIframe(container, lat, lng, label){
     </a>`
 }
 
-async function initMap(lat, lng, label, borough){
-  if(leafMap){leafMap.remove();leafMap=null}
-  const el=document.getElementById('map')
-  if(!el) return
-
-  // If no coords, try geocoding via nominatim
-  if(!lat||!lng){
-    try{
-      const q=encodeURIComponent(label+', '+(borough||'')+', New York City')
-      const res=await fetch(`https://nominatim.openstreetmap.org/search?q=${q}&format=json&limit=1`,{headers:{'Accept-Language':'en','User-Agent':'nyc-dob-dashboard'}})
-      const j=await res.json()
-      if(j&&j[0]){lat=parseFloat(j[0].lat);lng=parseFloat(j[0].lon)}
-    }catch(e){console.warn('Geocode failed',e)}
-  }
-
-  if(!lat||!lng){
-    el.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px">
-      <div style="color:#9ca3af;font-size:13px">Map requires coordinates — search by address for best results</div>
-      <a href="https://www.google.com/maps/search/${encodeURIComponent(label+', New York')}" target="_blank"
-        style="background:#6a8e4e;color:white;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none">
-        📍 View on Google Maps
-      </a>
-    </div>`
-    return
-  }
-
-  leafMap=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([lat,lng],17)
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-    maxZoom:19,
-    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(leafMap)
-  L.marker([lat,lng]).addTo(leafMap).bindPopup(`<strong>${label}</strong>`).openPopup()
-  leafMap.invalidateSize()
-  setTimeout(()=>leafMap&&leafMap.invalidateSize(),300)
-  setTimeout(()=>leafMap&&leafMap.invalidateSize(),800)
-}
 
 // ── Compliance data from Google Sheet ────────────────────────────────────────
 const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
@@ -1689,7 +1671,7 @@ function rDeadlines(compliance,bbl){
     lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL87</em></div>`)
   }
 
-  return`<div class="stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
+  return`<div class="stat" id="deadlines-stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
     <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">Important Deadlines</div>
     <div style="font-size:11px;line-height:1.8;color:#374151">${lines.join('')}</div>
   </div>`
