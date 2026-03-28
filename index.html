@@ -1271,7 +1271,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
   const openV=violations.length
   const civilPenaltyTotal=violations.reduce((sum,v)=>{
     const code=(v.violation_type_code||'').toUpperCase()
-    return sum+(code==='EGRADE'?1250:code==='BENCH'?500:0)
+    return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?10000:code==='BENCH'?500:0)
   },0)
   const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
 
@@ -1611,11 +1611,11 @@ async function fetchViolations(bin, bbl){
   if(bbl&&bbl.length===10){
     const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
     egrades=await nycFetch('3h2n-5cm9.json',
-      `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND violation_type_code LIKE '%EGRADE%' AND (disposition_date IS NULL OR disposition_date='')`,
+      `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 100)
   } else if(bin){
     egrades=await nycFetch('3h2n-5cm9.json',
-      `bin='${bin}' AND violation_type_code LIKE '%EGRADE%' AND (disposition_date IS NULL OR disposition_date='')`,
+      `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 50)
   } else {
     egrades=[]
@@ -1692,14 +1692,15 @@ function rDeadlines(compliance,bbl){
 
 function rViolations(violations){
   // Filtered at fetch: violation_type_code BENCH or EGRADE, disposition_date IS NULL
-  if(!violations.length) return`<div class="card"><div class="card-title">DOB violations (Energy Related) — active</div><div class="ep">No Energy Related Violations (LL84 or LL33)</div></div>`
+  if(!violations.length) return`<div class="card"><div class="card-title">DOB violations (Energy Related) — active</div><div class="ep">No Energy Related Violations (LL84, LL33, or LL87)</div></div>`
 
   const vr=v=>{
     const code=(v.violation_type_code||'').toUpperCase()
-    const isEgrade=code==='EGRADE'
-    const badgeCls=isEgrade?'br':'by'
-    const complianceType=isEgrade?'Energy Grade - LL33':'Benchmarking - LL84'
-    const civilPenalty=isEgrade?'$1,250':'$500'
+    const isEgrade=code.includes('EGRADE')
+    const isEarcx=code.includes('EARCX')
+    const badgeCls=isEgrade||isEarcx?'br':'by'
+    const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':'Benchmarking - LL84'
+    const civilPenalty=isEarcx?'$10,000':isEgrade?'$1,250':'$500'
     const issued=fmtIssueDate(v.issue_date)
     const days=daysSince(v.issue_date)
     const daysHtml=days!==null
@@ -1737,7 +1738,7 @@ function rViolations(violations){
 
   const totalPenalty = violations.reduce((sum,v)=>{
     const code=(v.violation_type_code||'').toUpperCase()
-    return sum + (code==='EGRADE' ? 1250 : code==='BENCH' ? 500 : 0)
+    return sum + (code.includes('EGRADE') ? 1250 : code.includes('EARCX') ? 10000 : code==='BENCH' ? 500 : 0)
   }, 0)
   const penaltyHtml = totalPenalty > 0
     ? `<span style="font-size:12px;font-weight:600;color:#dc2626">$${totalPenalty.toLocaleString()} due</span>`
