@@ -1599,30 +1599,41 @@ function buildPrintCanvas(container, lat, lng){
     const lr=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n)
     return{x,y}
   }
-  // Zoom 17 ≈ same close-in view as the interactive iframe; CartoDB Positron = clean minimal tiles
+  // Zoom 17 — close-in; OSM tiles show streets, landmarks, metro stations, POIs
   const z=17,ts=256,cols=3,rows=3
   const{x:tx,y:ty}=toTile(lat,lng,z)
   const canvas=document.createElement('canvas')
   canvas.width=ts*cols; canvas.height=ts*rows
-  canvas.className='map-print-img'
-  canvas.style.cssText='display:none;width:100%;height:auto;border-radius:10px'
-  container.appendChild(canvas)
   const ctx=canvas.getContext('2d')
   const cx=Math.floor(cols/2)*ts+ts/2, cy=Math.floor(rows/2)*ts+ts/2
   const loads=[]
   for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
-    const img=new Image(); img.crossOrigin='anonymous'
+    const timg=new Image(); timg.crossOrigin='anonymous'
     loads.push(new Promise(res=>{
-      img.onload=()=>{ctx.drawImage(img,c*ts,r*ts,ts,ts);res()}
-      img.onerror=res
-      // CartoDB Voyager — full detail (roads, labels, POIs) matching Google Maps look, CORS-enabled
-      img.src=`https://cartodb-basemaps-a.global.ssl.fastly.net/rastertiles/voyager/${z}/${tx-1+c}/${ty-1+r}.png`
+      timg.onload=()=>{ctx.drawImage(timg,c*ts,r*ts,ts,ts);res()}
+      timg.onerror=res
+      timg.src=`https://tile.openstreetmap.org/${z}/${tx-1+c}/${ty-1+r}.png`
     }))
   }
   Promise.all(loads).then(()=>{
+    // Draw red pin at center
     ctx.beginPath(); ctx.arc(cx,cy,11,0,2*Math.PI)
     ctx.fillStyle='#dc2626'; ctx.fill()
     ctx.strokeStyle='white'; ctx.lineWidth=2.5; ctx.stroke()
+    // Convert canvas → img so CSS max-height/object-fit work properly in print
+    try{
+      const img=new Image()
+      img.src=canvas.toDataURL('image/png')
+      img.className='map-print-img'
+      img.style.cssText='display:none;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:10px'
+      img.alt='Building location map'
+      container.appendChild(img)
+    }catch(e){
+      // Fallback: keep the canvas visible if CORS taints it
+      canvas.className='map-print-img'
+      canvas.style.cssText='display:none;width:100%;height:auto;border-radius:10px'
+      container.appendChild(canvas)
+    }
   })
 }
 
