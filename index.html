@@ -444,7 +444,7 @@ details summary{
 .gate-label{font-size:11px;color:var(--faint);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 
 /* ── Map / Info Grid ── */
-.map-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.map-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
 
 /* ── Responsive ── */
 @media(max-width:700px){
@@ -533,7 +533,7 @@ details summary{
   <div style="display:flex;align-items:center;gap:12px;min-width:200px">
     <img src="/logo.png?v=7" style="height:68px;width:auto" alt="EnergyWatch.NYC"/>
     <div>
-      <div style="font-size:14px;font-weight:700;color:#1e3a5f;line-height:1.2">By Energy.Watch</div>
+      <div style="font-size:14px;font-weight:700;color:#1e3a5f;line-height:1.2">By NYCenergy.watch</div>
       <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
     </div>
   </div>
@@ -1412,11 +1412,11 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
           <div class="row" style="padding:5px 0"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
           <div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">BIN(s)</span><span class="v">${(()=>{
             const allBins=L84?.all_bins
-            if(!allBins) return bin==='1999999'?`${fmtBIN(bin)} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`:(fmtBIN(bin)||'—')
+            if(!allBins) return bin==='1999999'?`${fmtBIN(bin)} <span style="font-size:10px;color:#b45309">(Placeholder — no standard BIN assigned by the city)</span>`:(fmtBIN(bin)||'—')
             return allBins.split(';').map(b=>b.trim()).filter(Boolean).map(b=>{
               const isPH=b==='1999999'
-              return `<span style="display:inline-block;margin:2px 2px 0 0;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:400;background:#f1f5f9;color:#374151;border:1px solid #e2e8f0">${fmtBIN(b)}${isPH?' <span style="font-size:9px;color:#b45309">PH</span>':''}</span>`
-            }).join('')
+              return fmtBIN(b)+(isPH?' <span style="font-size:10px;color:#b45309">(Placeholder)</span>':'')
+            }).join(', ')
           })()}</span></div>
           <div class="row" style="padding:5px 0"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
           <div class="row" style="padding:5px 0"><span class="k">ZIP</span><span class="v">${zip||'—'}</span></div>
@@ -1530,17 +1530,19 @@ async function showMap(lat, lng, address, borough){
 
 function renderMapIframe(container, lat, lng, label){
   const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
-  // Use Mapbox static image — works from file:// since it's just an <img> tag
-  const token = 'pk.eyJ1IjoibWFwYm94IiwiYSI6ImNpejY4NDg1bDA1cjYzM280NHJ5NzlvNDMifQ.d6e-nNyigd-zcvkacpk-cA'
-  const imgUrl = `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-s+e53935(${lng},${lat})/${lng},${lat},16,0/900x400@2x?access_token=${token}`
+  const d = 0.003
+  const bbox = `${lng-d},${lat-d*0.7},${lng+d},${lat+d*0.7}`
+  container.style.position = 'relative'
   container.innerHTML = `
-    <a href="${gmapsUrl}" target="_blank" style="display:block;border-radius:10px;overflow:hidden;margin-bottom:14px;position:relative;text-decoration:none">
-      <img src="${imgUrl}" style="width:100%;height:400px;object-fit:cover;display:block"
-        onerror="this.parentElement.style.display='none'"
-        alt="Map of ${label}"/>
-      <div style="position:absolute;bottom:12px;right:12px;background:white;padding:5px 12px;border-radius:6px;font-size:12px;color:#6a8e4e;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2)">
-        📍 Open in Google Maps ↗
-      </div>
+    <iframe
+      src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}"
+      style="width:100%;height:100%;border:0;border-radius:10px;display:block"
+      loading="lazy"
+      title="Map of ${label}">
+    </iframe>
+    <a href="${gmapsUrl}" target="_blank"
+      style="position:absolute;bottom:10px;right:10px;background:white;padding:4px 11px;border-radius:6px;font-size:11px;color:#6a8e4e;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none">
+      📍 Open in Google Maps ↗
     </a>`
 }
 
