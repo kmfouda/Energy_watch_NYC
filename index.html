@@ -1094,7 +1094,8 @@ function renderAC(){
   list.innerHTML=acResults.map((r,i)=>{
     const addr=r.address_1||''
     const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
-    const sub=[bName,r.postal_code].filter(Boolean).join(' · ')
+    const bblFmt=r.nyc_borough_block_and_lot?fmtBBL(normBBL(r.nyc_borough_block_and_lot)):''
+    const sub=[bblFmt,bName,r.postal_code].filter(Boolean).join(' · ')
     const propName=r.property_name&&r.property_name!==addr?`<span style="color:#6b7280;font-size:11px"> — ${r.property_name}</span>`:''
     return `<div class="ac-item${i===acIdx?' ac-active':''}" onmousedown="pickAC(${i})">
       <div class="ac-main">${addr}${propName}</div>
@@ -1598,7 +1599,8 @@ function buildPrintCanvas(container, lat, lng){
     const lr=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n)
     return{x,y}
   }
-  const z=15,ts=256,cols=3,rows=3
+  // Zoom 17 ≈ same close-in view as the interactive iframe; CartoDB Positron = clean minimal tiles
+  const z=17,ts=256,cols=3,rows=3
   const{x:tx,y:ty}=toTile(lat,lng,z)
   const canvas=document.createElement('canvas')
   canvas.width=ts*cols; canvas.height=ts*rows
@@ -1613,7 +1615,8 @@ function buildPrintCanvas(container, lat, lng){
     loads.push(new Promise(res=>{
       img.onload=()=>{ctx.drawImage(img,c*ts,r*ts,ts,ts);res()}
       img.onerror=res
-      img.src=`https://tile.openstreetmap.org/${z}/${tx-1+c}/${ty-1+r}.png`
+      // CartoDB Positron — clean light basemap, CORS-enabled, no API key needed
+      img.src=`https://cartodb-basemaps-a.global.ssl.fastly.net/light_all/${z}/${tx-1+c}/${ty-1+r}.png`
     }))
   }
   Promise.all(loads).then(()=>{
@@ -1625,14 +1628,14 @@ function buildPrintCanvas(container, lat, lng){
 
 function renderMapIframe(container, lat, lng, label){
   const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
-  const d = 0.003
-  const bbox = `${lng-d},${lat-d*0.7},${lng+d},${lat+d*0.7}`
   container.style.position = 'relative'
+  // Google Maps embed — much cleaner look than OSM, no API key needed for basic embed
   container.innerHTML = `
     <iframe class="map-screen-iframe"
-      src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}"
+      src="https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed"
       style="width:100%;height:100%;border:0;border-radius:10px;display:block"
       loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
       title="Map of ${label}">
     </iframe>
     <a href="${gmapsUrl}" target="_blank" class="map-screen-iframe"
