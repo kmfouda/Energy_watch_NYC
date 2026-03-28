@@ -313,6 +313,7 @@ details summary{
   border-radius:var(--radius);animation:shimmer 1.6s infinite;
 }
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── Error State ── */
 .err{
@@ -1076,7 +1077,7 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
   document.getElementById('empty').style.display='none'
   const r=document.getElementById('results')
   r.style.display='block'
-  r.innerHTML=`<div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+  r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
 
   // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
   const _ck=bbl||('bin:'+bin)
@@ -1129,7 +1130,7 @@ async function doSearch(){
   document.getElementById('empty').style.display='none'
   const r=document.getElementById('results')
   r.style.display='block'
-  r.innerHTML=`<div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+  r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
 
   try{
     let bbl='',bin='',address='',borough='',zip='',lat=null,lng=null
