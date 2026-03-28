@@ -1777,7 +1777,7 @@ function rDeadlines(compliance,bbl){
   } else {
     const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
     const ll97Tip=`This information is based on DOB&#39;s LL97 Covered Building List (CBL), which includes preliminary compliance pathways associated with this BBL according to DOB&#39;s current records. For BBLs with multiple buildings, the CBL doesn&#39;t distinguish which building/BIN is subject to a particular compliance pathway. Compliance pathways must be confirmed in LL97 compliance report at the BIN level.`
-    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0" style="font-size:16px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
   }
 
   // LL88
