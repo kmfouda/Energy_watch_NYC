@@ -509,11 +509,11 @@ details summary{
       <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
         <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
       </button>
-      <button class="qb" onclick="quickSearch('1000477501','bbl')">
-        <div class="ql">BBL</div><div class="qv">1000477501</div>
+      <button class="qb" onclick="quickSearch('1012657501','bbl')">
+        <div class="ql">BBL</div><div class="qv">1012657501</div>
       </button>
-      <button class="qb" onclick="quickSearch('1001831','bin')">
-        <div class="ql">BIN</div><div class="qv">1001831</div>
+      <button class="qb" onclick="quickSearch('1001026','bin')">
+        <div class="ql">BIN</div><div class="qv">1001026</div>
       </button>
     </div>
     <div class="how">
@@ -538,8 +538,8 @@ details summary{
     </div>
   </div>
   <!-- Center: report title -->
-  <div style="text-align:center;flex:1">
-    <div style="font-size:13px;font-weight:600;color:#374151;line-height:1.4">NYC Building<br>Energy &amp; Compliance Report</div>
+  <div id="print-footer-center" style="text-align:center;flex:1">
+    <div style="font-size:13px;font-weight:600;color:#374151;line-height:1.4">Energy &amp; Compliance Report</div>
   </div>
   <!-- Right: address + BBL + BIN -->
   <div id="print-footer-info" style="text-align:right;font-size:11px;color:#6b7280;line-height:1.6;min-width:200px"></div>
@@ -578,6 +578,8 @@ function unlockReport(){
   document.body.classList.add('report-unlocked')
   // Populate print footer with building info
   const q=document.getElementById('q').value.trim()
+  const pfc=document.getElementById('print-footer-center')
+  if(pfc){const pn=window._printPropertyName;pfc.innerHTML=`<div style="font-size:13px;font-weight:600;color:#374151;line-height:1.4">${pn?pn+'<br>':''}Energy &amp; Compliance Report</div>`}
   const pfi=document.getElementById('print-footer-info')
   const printAddr=window._printAddress||q
   const bblVal=window._printBBL||''
@@ -713,13 +715,13 @@ let mode='address', euiChart=null, scoreChart=null, userRole=''
 
 const HINTS = {
   address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
-  bbl:'10-digit BBL e.g. 1000477501 (no dashes needed)',
-  bin:'7-digit BIN e.g. 1001831'
+  bbl:'10-digit BBL e.g. 1012657501 (no dashes needed)',
+  bin:'7-digit BIN e.g. 1001026'
 }
 const PLACEHOLDERS = {
   address:'e.g. 285 Fulton St, Manhattan',
-  bbl:'e.g. 1000477501',
-  bin:'e.g. 1001831'
+  bbl:'e.g. 1012657501',
+  bin:'e.g. 1001026'
 }
 
 function setMode(m){
@@ -753,6 +755,7 @@ function sc(s){const n=parseInt(s||0);return n>=85?'#065f46':n>=70?'#854d0e':n>=
 function gstyle(g){return{A:{bg:'#bbf7d0',tx:'#065f46',bd:'#6ee7b7',lb:'Excellent'},B:{bg:'#fefce8',tx:'#854d0e',bd:'#fde68a',lb:'Good'},C:{bg:'#fff7ed',tx:'#d97706',bd:'#fed7aa',lb:'Needs improvement'},D:{bg:'#fee2e2',tx:'#991b1b',bd:'#fecaca',lb:'Poor'},F:{bg:'#fef2f2',tx:'#991b1b',bd:'#fecaca',lb:'Failing'}}[g]||{bg:'#f9fafb',tx:'#6b7280',bd:'#e5e7eb',lb:'Not rated'}}
 function vb(c){const u=(c||'').toUpperCase();if(u.includes('IMMEDIATELY'))return['br','Immed. hazardous'];if(u.includes('MAJOR'))return['by','Major'];return['bz',c||'Unknown']}
 function fmtBBL(b){return b&&b.length===10?`${b[0]}-${b.slice(1,6)}-${b.slice(6)}`:b||'—'}
+function fmtBIN(b){const s=String(b||'').trim();return s.length===7?`${s[0]}-${s.slice(1)}`:s||'—'}
 
 const OD='https://data.cityofnewyork.us/resource'
 async function nycFetch(dataset,where,order,limit=50){
@@ -1289,6 +1292,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
     return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:0)
   },0)
   const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
+  window._printPropertyName=L84?.property_name||null
 
   // Compute LL97 2024-2029 emissions, threshold and penalty for stat bar
   const ll97Stats=(()=>{
@@ -1406,10 +1410,10 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
           <div class="row" style="padding:5px 0"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
           <div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">BIN(s)</span><span class="v">${(()=>{
             const allBins=L84?.all_bins
-            if(!allBins) return bin==='1999999'?`${bin} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`:(bin||'—')
+            if(!allBins) return bin==='1999999'?`${fmtBIN(bin)} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`:(fmtBIN(bin)||'—')
             return allBins.split(';').map(b=>b.trim()).filter(Boolean).map(b=>{
               const isPH=b==='1999999'
-              return `<span style="display:inline-block;margin:2px 2px 0 0;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:400;background:#f1f5f9;color:#374151;border:1px solid #e2e8f0">${b}${isPH?' <span style="font-size:9px;color:#b45309">PH</span>':''}</span>`
+              return `<span style="display:inline-block;margin:2px 2px 0 0;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:400;background:#f1f5f9;color:#374151;border:1px solid #e2e8f0">${fmtBIN(b)}${isPH?' <span style="font-size:9px;color:#b45309">PH</span>':''}</span>`
             }).join('')
           })()}</span></div>
           <div class="row" style="padding:5px 0"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
