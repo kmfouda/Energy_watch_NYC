@@ -1605,18 +1605,20 @@ async function fetchComplianceData(bbl){
 }
 
 async function fetchViolations(bin, bbl){
-  // Query 1: classic DOB Violations — EGRADE only, no disposition date
-  // Prefer BBL (boro+block+lot) so violations filed under any BIN on the lot are included
+  // Query 1: classic DOB Violations — EGRADE + EARCX, no disposition date
+  // BIN is preferred: the same building can have violations recorded under different lot numbers
+  // in DOB's database, so BBL-based lot queries miss cross-lot records. BIN is the reliable key.
+  // Fall back to BBL lot-path only when no BIN is available.
   let egrades
-  if(bbl&&bbl.length===10){
+  if(bin){
+    egrades=await nycFetch('3h2n-5cm9.json',
+      `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
+      'issue_date DESC', 200)
+  } else if(bbl&&bbl.length>=10){
     const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
     egrades=await nycFetch('3h2n-5cm9.json',
       `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 100)
-  } else if(bin){
-    egrades=await nycFetch('3h2n-5cm9.json',
-      `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
-      'issue_date DESC', 50)
   } else {
     egrades=[]
   }
