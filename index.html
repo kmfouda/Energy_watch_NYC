@@ -1099,7 +1099,7 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     }
 
     const [violations,ll84]=await Promise.all([
-      bin?fetchViolations(bin):Promise.resolve([]),
+      (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
     ])
 
@@ -1185,7 +1185,7 @@ async function doSearch(){
     if(_hit){renderDash(_hit);return}
 
     const [violations,ll84]=await Promise.all([
-      bin?fetchViolations(bin):Promise.resolve([]),
+      (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
     ])
 
@@ -1500,16 +1500,27 @@ async function initMap(lat, lng, label, borough){
   setTimeout(()=>leafMap&&leafMap.invalidateSize(),800)
 }
 
-async function fetchViolations(bin){
+async function fetchViolations(bin, bbl){
   // Query 1: classic DOB Violations — EGRADE only, no disposition date
-  const egrades = await nycFetch('3h2n-5cm9.json',
-    `bin='${bin}' AND violation_type_code='EGRADE' AND (disposition_date IS NULL OR disposition_date='')`,
-    'issue_date DESC', 50)
+  // Prefer BBL (boro+block+lot) so violations filed under any BIN on the lot are included
+  let egrades
+  if(bbl&&bbl.length===10){
+    const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
+    egrades=await nycFetch('3h2n-5cm9.json',
+      `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND violation_type_code='EGRADE' AND (disposition_date IS NULL OR disposition_date='')`,
+      'issue_date DESC', 100)
+  } else if(bin){
+    egrades=await nycFetch('3h2n-5cm9.json',
+      `bin='${bin}' AND violation_type_code='EGRADE' AND (disposition_date IS NULL OR disposition_date='')`,
+      'issue_date DESC', 50)
+  } else {
+    egrades=[]
+  }
 
-  // Query 2: DOB Safety Violations — VIO-FTF-EN-BENCH + Active status
-  const bench = await nycFetch('855j-jady.json',
+  // Query 2: DOB Safety Violations — VIO-FTF-EN-BENCH + Active status (BIN only, no reliable BBL field)
+  const bench = bin ? await nycFetch('855j-jady.json',
     `bin='${bin}' AND violation_status='Active' AND violation_number LIKE '%VIO-FTF-EN-BENCH%'`,
-    'violation_issue_date DESC', 50)
+    'violation_issue_date DESC', 50) : []
 
   // Normalize bench records to match classic violation shape
   const benchNorm = bench.map(r=>({
@@ -1517,14 +1528,15 @@ async function fetchViolations(bin){
     violation_type_code: 'BENCH',
     violation_type: r.violation_type||'FTF-EN-BENCH',
     violation_number: r.violation_number||'',
+    bin: r.bin||bin||'',
     issue_date: r.violation_issue_date||'',
     disposition_date: '',
     disposition_comments: '',
     description: r.violation_remarks||'',
   }))
 
-  // Normalize egrade records
-  const egradeNorm = egrades.map(r=>({...r, _source:'classic'}))
+  // Normalize egrade records — preserve bin field from source record
+  const egradeNorm = egrades.map(r=>({...r, _source:'classic', bin:r.bin||bin||''}))
 
   return [...egradeNorm, ...benchNorm]
 }
@@ -1546,6 +1558,8 @@ function rViolations(violations){
       : ''
     const violNum=v.violation_number?.trim()
       ? `<div class="row"><span class="k">Violation #</span><span class="v" style="font-size:11px;font-family:monospace">${v.violation_number}</span></div>` : ''
+    const binRow=v.bin?.trim()
+      ? `<div class="row"><span class="k">Building BIN</span><span class="v" style="font-family:monospace">${v.bin}</span></div>` : ''
     const desc=v.description?.trim()
       ? `<div class="row"><span class="k">Description</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${v.description}</span></div>` : ''
     const dispDate=v.disposition_date?.trim()
@@ -1562,6 +1576,7 @@ function rViolations(violations){
           <span class="v" style="display:flex;align-items:center;gap:4px">${issued}${daysHtml}</span>
         </div>
         ${violNum}
+        ${binRow}
         <div class="row"><span class="k">Compliance type</span><span class="v">${complianceType}</span></div>
         <div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>
         ${desc}
