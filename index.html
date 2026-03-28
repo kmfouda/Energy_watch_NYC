@@ -1271,7 +1271,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
   const openV=violations.length
   const civilPenaltyTotal=violations.reduce((sum,v)=>{
     const code=(v.violation_type_code||'').toUpperCase()
-    return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?10000:code==='BENCH'?500:0)
+    return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:0)
   },0)
   const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
 
@@ -1702,7 +1702,7 @@ function rViolations(violations){
     const isEarcx=code.includes('EARCX')
     const badgeCls=isEgrade||isEarcx?'br':'by'
     const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':'Benchmarking - LL84'
-    const civilPenalty=isEarcx?'$10,000':isEgrade?'$1,250':'$500'
+    const civilPenalty=isEarcx?'$5,000':isEgrade?'$1,250':'$500'
     const issued=fmtIssueDate(v.issue_date)
     const days=daysSince(v.issue_date)
     const daysHtml=days!==null
@@ -1740,7 +1740,7 @@ function rViolations(violations){
 
   const totalPenalty = violations.reduce((sum,v)=>{
     const code=(v.violation_type_code||'').toUpperCase()
-    return sum + (code.includes('EGRADE') ? 1250 : code.includes('EARCX') ? 10000 : code==='BENCH' ? 500 : 0)
+    return sum + (code.includes('EGRADE') ? 1250 : code.includes('EARCX') ? 5000 : code==='BENCH' ? 500 : 0)
   }, 0)
   const penaltyHtml = totalPenalty > 0
     ? `<span style="font-size:12px;font-weight:600;color:#dc2626">$${totalPenalty.toLocaleString()} due</span>`
