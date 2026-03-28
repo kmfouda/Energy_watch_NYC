@@ -895,8 +895,9 @@ function normalizeLL84(r, schema, bblField){
     district_steam_use_kbtu:  r[schema.steam]         || null,
     electricity_use_grid_purchase_1: r[schema.elec1]  || null,
     bbl:                      (bblField ? r[bblField] : null) || r.nyc_borough_block_and_lot || null,
-    address_1_self_reported:  r.address_1_self_reported || null,
+    address_1_self_reported:  r.address_1 || r.address_1_self_reported || null,
     postal_code:              r.postal_code             || null,
+    all_bins:                 r.nyc_building_identification || null,
   }
 }
 
@@ -1093,7 +1094,7 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
 
     const ll84last=ll84.length?ll84[ll84.length-1]:null
     if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
-    address=ll84last?.address_1_self_reported||ll84last?.property_name||(bin?`BIN ${bin}`:'—')
+    address=ll84last?.address_1_self_reported||(bin?`BIN ${bin}`:'—')
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
@@ -1171,7 +1172,7 @@ async function doSearch(){
 
     const ll84last=ll84.length?ll84[ll84.length-1]:null
     if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
-    address=ll84last?.address_1_self_reported||ll84last?.property_name||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
+    address=ll84last?.address_1_self_reported||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
@@ -1299,11 +1300,18 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84}){
       <div class="card">
         <div class="card-title">Building info</div>
         <div class="rows">
+          ${L84?.property_name?`<div class="row" style="align-items:flex-start"><span class="k">Property Name</span><span class="v" style="font-weight:700;font-size:14px;line-height:1.3">${L84.property_name}</span></div>`:''}
           <div class="row"><span class="k">Address</span><span class="v">${address||'—'}</span></div>
           <div class="row"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
-          <div class="row"><span class="k">BIN</span><span class="v">${bin==='1999999'
-            ? `${bin} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`
-            : bin||'—'}</span></div>
+          <div class="row" style="align-items:flex-start"><span class="k">BIN(s)</span><span class="v">${(()=>{
+            const allBins=L84?.all_bins
+            if(!allBins) return bin==='1999999'?`${bin} <span style="font-size:10px;color:#b45309;background:#fef3c7;padding:2px 6px;border-radius:4px;font-weight:500;margin-left:4px">Placeholder — no standard BIN assigned by the city</span>`:(bin||'—')
+            return allBins.split(';').map(b=>b.trim()).filter(Boolean).map(b=>{
+              const isSearched=b===bin
+              const isPH=b==='1999999'
+              return `<span style="display:inline-block;margin:2px 2px 0 0;padding:2px 7px;border-radius:4px;font-size:${isSearched?'12px':'11px'};font-weight:${isSearched?'700':'400'};background:${isSearched?'#dbeafe':'#f1f5f9'};color:${isSearched?'#1e40af':'#374151'};border:1px solid ${isSearched?'#93c5fd':'#e2e8f0'}">${b}${isPH?' <span style="font-size:9px;color:#b45309">PH</span>':''}</span>`
+            }).join('')
+          })()}</span></div>
           <div class="row"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
           <div class="row"><span class="k">ZIP</span><span class="v">${zip||'—'}</span></div>
           ${(()=>{
