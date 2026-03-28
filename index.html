@@ -1136,9 +1136,10 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
       bin=v1[0]?.bin||''
     }
 
-    const [violations,ll84]=await Promise.all([
+    const [violations,ll84,compliance]=await Promise.all([
       (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
+      fetchComplianceData(bbl),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1150,7 +1151,6 @@ async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    const compliance=await fetchComplianceData(bbl)
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     const _ck2=bbl||('bin:'+bin)
     _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
@@ -1232,9 +1232,10 @@ async function doSearch(){
     const _hit=_getCached(_ck)
     if(_hit){renderDash(_hit);return}
 
-    const [violations,ll84]=await Promise.all([
+    const [violations,ll84,compliance]=await Promise.all([
       (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
       bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
+      fetchComplianceData(bbl),
     ])
 
     if(!bin&&violations[0]) bin=violations[0].bin||''
@@ -1246,7 +1247,6 @@ async function doSearch(){
     borough=BORO_NAMES[bbl?.[0]]||''
     zip=ll84last?.postal_code||''
 
-    const compliance=await fetchComplianceData(bbl)
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
     const _ck2=bbl||('bin:'+bin)
     _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance})
@@ -1609,24 +1609,27 @@ async function fetchViolations(bin, bbl){
   // BIN is preferred: the same building can have violations recorded under different lot numbers
   // in DOB's database, so BBL-based lot queries miss cross-lot records. BIN is the reliable key.
   // Fall back to BBL lot-path only when no BIN is available.
-  let egrades
+  let egradeP
   if(bin){
-    egrades=await nycFetch('3h2n-5cm9.json',
+    egradeP=nycFetch('3h2n-5cm9.json',
       `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 200)
   } else if(bbl&&bbl.length>=10){
     const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
-    egrades=await nycFetch('3h2n-5cm9.json',
+    egradeP=nycFetch('3h2n-5cm9.json',
       `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 100)
   } else {
-    egrades=[]
+    egradeP=Promise.resolve([])
   }
 
   // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH + Active status (BIN only)
-  const bench = bin ? await nycFetch('855j-jady.json',
+  // Both queries fire in parallel — they are independent of each other
+  const benchP = bin ? nycFetch('855j-jady.json',
     `bin='${bin}' AND violation_status='Active' AND violation_type LIKE '%FTF-EN-BENCH%'`,
-    'violation_issue_date DESC', 50) : []
+    'violation_issue_date DESC', 50) : Promise.resolve([])
+
+  const [egrades, bench] = await Promise.all([egradeP, benchP])
 
   // Normalize bench records to match classic violation shape
   const benchNorm = bench.map(r=>({
