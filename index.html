@@ -1611,11 +1611,11 @@ async function fetchViolations(bin, bbl){
   if(bbl&&bbl.length===10){
     const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
     egrades=await nycFetch('3h2n-5cm9.json',
-      `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND violation_type_code='EGRADE' AND (disposition_date IS NULL OR disposition_date='')`,
+      `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND violation_type_code LIKE '%EGRADE%' AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 100)
   } else if(bin){
     egrades=await nycFetch('3h2n-5cm9.json',
-      `bin='${bin}' AND violation_type_code='EGRADE' AND (disposition_date IS NULL OR disposition_date='')`,
+      `bin='${bin}' AND violation_type_code LIKE '%EGRADE%' AND (disposition_date IS NULL OR disposition_date='')`,
       'issue_date DESC', 50)
   } else {
     egrades=[]
@@ -1623,7 +1623,7 @@ async function fetchViolations(bin, bbl){
 
   // Query 2: DOB Safety Violations — VIO-FTF-EN-BENCH + Active status (BIN only, no reliable BBL field)
   const bench = bin ? await nycFetch('855j-jady.json',
-    `bin='${bin}' AND violation_status='Active' AND violation_number LIKE '%VIO-FTF-EN-BENCH%'`,
+    `bin='${bin}' AND violation_status='Active' AND violation_number LIKE '%FTF-EN-BENCH%'`,
     'violation_issue_date DESC', 50) : []
 
   // Normalize bench records to match classic violation shape
