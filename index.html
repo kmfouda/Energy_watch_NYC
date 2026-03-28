@@ -250,14 +250,14 @@ main{max-width:1200px;margin:0 auto;padding:28px 24px}
 
 /* ── Grade Hero ── */
 .grade-hero{
-  display:flex;align-items:center;gap:16px;padding:16px;
-  border-radius:var(--radius);margin-bottom:12px;border:1px solid;
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:var(--radius);margin-bottom:10px;border:1px solid;
   print-color-adjust:exact;-webkit-print-color-adjust:exact;
 }
 .grade-big{
-  width:56px;height:56px;border-radius:var(--radius);
+  width:42px;height:42px;border-radius:var(--radius);
   display:flex;align-items:center;justify-content:center;
-  font-size:32px;font-weight:700;flex-shrink:0;
+  font-size:22px;font-weight:700;flex-shrink:0;
 }
 .grade-scale{
   position:relative;height:30px;border-radius:6px;overflow:hidden;
@@ -1482,7 +1482,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
 
       <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
       <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
-      <div class="ll95-section" style="margin-bottom:14px">${rLL95(ll84)}</div>
+      <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
       <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
     </div>
 
@@ -1532,12 +1532,41 @@ async function showMap(lat, lng, address, borough){
   }
 }
 
+function buildPrintCanvas(container, lat, lng){
+  function toTile(la,lo,z){
+    const n=Math.pow(2,z),x=Math.floor((lo+180)/360*n)
+    const lr=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n)
+    return{x,y}
+  }
+  const z=15,ts=256,cols=3,rows=3
+  const{x:tx,y:ty}=toTile(lat,lng,z)
+  const canvas=document.createElement('canvas')
+  canvas.width=ts*cols; canvas.height=ts*rows
+  canvas.className='map-print-img'
+  canvas.style.cssText='display:none;width:100%;height:auto;border-radius:10px'
+  container.appendChild(canvas)
+  const ctx=canvas.getContext('2d')
+  const cx=Math.floor(cols/2)*ts+ts/2, cy=Math.floor(rows/2)*ts+ts/2
+  const loads=[]
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const img=new Image(); img.crossOrigin='anonymous'
+    loads.push(new Promise(res=>{
+      img.onload=()=>{ctx.drawImage(img,c*ts,r*ts,ts,ts);res()}
+      img.onerror=res
+      img.src=`https://tile.openstreetmap.org/${z}/${tx-1+c}/${ty-1+r}.png`
+    }))
+  }
+  Promise.all(loads).then(()=>{
+    ctx.beginPath(); ctx.arc(cx,cy,11,0,2*Math.PI)
+    ctx.fillStyle='#dc2626'; ctx.fill()
+    ctx.strokeStyle='white'; ctx.lineWidth=2.5; ctx.stroke()
+  })
+}
+
 function renderMapIframe(container, lat, lng, label){
   const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
   const d = 0.003
   const bbox = `${lng-d},${lat-d*0.7},${lng+d},${lat+d*0.7}`
-  // Static map image used only for printing (iframes don't print reliably)
-  const staticMapUrl = `https://staticmap.openstreetmap.de/staticmap.php?center=${lat},${lng}&zoom=15&size=640x300&maptype=mapnik&markers=${lat},${lng},ol-marker`
   container.style.position = 'relative'
   container.innerHTML = `
     <iframe class="map-screen-iframe"
@@ -1546,13 +1575,12 @@ function renderMapIframe(container, lat, lng, label){
       loading="lazy"
       title="Map of ${label}">
     </iframe>
-    <img class="map-print-img" src="${staticMapUrl}"
-      alt="Map of ${label}"
-      style="display:none;width:100%;height:auto;border-radius:10px;object-fit:cover"/>
     <a href="${gmapsUrl}" target="_blank" class="map-screen-iframe"
       style="position:absolute;bottom:10px;right:10px;background:white;padding:4px 11px;border-radius:6px;font-size:11px;color:#6a8e4e;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none">
       📍 Open in Google Maps ↗
     </a>`
+  // Build a tile-composed canvas for print (canvas prints perfectly; iframes don't)
+  buildPrintCanvas(container, lat, lng)
 }
 
 
@@ -1818,11 +1846,9 @@ function rLL84(ll84){
       </table>
     </div>
 
-    <details style="margin-top:16px">
-      <summary style="cursor:pointer;font-size:12px;font-weight:600;color:#6a8e4e;padding:8px 0;user-select:none;list-style:none;display:flex;align-items:center;gap:6px">
-        <span style="font-size:16px">⊕</span> View full details for all years
-      </summary>
-      <div style="margin-top:60px;overflow-x:auto">
+    <div style="margin-top:16px">
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Full Details — All Years</div>
+      <div style="overflow-x:auto">
         <table class="htable" style="width:100%">
           <thead><tr>
             <th style="text-align:left;white-space:nowrap;min-width:180px">Field</th>
@@ -1870,7 +1896,7 @@ function rLL84(ll84){
           </tbody>
         </table>
       </div>
-    </details>
+    </div>
   </div>`
 }
 
