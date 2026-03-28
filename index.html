@@ -1859,8 +1859,8 @@ function rLL84(ll84){
   if(!ll84.length)return`<div class="card"><div class="card-title">LL84 — energy benchmarking</div><div class="ep">No LL84 data. Building may be below the 50,000 ft² threshold or data not yet filed.</div></div>`
   const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
   const L=sorted[sorted.length-1]
-  // Count years that actually contribute a data point to the charts
-  const chartYears=sorted.filter(r=>(r.energy_star_score&&r.energy_star_score!=='Not Available')||parseFloat(r.site_eui_kbtu_ft)>0).length
+  // Count equals the number of year labels the chart renders on its x-axis
+  const chartYears=sorted.length
 
   // Static table: one row per year, always visible
   const staticRows=sorted.map(r=>{
