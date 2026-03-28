@@ -369,6 +369,12 @@ details summary{
   .ll84-section{break-before:page}
   .ll95-section{break-before:page}
   .violations-section{break-inside:avoid;break-before:avoid}
+  /* One-page PDF mode — no breaks, footer at end of content */
+  body.print-one-page .ll84-section,
+  body.print-one-page .ll95-section,
+  body.print-one-page .violations-section{break-before:avoid!important;page-break-before:avoid!important}
+  body.print-one-page .card{break-inside:auto!important;page-break-inside:auto!important}
+  body.print-one-page #print-footer{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;margin-top:28px;border-top:2px solid #CBD5E0;padding:12px 0 0}
 }
 @media screen{.print-header{display:none}}
 
@@ -605,6 +611,22 @@ function printAndLog(){
     })}).catch(()=>{})}catch(e){}
   }
   window.print()
+}
+
+function printOnePage(){
+  if(userEmail){
+    try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      action:'Export One-Page PDF',
+      email:userEmail,
+      role:userRole,
+      address:window._printAddress||document.getElementById('q').value.trim()
+    })}).catch(()=>{})}catch(e){}
+  }
+  document.body.classList.add('print-one-page')
+  window.print()
+  window.addEventListener('afterprint',()=>{
+    document.body.classList.remove('print-one-page')
+  },{once:true})
 }
 
 function seekHelp(){
@@ -1442,6 +1464,9 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
     <div id="action-btns" style="display:none;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
       <button onclick="printAndLog()" style="padding:12px 28px;background:#6a8e4e;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
         🖨 Print Report
+      </button>
+      <button onclick="printOnePage()" style="padding:12px 28px;background:#123E6E;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px" title="Exports the full report as one continuous page — no page breaks">
+        📄 Export One-Page PDF
       </button>
       <button onclick="contactExpert()" style="padding:12px 28px;background:#fff;color:#6a8e4e;border:2px solid #6a8e4e;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
         💬 Contact an Expert
