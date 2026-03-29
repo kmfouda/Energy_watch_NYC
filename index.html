@@ -1794,7 +1794,7 @@ function rDeadlines(compliance,bbl){
   // LL87
   if(compliance?.ll87==='Y'){
     const yr=nextLL87Year(bbl)
-    lines.push(`<div><span style="font-weight:600;color:#991b1b">${yr||'—'}</span> — LL87 Energy Audit &amp; Retro-commissioning</div>`)
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${yr?'12/31/'+yr:'—'}</span> — LL87 Energy Audit &amp; Retro-commissioning</div>`)
   } else if(compliance?.ll87==='N'){
     lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL87</em></div>`)
   }
@@ -1904,7 +1904,13 @@ function rLL84(ll84){
     <div style="font-size:11px;color:#9ca3af;margin-bottom:16px">${L.property_name||''}</div>
 
     ${sorted.length>1?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">
-      <div><div class="clabel">ENERGY STAR score trend</div><canvas id="score-chart" height="160"></canvas></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <div class="clabel" style="margin-bottom:0">ENERGY STAR score trend</div>
+          <img src="https://www.energystar.gov/sites/default/files/asset/document/ENERGY_STAR_logo_2016.png" alt="ENERGY STAR" style="height:32px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+        </div>
+        <canvas id="score-chart" height="160"></canvas>
+      </div>
       <div><div class="clabel">Site EUI trend (kBtu/ft²)</div><canvas id="eui-chart" height="160"></canvas></div>
     </div>`:''}
 
