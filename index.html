@@ -672,7 +672,7 @@ function _openExpertEmail(){
   const propLine = addr + (bbl ? ', BBL: ' + bbl : '')
   const subject = encodeURIComponent('Energy & Compliance Services – ' + addr)
   const to = encodeURIComponent('compliance@nycenergy.watch')
-  const cc = encodeURIComponent(userEmail||'')
+  const cc = encodeURIComponent('info@nrg-concepts.com')
   const body = encodeURIComponent(
     'Hello,\n\n' +
     'I am reaching out regarding the energy compliance status of the following property:\n' +
@@ -1515,7 +1515,7 @@ function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,complia
       </div>
     </div>
     <div style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:8px;padding:10px 16px;margin-bottom:14px;font-size:8.8px;color:#9ca3af;line-height:1.6;display:flex;justify-content:space-between;align-items:center;gap:16px">
-      <span>⚠ <em>This report is generated from publicly available NYC DOB and contains estimates only. Building emissions, thresholds, and penalty calculations are approximations.</em></span>
+      <span>⚠ <em>This report is generated from publicly available NYC DOB DATA and contains estimates only. Building emissions, thresholds, and penalty calculations are approximations.</em></span>
       <a href="#" onclick="seekHelp();return false;" style="color:#6a8e4e;font-weight:500;text-decoration:underline;white-space:nowrap;flex-shrink:0">Consult a qualified energy professional →</a>
     </div>
     <div id="gate-bar" class="gate-bar">
@@ -1652,7 +1652,7 @@ function renderMapIframe(container, lat, lng, label){
   // Google Maps embed — much cleaner look than OSM, no API key needed for basic embed
   container.innerHTML = `
     <iframe class="map-screen-iframe"
-      src="https://maps.google.com/maps?q=${lat},${lng}&z=17&output=embed"
+      src="https://maps.google.com/maps?q=${lat},${lng}&z=17&t=k&output=embed"
       style="width:100%;height:100%;border:0;border-radius:10px;display:block"
       loading="lazy"
       referrerpolicy="no-referrer-when-downgrade"
@@ -1778,7 +1778,7 @@ function rDeadlines(compliance,bbl){
   } else {
     const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
     const ll97Tip=`This information is based on DOB&#39;s LL97 Covered Building List (CBL), which includes preliminary compliance pathways associated with this BBL according to DOB&#39;s current records. For BBLs with multiple buildings, the CBL doesn&#39;t distinguish which building/BIN is subject to a particular compliance pathway. Compliance pathways must be confirmed in LL97 compliance report at the BIN level.`
-    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0" style="font-size:16px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+    lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0" style="font-size:20px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
   }
 
   // LL88
