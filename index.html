@@ -2493,7 +2493,7 @@ function openScenarioPlanner(){
   const d=window._ll97ScenarioData
   if(!d){alert('Please search for a building first.');return}
   document.getElementById('sp-elec').value=Math.round(d.elec)||0
-  document.getElementById('sp-gas').value=Math.round(d.gas)||0
+  document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
   document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
   document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
   document.getElementById('sp-steam').value=Math.round(d.steam)||0
@@ -2515,7 +2515,7 @@ function closeScenarioPlanner(){
 function resetScenario(){
   const d=window._ll97ScenarioData;if(!d)return
   document.getElementById('sp-elec').value=Math.round(d.elec)||0
-  document.getElementById('sp-gas').value=Math.round(d.gas)||0
+  document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
   document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
   document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
   document.getElementById('sp-steam').value=Math.round(d.steam)||0
@@ -2538,7 +2538,7 @@ function updateScenario(){
     const gfa=parseFloat(document.getElementById(`sp-use${i}-gfa`).value)||0
     if(type&&gfa>0)uses.push({type,gfa})
   }
-  const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C))
+  const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*100*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C))
   const thresholds=_SP_PERIODS.map((_,pi)=>uses.reduce((s,u)=>{const f=_spGetF(u.type)[pi];return s+(f>0?u.gfa*f:0)},0))
   const penalties=thresholds.map((t,i)=>Math.max(0,emissions[i]-t)*268)
   const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
@@ -2618,7 +2618,7 @@ function _drawSpChart(below,over,thresholds,emissions){
             </label>
             <label style="display:flex;flex-direction:column;gap:3px">
               <span style="font-size:11px;font-weight:600;color:#374151">Natural Gas</span>
-              <div style="display:flex;align-items:center;gap:6px"><input id="sp-gas" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-gas" type="number" min="0" step="10" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">Therms/yr</span></div>
             </label>
             <label style="display:flex;flex-direction:column;gap:3px">
               <span style="font-size:11px;font-weight:600;color:#374151">Fuel Oil #2</span>
@@ -2658,7 +2658,8 @@ function _drawSpChart(below,over,thresholds,emissions){
         </div>
         <div style="font-size:10px;color:#9ca3af;line-height:1.6;border-top:1px solid #e5e7eb;padding-top:12px">
           Penalty = $268 per tCO₂e over the limit/yr.<br>
-          Electricity factor: 0.000289 tCO₂e/kWh (2024–2029), then 0.000145 (post-grid decarbonization).
+          Electricity: 0.000289 tCO₂e/kWh (2024–2029) → 0.000145 post-decarbonization.<br>
+          Natural gas: 0.005311 tCO₂e/Therm. Fuel oil &amp; steam in kBtu/yr.
         </div>
       </div>
       <!-- Right: outputs -->
