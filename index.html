@@ -2254,7 +2254,7 @@ function rLL97(ll84){
     <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
 
     <div id="sp-btn-wrap" style="display:flex;justify-content:flex-end;margin-top:16px">
-      <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">🔧 Open Scenario Planner</button>
+      <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">📊 Open Scenario Planner</button>
     </div>
   </div>`
 }
@@ -2561,7 +2561,12 @@ function updateScenario(){
 function printScenarioChart(){
   const canvas=document.getElementById('sp-chart')
   if(!canvas){alert('Open the Scenario Planner and update the scenario first.');return}
+  // Boost devicePixelRatio to 3× for crisp print output, then restore
+  const chart=window._spChart
+  const origDPR=chart?chart.options.devicePixelRatio||window.devicePixelRatio||1:1
+  if(chart){chart.options.devicePixelRatio=3;chart.resize()}
   const chartImg=canvas.toDataURL('image/png')
+  if(chart){chart.options.devicePixelRatio=origDPR;chart.resize()}
   const cardsHTML=document.getElementById('sp-period-cards').innerHTML
   const addr=window._printAddress||document.getElementById('q')?.value?.trim()||''
   const bbl=window._printBBL||''
@@ -2613,7 +2618,7 @@ h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
 .fr{text-align:right;font-size:10px;color:#6b7280;line-height:1.6}
 </style></head>
 <body>
-<h1>🔧 LL97 Scenario Planner — ${title}</h1>
+<h1>📊 LL97 Scenario Planner — ${title}</h1>
 <div class="cards">${cardsHTML}</div>
 <div class="chart-wrap"><img src="${chartImg}" alt="Emissions vs Threshold by Period"></div>
 <div class="inputs-wrap">
@@ -2626,7 +2631,6 @@ h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
     <table><tbody>${energyHTML}</tbody></table>
   </div>
 </div>
-<div class="note">Penalty = $268 per tCO&#8322;e over the limit/yr.</div>
 <div class="footer">
   <div class="fb">
     <img src="/logo.png?v=7" alt="EnergyWatch.NYC">
@@ -2686,7 +2690,7 @@ function _drawSpChart(below,over,thresholds,emissions){
     <!-- Header -->
     <div style="padding:16px 22px;background:#123E6E;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
       <div>
-        <div style="font-size:16px;font-weight:700;color:#fff">🔧 LL97 Scenario Planner</div>
+        <div style="font-size:16px;font-weight:700;color:#fff">📊 LL97 Scenario Planner</div>
         <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px">Edit any input — the chart and penalty estimates update instantly</div>
       </div>
       <div style="display:flex;gap:8px">
