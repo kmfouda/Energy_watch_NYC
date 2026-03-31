@@ -614,6 +614,34 @@ function printReport(){
   window.print()
 }
 
+// Boost all main-report charts to 3× DPR for crisp print output, restore after
+;(function(){
+  const PRINT_DPR=3
+  const _chartDPRs=new WeakMap()
+  function _boostCharts(){
+    [window.ll97Chart,euiChart,scoreChart].forEach(c=>{
+      if(!c)return
+      _chartDPRs.set(c,c.options.devicePixelRatio||window.devicePixelRatio||1)
+      c.options.devicePixelRatio=PRINT_DPR
+      c.resize()
+    })
+  }
+  function _restoreCharts(){
+    [window.ll97Chart,euiChart,scoreChart].forEach(c=>{
+      if(!c)return
+      c.options.devicePixelRatio=_chartDPRs.get(c)||window.devicePixelRatio||1
+      c.resize()
+    })
+  }
+  window.addEventListener('beforeprint',_boostCharts)
+  window.addEventListener('afterprint',_restoreCharts)
+  // Fallback for browsers that use matchMedia instead of events
+  if(window.matchMedia){
+    const mq=window.matchMedia('print')
+    mq.addListener(e=>{e.matches?_boostCharts():_restoreCharts()})
+  }
+})()
+
 function printAndLog(){
   if(userEmail){
     try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
