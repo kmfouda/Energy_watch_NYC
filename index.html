@@ -2251,7 +2251,10 @@ function rLL97(ll84){
     <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Building Emissions vs Threshold by Period</div>
     <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
 
-    <div style="font-size:11px;color:#9ca3af;margin-top:12px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">🔧 Open Scenario Planner</button>
+    </div>
+    <div style="font-size:11px;color:#9ca3af;margin-top:10px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
   </div>`
 }
 
@@ -2412,6 +2415,285 @@ function drawLL97Chart(ll84){
     }
   })
 }
+
+// ── LL97 Scenario Planner ─────────────────────────────────────────────────
+const _SP_LL97={
+  'Adult Education':[0.00758,0.003565528,0.002674146,0.001782764,0],
+  'Ambulatory Surgical Center':[0.01181,0.008980612,0.006735459,0.004490306,0],
+  'Automobile Dealership':[0.00675,0.002824097,0.002118072,0.001412048,0],
+  'Bank Branch':[0.00987,0.004036172,0.003027129,0.002018086,0],
+  'Bowling Alley':[0.00574,0.003103815,0.002327861,0.001551907,0],
+  'College/University':[0.00987,0.002099748,0.001236322,0.000180818,0],
+  'Convenience Store without Gas Station':[0.00675,0.003540032,0.002655024,0.001770016,0],
+  'Courthouse':[0.00426,0.001480533,0.0011104,0.000740266,0],
+  'Data Center':[0.02381,0.014791131,0.011093348,0.007395565,0],
+  'Distribution Center':[0.00574,0.0009916,0.000549637,0.000123568,0],
+  'Enclosed Mall':[0.01074,0.003983803,0.002987852,0.001991901,0],
+  'Financial Office':[0.00846,0.003697004,0.002772753,0.001848502,0],
+  'Fitness Center/Health Club/Gym':[0.00987,0.003946728,0.002960046,0.001973364,0],
+  'Food Sales':[0.01181,0.00520888,0.00390666,0.00260444,0],
+  'Food Service':[0.01181,0.007749414,0.00581206,0.003874707,0],
+  'Hospital (General Medical & Surgical)':[0.02381,0.007335204,0.004654044,0.002997851,0],
+  'Hotel':[0.00987,0.003850668,0.002640017,0.001465772,0],
+  'K-12 School':[0.00675,0.002230588,0.001488109,0.000809607,0],
+  'Laboratory':[0.02381,0.026029868,0.019522401,0.013014934,0],
+  'Library':[0.00675,0.002218412,0.001663809,0.001109206,0],
+  'Lifestyle Center':[0.00846,0.00470585,0.003529387,0.002352925,0],
+  'Mailing Center/Post Office':[0.00426,0.00198044,0.00148533,0.00099022,0],
+  'Manufacturing/Industrial Plant':[0.00758,0.00141703,0.000975993,0.000508346,0],
+  'Medical Office':[0.01074,0.002912778,0.001683565,0.000407851,0],
+  'Movie Theater':[0.01181,0.005395268,0.004046451,0.002697634,0],
+  'Multifamily Housing':[0.00675,0.00334664,0.002692183,0.002052731,0],
+  'Museum':[0.01181,0.0053958,0.00404685,0.0026979,0],
+  'Non-Refrigerated Warehouse':[0.00426,0.000883187,0.000568051,0.000163152,0],
+  'Office':[0.00758,0.002690852,0.00165234,0.000581893,0],
+  'Other - Education':[0.00846,0.002934006,0.001867699,0.000839571,0],
+  'Other - Entertainment/Public Assembly':[0.00987,0.002956738,0.002250122,0.00135561,0],
+  'Other - Lodging/Residential':[0.00758,0.001901982,0.001329089,0.000762093,0],
+  'Other - Mall':[0.01074,0.001928226,0.001006426,6.7983e-05,6.7983e-05],
+  'Other - Public Services':[0.00758,0.003808033,0.002856025,0.001904017,0],
+  'Other - Recreation':[0.00987,0.00447957,0.003359678,0.002239785,0],
+  'Other - Restaurant/Bar':[0.02381,0.008505075,0.006378806,0.004252537,0],
+  'Other - Services':[0.01074,0.001823381,0.001367536,0.000911691,0],
+  'Other - Specialty Hospital':[0.02381,0.006321819,0.004741365,0.00316091,0],
+  'Other - Technology/Science':[0.02381,0.010446456,0.007834842,0.005223228,0],
+  'Outpatient Rehabilitation/Physical Therapy':[0.01181,0.006018323,0.004513742,0.003009161,0],
+  'Parking':[0.00426,0.000214421,0.000104943,0,0],
+  'Performing Arts':[0.00846,0.002472539,0.001399345,0,0],
+  'Personal Services (Health/Beauty, Dry Cleaning, etc.)':[0.00574,0.004843037,0.003632278,0.002421519,0],
+  'Pre-school/Daycare':[0.00675,0.002362874,0.001772155,0.001181437,0],
+  'Refrigerated Warehouse':[0.00987,0.002852131,0.002139098,0.001426066,0],
+  'Repair Services (Vehicle, Shoe, Locksmith, etc.)':[0.00426,0.002210699,0.001658024,0.001105349,0],
+  'Residence Hall/Dormitory':[0.00758,0.002464089,0.001332459,0.000528616,0],
+  'Residential Care Facility':[0.01138,0.004893124,0.004027812,0.002272629,0],
+  'Restaurant':[0.01181,0.004038374,0.00302878,0.002019187,0],
+  'Retail Store':[0.00758,0.00210449,0.00121605,0.00017604,0],
+  'Self-Storage Facility':[0.00426,0.00061183,0.000404901,0.000132282,0],
+  'Senior Care Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+  'Senior Living Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+  'Social/Meeting Hall':[0.00987,0.003833108,0.002874831,0.001916554,0],
+  'Strip Mall':[0.01181,0.001361842,0.000600493,3.8512e-05,3.8512e-05],
+  'Supermarket/Grocery Store':[0.02381,0.00675519,0.004256103,0.002030027,0],
+  'Transportation Terminal/Station':[0.00426,0.000571669,0.000428752,0.000285834,0],
+  'Urgent Care/Clinic/Other Outpatient':[0.01181,0.005772375,0.004329281,0.002886187,0],
+  'Vocational School':[0.00574,0.004613122,0.003459842,0.002306561,0],
+  'Wholesale Club/Supercenter':[0.01138,0.004264962,0.003198721,0.002132481,0],
+  'Worship Facility':[0.00574,0.001230602,0.000866921,0.000549306,0],
+}
+const _SP_PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
+const _SP_ELEC_C=[0.000288962,0.000145,0.000145,0.000145,0.000145]
+const _SP_GAS_C=0.00005311,_SP_OIL2_C=0.00007421,_SP_OIL4_C=0.00007529,_SP_STEAM_C=0.00004493
+
+function _spGetF(type){
+  if(!type)return[0.00758,0.002690852,0.00165234,0.000581893,0]
+  for(const[k,v]of Object.entries(_SP_LL97)){if(type.toLowerCase().includes(k.toLowerCase()))return v}
+  return[0.00758,0.002690852,0.00165234,0.000581893,0]
+}
+function openScenarioPlanner(){
+  const d=window._ll97ScenarioData
+  if(!d){alert('Please search for a building first.');return}
+  document.getElementById('sp-elec').value=Math.round(d.elec)||0
+  document.getElementById('sp-gas').value=Math.round(d.gas)||0
+  document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
+  document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
+  document.getElementById('sp-steam').value=Math.round(d.steam)||0
+  for(let i=1;i<=3;i++){
+    const u=d.uses[i-1]
+    document.getElementById(`sp-use${i}-type`).value=u?u.type:''
+    document.getElementById(`sp-use${i}-gfa`).value=u?u.gfa:''
+  }
+  document.getElementById('sp-data-year').textContent=d.year?`(${d.year} LL84 data)`:''
+  document.getElementById('scenario-modal').style.display='flex'
+  document.body.style.overflow='hidden'
+  setTimeout(updateScenario,60)
+}
+function closeScenarioPlanner(){
+  document.getElementById('scenario-modal').style.display='none'
+  document.body.style.overflow=''
+  if(window._spChart){window._spChart.destroy();window._spChart=null}
+}
+function resetScenario(){
+  const d=window._ll97ScenarioData;if(!d)return
+  document.getElementById('sp-elec').value=Math.round(d.elec)||0
+  document.getElementById('sp-gas').value=Math.round(d.gas)||0
+  document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
+  document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
+  document.getElementById('sp-steam').value=Math.round(d.steam)||0
+  for(let i=1;i<=3;i++){
+    const u=d.uses[i-1]
+    document.getElementById(`sp-use${i}-type`).value=u?u.type:''
+    document.getElementById(`sp-use${i}-gfa`).value=u?u.gfa:''
+  }
+  updateScenario()
+}
+function updateScenario(){
+  const elec=parseFloat(document.getElementById('sp-elec').value)||0
+  const gas=parseFloat(document.getElementById('sp-gas').value)||0
+  const oil2=parseFloat(document.getElementById('sp-oil2').value)||0
+  const oil4=parseFloat(document.getElementById('sp-oil4').value)||0
+  const steam=parseFloat(document.getElementById('sp-steam').value)||0
+  const uses=[]
+  for(let i=1;i<=3;i++){
+    const type=document.getElementById(`sp-use${i}-type`).value
+    const gfa=parseFloat(document.getElementById(`sp-use${i}-gfa`).value)||0
+    if(type&&gfa>0)uses.push({type,gfa})
+  }
+  const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C))
+  const thresholds=_SP_PERIODS.map((_,pi)=>uses.reduce((s,u)=>{const f=_spGetF(u.type)[pi];return s+(f>0?u.gfa*f:0)},0))
+  const penalties=thresholds.map((t,i)=>Math.max(0,emissions[i]-t)*268)
+  const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
+  const over=emissions.map((e,i)=>Math.max(0,e-thresholds[i]))
+  const fmtN=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
+  const fmtD=n=>'$'+Math.round(n).toLocaleString()
+  document.getElementById('sp-period-cards').innerHTML=_SP_PERIODS.map((p,i)=>{
+    const noLim=thresholds[i]===0,isOver=!noLim&&emissions[i]>thresholds[i]
+    return`<div style="background:#f9fafb;border-radius:10px;padding:11px;text-align:center;border:1px solid ${noLim?'#e5e7eb':isOver?'#fecaca':'#d1fae5'}">
+      <div style="font-size:10px;font-weight:700;color:#9ca3af;margin-bottom:5px">${p}</div>
+      <div style="font-size:11px;color:#6b7280;margin-bottom:2px">Emissions: <strong>${fmtN(emissions[i])}</strong> tCO₂e</div>
+      <div style="font-size:11px;color:#6b7280;margin-bottom:5px">Limit: <strong>${noLim?'—':fmtN(thresholds[i])}</strong> tCO₂e</div>
+      <div style="font-size:13px;font-weight:700;color:${noLim?'#9ca3af':isOver?'#dc2626':'#059669'}">${noLim?'Add use type':isOver?fmtD(penalties[i])+'/yr':'✓ No penalty'}</div>
+    </div>`
+  }).join('')
+  _drawSpChart(below,over,thresholds,emissions)
+}
+function _drawSpChart(below,over,thresholds,emissions){
+  const ctx=document.getElementById('sp-chart');if(!ctx)return
+  if(window._spChart){window._spChart.destroy();window._spChart=null}
+  const maxVal=Math.max(...thresholds,...emissions,1)
+  const spLine={id:'spLine',afterDatasetsDraw(chart){
+    const{ctx:c,scales:{x,y}}=chart,bw=x.getPixelForValue(1)-x.getPixelForValue(0)
+    c.save();c.strokeStyle='#991b1b';c.lineWidth=2.5;c.lineJoin='miter';c.beginPath()
+    thresholds.forEach((t,i)=>{
+      const x0=x.getPixelForValue(i)-bw/2,x1=x.getPixelForValue(i)+bw/2,yv=y.getPixelForValue(t)
+      if(i===0)c.moveTo(x0,yv);else c.lineTo(x0,yv);c.lineTo(x1,yv)
+    })
+    c.stroke();c.restore()
+  }}
+  window._spChart=new Chart(ctx,{type:'bar',plugins:[spLine],
+    data:{labels:_SP_PERIODS,datasets:[
+      {label:'Below threshold',data:below,backgroundColor:'rgba(187,247,208,0.7)',stack:'e',borderRadius:{topLeft:0,topRight:0,bottomLeft:6,bottomRight:6},borderSkipped:false},
+      {label:'Over threshold',data:over,backgroundColor:'rgba(254,226,226,0.7)',stack:'e',borderRadius:{topLeft:6,topRight:6,bottomLeft:0,bottomRight:0},borderSkipped:false},
+      {label:'Threshold',data:[],borderColor:'#991b1b',backgroundColor:'#991b1b',type:'line',pointRadius:0,borderWidth:2}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{
+        legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:12,boxHeight:12,padding:12,color:'#6b7280'}},
+        tooltip:{backgroundColor:'#fff',titleColor:'#111',bodyColor:'#6b7280',borderColor:'#e5e7eb',borderWidth:1,cornerRadius:8,padding:10,callbacks:{label:v=>` ${v.dataset.label}: ${Math.round(v.raw)} tCO₂e/yr`}}
+      },
+      barPercentage:0.95,categoryPercentage:0.95,
+      scales:{
+        x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:11},color:'#9ca3af'}},
+        y:{stacked:true,grid:{color:'#f3f4f6'},border:{display:false},min:0,max:Math.ceil(maxVal*1.18/50)*50||100,ticks:{font:{size:11},color:'#9ca3af'},title:{display:true,text:'tCO₂e / yr',font:{size:10},color:'#9ca3af'}}
+      }
+    }
+  })
+}
+</script>
+
+<!-- LL97 Scenario Planner Modal -->
+<div id="scenario-modal" onclick="if(event.target===this)closeScenarioPlanner()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:16px;width:min(1120px,97vw);max-height:93vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35)">
+    <!-- Header -->
+    <div style="padding:16px 22px;background:#123E6E;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:#fff">🔧 LL97 Scenario Planner</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px">Edit any input — the chart and penalty estimates update instantly</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button onclick="resetScenario()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">↺ Reset to Actuals</button>
+        <button onclick="closeScenarioPlanner()" style="padding:7px 14px;background:#fff;color:#123E6E;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕ Close</button>
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="display:grid;grid-template-columns:310px 1fr;flex:1;overflow:hidden;min-height:0">
+      <!-- Left: inputs -->
+      <div style="padding:18px 16px;overflow-y:auto;border-right:1px solid #e5e7eb;background:#f8fafc;display:flex;flex-direction:column;gap:14px">
+        <!-- Energy use -->
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">⚡ Energy Use <span id="sp-data-year" style="font-weight:400;text-transform:none;letter-spacing:0;color:#9ca3af"></span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <label style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:11px;font-weight:600;color:#374151">Electricity</span>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-elec" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kWh/yr</span></div>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:11px;font-weight:600;color:#374151">Natural Gas</span>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-gas" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:11px;font-weight:600;color:#374151">Fuel Oil #2</span>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-oil2" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:11px;font-weight:600;color:#374151">Fuel Oil #4</span>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-oil4" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px">
+              <span style="font-size:11px;font-weight:600;color:#374151">District Steam</span>
+              <div style="display:flex;align-items:center;gap:6px"><input id="sp-steam" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+            </label>
+          </div>
+        </div>
+        <!-- Property use -->
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">🏢 Property Use &amp; Floor Area (up to 3)</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <script>
+            function _spUseRow(n){
+              const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
+              return`<div style="display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
+                <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
+                  <option value="">— Select property type —</option>${opts}
+                </select>
+                <div style="display:flex;align-items:center;gap:6px">
+                  <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
+                  <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
+                </div>
+              </div>`
+            }
+            </script>
+            <div id="sp-use-rows"></div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#9ca3af;line-height:1.6;border-top:1px solid #e5e7eb;padding-top:12px">
+          Penalty = $268 per tCO₂e over the limit/yr.<br>
+          Electricity factor: 0.000289 tCO₂e/kWh (2024–2029), then 0.000145 (post-grid decarbonization).
+        </div>
+      </div>
+      <!-- Right: outputs -->
+      <div style="padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+        <div>
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
+          <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+        </div>
+        <div style="flex:1;min-height:260px">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
+          <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Build use rows after DOM ready (needs _SP_LL97 to be defined)
+;(function(){
+  const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
+  const rows=[1,2,3].map(n=>`
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
+      <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
+        <option value="">— Select property type —</option>${opts}
+      </select>
+      <div style="display:flex;align-items:center;gap:6px">
+        <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA sq.ft." oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
+        <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
+      </div>
+    </div>`).join('')
+  const el=document.getElementById('sp-use-rows')
+  if(el)el.innerHTML=rows
+})()
 </script>
 </body>
 </html>
