@@ -2243,6 +2243,7 @@ function rLL97(ll84){
   return`<div class="card">
     <div class="card-title">LL97 — Carbon Emissions Calculator &nbsp;·&nbsp; <span class="cc">Utility Consumption: ${L.report_year} LL84 Data</span></div>
 
+    <div style="font-size:11px;color:#9ca3af;margin-bottom:12px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
     <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Estimated Penalty by Compliance Period</div>
     <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px">
       ${periodCards}
@@ -2254,7 +2255,6 @@ function rLL97(ll84){
     <div style="display:flex;justify-content:flex-end;margin-top:16px">
       <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">🔧 Open Scenario Planner</button>
     </div>
-    <div style="font-size:11px;color:#9ca3af;margin-top:10px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
   </div>`
 }
 
@@ -2612,7 +2612,6 @@ h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
 </style></head>
 <body>
 <h1>🔧 LL97 Scenario Planner — ${title}</h1>
-<div class="sub">Printed: ${dateStr}</div>
 <div class="cards">${cardsHTML}</div>
 <div class="chart-wrap"><img src="${chartImg}" alt="Emissions vs Threshold by Period"></div>
 <div class="inputs-wrap">
