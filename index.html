@@ -2184,6 +2184,9 @@ function rLL97(ll84){
   const OIL4_COEFF  = 0.00007529
   const STEAM_COEFF = 0.00004493
 
+  // Store actuals for the Scenario Planner modal
+  window._ll97ScenarioData = {elec, gas, oil2, oil4, steam, uses, year: L.report_year}
+
   // Building emissions varies per period (electricity coefficient changes after 2029)
   const buildingEmissions=PERIODS.map((_,i)=>
     (elec*ELEC_COEFF[i]) + (gas*GAS_COEFF) + (oil2*OIL2_COEFF) + (oil4*OIL4_COEFF) + (steam*STEAM_COEFF)
