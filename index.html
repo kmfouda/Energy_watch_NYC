@@ -352,8 +352,9 @@ details summary{
 /* ── Print Media ── */
 @media print{
   @page{margin:15mm 15mm 20mm 15mm}
-  #ll97-chart-wrap{height:350px!important;page-break-inside:avoid}
-  #ll97-chart-wrap canvas{height:350px!important}
+  #ll97-chart-wrap{height:210px!important;page-break-inside:avoid}
+  #ll97-chart-wrap canvas{height:210px!important}
+  #sp-btn-wrap{display:none!important}
   header,.print-btn,#action-btns,.gate-bar,#empty,#debug-panel,.search-wrap,.mode-tabs,.boro-hint,.how,.quick-btns,.footer{display:none!important}
   #print-footer{display:flex!important;position:fixed;bottom:0;left:0;right:0;padding:10px 15mm;background:#fff;border-top:2px solid #CBD5E0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   body{background:#fff;font-size:12px;color:#0D1F33}
@@ -2252,7 +2253,7 @@ function rLL97(ll84){
     <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Building Emissions vs Threshold by Period</div>
     <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
 
-    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+    <div id="sp-btn-wrap" style="display:flex;justify-content:flex-end;margin-top:16px">
       <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">🔧 Open Scenario Planner</button>
     </div>
   </div>`
@@ -2546,12 +2547,13 @@ function updateScenario(){
   const fmtN=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
   const fmtD=n=>'$'+Math.round(n).toLocaleString()
   document.getElementById('sp-period-cards').innerHTML=_SP_PERIODS.map((p,i)=>{
-    const noLim=thresholds[i]===0,isOver=!noLim&&emissions[i]>thresholds[i]
-    return`<div style="background:#f9fafb;border-radius:10px;padding:11px;text-align:center;border:1px solid ${noLim?'#e5e7eb':isOver?'#fecaca':'#d1fae5'}">
+    const noUses=uses.length===0,isOver=!noUses&&emissions[i]>thresholds[i]
+    const limitTxt=noUses?'—':(thresholds[i]===0?'0.0':fmtN(thresholds[i]))
+    return`<div style="background:#f9fafb;border-radius:10px;padding:11px;text-align:center;border:1px solid ${noUses?'#e5e7eb':isOver?'#fecaca':'#d1fae5'}">
       <div style="font-size:10px;font-weight:700;color:#9ca3af;margin-bottom:5px">${p}</div>
       <div style="font-size:11px;color:#6b7280;margin-bottom:2px">Emissions: <strong>${fmtN(emissions[i])}</strong> tCO₂e</div>
-      <div style="font-size:11px;color:#6b7280;margin-bottom:5px">Limit: <strong>${noLim?'—':fmtN(thresholds[i])}</strong> tCO₂e</div>
-      <div style="font-size:13px;font-weight:700;color:${noLim?'#9ca3af':isOver?'#dc2626':'#059669'}">${noLim?'Add use type':isOver?fmtD(penalties[i])+'/yr':'✓ No penalty'}</div>
+      <div style="font-size:11px;color:#6b7280;margin-bottom:5px">Limit: <strong>${limitTxt}</strong> tCO₂e</div>
+      <div style="font-size:13px;font-weight:700;color:${noUses?'#9ca3af':isOver?'#dc2626':'#059669'}">${noUses?'Add use type':isOver?fmtD(penalties[i])+'/yr':'✓ No penalty'}</div>
     </div>`
   }).join('')
   _drawSpChart(below,over,thresholds,emissions)
