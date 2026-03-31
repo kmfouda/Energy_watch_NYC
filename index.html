@@ -2556,6 +2556,63 @@ function updateScenario(){
   }).join('')
   _drawSpChart(below,over,thresholds,emissions)
 }
+function printScenarioChart(){
+  const canvas=document.getElementById('sp-chart')
+  if(!canvas){alert('Open the Scenario Planner and update the scenario first.');return}
+  const chartImg=canvas.toDataURL('image/png')
+  const cardsHTML=document.getElementById('sp-period-cards').innerHTML
+  const addr=window._printAddress||document.getElementById('q')?.value?.trim()||''
+  const bbl=window._printBBL||''
+  const bin=window._printBIN||''
+  const pn=window._printPropertyName||''
+  const d=window._ll97ScenarioData
+  const yearNote=d&&d.year?`Based on ${d.year} LL84 reported data`:'LL97 Scenario Analysis'
+  const dateStr=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
+  const metaParts=[bbl?`BBL: ${bbl}`:'',bin?`BIN: ${bin}`:''].filter(Boolean)
+  const title=pn?pn:addr?addr:'LL97 Scenario Planner'
+  const w=window.open('','_blank','width=1000,height=750')
+  w.document.write(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>LL97 Scenario Planner — ${title}</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,sans-serif;background:#fff;padding:16mm 15mm 26mm;color:#0D1F33;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
+.sub{font-size:11px;color:#9ca3af;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.chart-wrap img{width:100%;display:block}
+.note{font-size:9px;color:#9ca3af;margin-top:10px;line-height:1.6}
+.footer{position:fixed;bottom:0;left:0;right:0;padding:8px 15mm;background:#fff;border-top:2px solid #CBD5E0;display:flex;align-items:center;justify-content:space-between;gap:16px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.fb{display:flex;align-items:center;gap:10px}
+.fb img{height:52px;width:auto}
+.fc{text-align:center;flex:1;font-size:12px;font-weight:600;color:#374151}
+.fr{text-align:right;font-size:10px;color:#6b7280;line-height:1.6}
+</style></head>
+<body>
+<h1>🔧 LL97 Scenario Planner — ${title}</h1>
+<div class="sub">${yearNote}&nbsp;·&nbsp;Printed: ${dateStr}</div>
+<div class="cards">${cardsHTML}</div>
+<div class="chart-wrap"><img src="${chartImg}" alt="Emissions vs Threshold by Period"></div>
+<div class="note">Penalty = $268/tCO&#8322;e over limit/yr &nbsp;·&nbsp; Electricity: 0.000289 tCO&#8322;e/kWh (2024–2029) → 0.000145 post-decarbonization &nbsp;·&nbsp; Natural gas: 0.005311 tCO&#8322;e/Therm &nbsp;·&nbsp; Fuel oil &amp; steam in kBtu/yr. Estimates only — consult a qualified energy professional.</div>
+<div class="footer">
+  <div class="fb">
+    <img src="/logo.png?v=7" alt="EnergyWatch.NYC">
+    <div>
+      <div style="font-size:13px;font-weight:700;color:#1e3a5f;line-height:1.2">By NYCenergy.watch</div>
+      <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
+    </div>
+  </div>
+  <div class="fc">LL97 Scenario Planner</div>
+  <div class="fr">
+    ${addr?`<div style="font-weight:600;color:#374151">${addr}</div>`:''}
+    ${metaParts.length?`<div style="font-size:9px;color:#9ca3af">${metaParts.join(' &nbsp;·&nbsp; ')}</div>`:''}
+    <div>${dateStr}</div>
+  </div>
+</div>
+<script>window.onload=function(){window.print();setTimeout(function(){window.close()},800)}<\/script>
+</body></html>`)
+  w.document.close()
+}
 function _drawSpChart(below,over,thresholds,emissions){
   const ctx=document.getElementById('sp-chart');if(!ctx)return
   if(window._spChart){window._spChart.destroy();window._spChart=null}
@@ -2601,6 +2658,7 @@ function _drawSpChart(below,over,thresholds,emissions){
       </div>
       <div style="display:flex;gap:8px">
         <button onclick="resetScenario()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">↺ Reset to Actuals</button>
+        <button onclick="printScenarioChart()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">🖨 Print</button>
         <button onclick="closeScenarioPlanner()" style="padding:7px 14px;background:#fff;color:#123E6E;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕ Close</button>
       </div>
     </div>
