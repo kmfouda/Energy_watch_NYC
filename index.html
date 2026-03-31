@@ -2570,6 +2570,23 @@ function printScenarioChart(){
   const dateStr=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
   const metaParts=[bbl?`BBL: ${bbl}`:'',bin?`BIN: ${bin}`:''].filter(Boolean)
   const title=pn?pn:addr?addr:'LL97 Scenario Planner'
+  // Collect current input values for the summary table
+  const fmtN=n=>n?Number(n).toLocaleString('en-US'):'—'
+  const uses=[1,2,3].map(i=>({type:document.getElementById(`sp-use${i}-type`)?.value||'',gfa:document.getElementById(`sp-use${i}-gfa`)?.value||''})).filter(u=>u.type&&u.gfa)
+  const usesHTML=uses.length
+    ? uses.map(u=>`<tr><td>${u.type}</td><td style="text-align:right;padding-left:12px">${fmtN(u.gfa)} sq.ft.</td></tr>`).join('')
+    : '<tr><td colspan="2" style="color:#9ca3af">No property uses entered</td></tr>'
+  const elecVal=document.getElementById('sp-elec')?.value||'0'
+  const gasVal =document.getElementById('sp-gas')?.value||'0'
+  const oil2Val=document.getElementById('sp-oil2')?.value||'0'
+  const oil4Val=document.getElementById('sp-oil4')?.value||'0'
+  const stmVal =document.getElementById('sp-steam')?.value||'0'
+  const energyHTML=`
+    <tr><td>Electricity</td><td style="text-align:right;padding-left:12px">${fmtN(elecVal)} kWh/yr</td></tr>
+    <tr><td>Natural Gas</td><td style="text-align:right;padding-left:12px">${fmtN(gasVal)} Therms/yr</td></tr>
+    <tr><td>Fuel Oil #2</td><td style="text-align:right;padding-left:12px">${fmtN(oil2Val)} kBtu/yr</td></tr>
+    <tr><td>Fuel Oil #4</td><td style="text-align:right;padding-left:12px">${fmtN(oil4Val)} kBtu/yr</td></tr>
+    <tr><td>District Steam</td><td style="text-align:right;padding-left:12px">${fmtN(stmVal)} kBtu/yr</td></tr>`
   const w=window.open('','_blank','width=1000,height=750')
   w.document.write(`<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>LL97 Scenario Planner — ${title}</title>
@@ -2581,6 +2598,11 @@ h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
 .sub{font-size:11px;color:#9ca3af;margin-bottom:18px}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .chart-wrap img{width:100%;display:block}
+.inputs-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+.inputs-wrap .col{padding:10px 14px}
+.inputs-wrap .col:first-child{border-right:1px solid #e5e7eb}
+.inputs-wrap .col-hd{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:6px}
+.inputs-wrap table{width:100%;border-collapse:collapse;font-size:10.5px;color:#374151;line-height:1.7}
 .note{font-size:9px;color:#9ca3af;margin-top:10px;line-height:1.6}
 .footer{position:fixed;bottom:0;left:0;right:0;padding:8px 15mm;background:#fff;border-top:2px solid #CBD5E0;display:flex;align-items:center;justify-content:space-between;gap:16px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .fb{display:flex;align-items:center;gap:10px}
@@ -2593,6 +2615,16 @@ h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
 <div class="sub">${yearNote}&nbsp;·&nbsp;Printed: ${dateStr}</div>
 <div class="cards">${cardsHTML}</div>
 <div class="chart-wrap"><img src="${chartImg}" alt="Emissions vs Threshold by Period"></div>
+<div class="inputs-wrap">
+  <div class="col">
+    <div class="col-hd">Property Uses &amp; Floor Area</div>
+    <table><tbody>${usesHTML}</tbody></table>
+  </div>
+  <div class="col">
+    <div class="col-hd">Energy Inputs</div>
+    <table><tbody>${energyHTML}</tbody></table>
+  </div>
+</div>
 <div class="note">Penalty = $268/tCO&#8322;e over limit/yr &nbsp;·&nbsp; Electricity: 0.000289 tCO&#8322;e/kWh (2024–2029) → 0.000145 post-decarbonization &nbsp;·&nbsp; Natural gas: 0.005311 tCO&#8322;e/Therm &nbsp;·&nbsp; Fuel oil &amp; steam in kBtu/yr. Estimates only — consult a qualified energy professional.</div>
 <div class="footer">
   <div class="fb">
