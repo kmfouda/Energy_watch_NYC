@@ -3,7 +3,2851 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>NYCEnergy.Watch — NYC Building Energy Compliance Dashboard</title>
+<title>NYC Energy Watch | LL97, LL84, LL88 &amp; LL95 Compliance Dashboard</title>
+  <meta name="description" content="Track LL97, LL84, LL88, and LL95 compliance for NYC buildings. Carbon emissions calculators, penalty estimators, and deadline tracking for property managers and engineers."/>
+  <meta property="og:title" content="NYC Energy Watch"/>
+  <meta property="og:description" content="NYC building energy compliance dashboard for LL97, LL84, LL88 tracking."/>
+  <meta property="og:url" content="https://nycenergy.watch"/>
+  <meta property="og:type" content="website"/>
+  <link rel="canonical" href="https://nycenergy.watch/"/>
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml"/>
+  <link rel="icon" href="/favicon.ico" sizes="any"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "NYC Energy Watch",
+    "url": "https://nycenergy.watch",
+    "logo": "https://nycenergy.watch/favicon.png"
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+  /* ═══════════════════════════════════════════════════════════════
+     Energy Watch NYC — Enterprise Design System
+     Brand: Professional · Data-driven · Trustworthy · Modern
+     ═══════════════════════════════════════════════════════════════ */
+  :root{
+    /* ── Brand Blues ── */
+    --navy:#123E6E;
+    --navy-dk:#0D2E54;
+    --navy-lt:#EBF1F8;
+    --blue:#1D5F8C;
+    --blue-lt:#E6EFF7;
+    --blue-ring:rgba(18,62,110,.14);
+
+    /* ── Surfaces ── */
+    --bg:#F0F4F8;
+    --surface:#FFFFFF;
+    --surface2:#F7F9FC;
+
+    /* ── Borders ── */
+    --border:#CBD5E0;
+    --border-lt:#E2EAF0;
+
+    /* ── Text ── */
+    --text:#0D1F33;
+    --muted:#4A6278;
+    --faint:#8EA4B8;
+
+    /* ── Status ── */
+    --green:#1A6B41;--green-bg:#EDFAF3;--green-bd:#A3D9BC;
+    --red:#991B1B;--red-bg:#FEF2F2;--red-bd:#FECACA;
+    --amber:#92400E;--amber-bg:#FFFBEB;--amber-bd:#FDE68A;
+
+    /* ── Structure ── */
+    --radius:8px;
+    --radius-sm:4px;
+    --radius-lg:12px;
+    --shadow-sm:0 1px 3px rgba(13,31,51,.06),0 1px 2px rgba(13,31,51,.04);
+    --shadow:0 2px 8px rgba(13,31,51,.08),0 1px 3px rgba(13,31,51,.05);
+  }
+
+  /* ── Reset ── */
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  /* ── Base ── */
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ── Header / Nav ── */
+  header{
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 1px 4px rgba(13,31,51,.06);
+    padding:10px 24px;
+    min-height:64px;
+    display:flex;align-items:center;gap:16px;flex-wrap:nowrap;
+    position:sticky;top:0;z-index:999;
+  }
+  .logo{display:flex;align-items:center;gap:0;font-weight:700;font-size:15px;white-space:nowrap;flex-shrink:0}
+  .logo-icon{display:none}
+
+  /* ── Search ── */
+  .search-wrap{flex:1;min-width:260px;max-width:640px}
+  .mode-tabs{display:flex;gap:2px;margin-top:6px}
+  .mode-btn{
+    padding:4px 14px;border-radius:var(--radius-sm);border:1px solid transparent;
+    cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+    background:transparent;color:var(--faint);transition:all .15s;
+  }
+  .mode-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .mode-btn:not(.active):hover{background:var(--navy-lt);color:var(--navy)}
+  .search-row{display:flex;gap:8px;position:relative}
+  .search-input{
+    flex:1;padding:9px 14px;
+    border:1.5px solid var(--border);border-radius:var(--radius);
+    font-size:13px;font-family:inherit;outline:none;
+    background:var(--surface);color:var(--text);
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .search-input::placeholder{color:var(--faint)}
+  .search-input:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--blue-ring)}
+  .search-btn{
+    padding:9px 22px;
+    background:var(--navy);color:#fff;
+    border:none;border-radius:var(--radius);
+    cursor:pointer;font-size:13px;font-weight:600;font-family:inherit;
+    white-space:nowrap;letter-spacing:.02em;
+    transition:background .15s;
+  }
+  .search-btn:hover{background:var(--navy-dk)}
+  .search-btn:disabled{opacity:.4;cursor:not-allowed}
+  .boro-hint{font-size:11px;color:var(--faint);margin-top:5px;padding-left:2px;letter-spacing:.01em}
+
+  /* ── Main Layout ── */
+  main{max-width:1200px;margin:0 auto;padding:28px 24px}
+
+  /* ── Empty / Home State ── */
+  .empty{text-align:center;padding:60px 20px}
+  .empty-icon{margin-bottom:20px}
+  .empty h1{
+    font-size:22px;font-weight:700;letter-spacing:-.02em;
+    color:var(--text);margin-bottom:10px;
+  }
+  .empty p{
+    color:var(--muted);font-size:13px;max-width:460px;
+    margin:0 auto 28px;line-height:1.7;
+  }
+
+  /* ── Quick Search Buttons ── */
+  .quick-btns{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;max-width:720px;margin:0 auto;
+  }
+  .qb{
+    padding:13px 16px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    cursor:pointer;text-align:left;
+    transition:all .18s;
+    box-shadow:var(--shadow-sm);
+  }
+  .qb:hover{
+    border-color:var(--navy);
+    background:var(--navy-lt);
+    box-shadow:0 3px 10px rgba(18,62,110,.1);
+    transform:translateY(-1px);
+  }
+  .ql{
+    font-size:10px;color:var(--faint);margin-bottom:4px;
+    font-weight:600;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .qv{font-size:13px;font-weight:600;color:var(--text)}
+  .qb:hover .qv{color:var(--navy)}
+
+  /* ── Tips Box ── */
+  .how{
+    margin:28px auto 0;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:14px 20px;max-width:520px;text-align:left;
+    box-shadow:var(--shadow-sm);
+  }
+  .how b{font-size:12px;font-weight:700;color:var(--text);display:block;margin-bottom:6px}
+  .how p{font-size:12px;color:var(--muted);line-height:1.7}
+
+  /* ── Stats Grid ── */
+  .stats-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:500px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat{
+    background:var(--surface);border-radius:var(--radius);padding:14px;
+    border:1px solid var(--border);box-shadow:var(--shadow-sm);
+  }
+  .stat-label{
+    font-size:10px;color:var(--faint);font-weight:600;
+    margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;
+  }
+  .stat-val{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+  .stat-sub{font-size:10px;color:var(--faint);margin-top:2px}
+  .grade-stat{border:1px solid}
+
+  /* ── Grid Layouts ── */
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+  @media(max-width:900px){.grid3{grid-template-columns:1fr}}
+  .grid21{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+  @media(max-width:900px){.grid21{grid-template-columns:1fr}}
+
+  /* ── Cards ── */
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:var(--shadow-sm);
+  }
+  .card-title{
+    font-size:10px;font-weight:700;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.07em;
+    margin-bottom:16px;
+    display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid var(--border-lt);
+    padding-bottom:10px;
+  }
+  .cc{font-size:10px;font-weight:400;color:var(--faint);text-transform:none;letter-spacing:0}
+
+  /* ── Map ── */
+  #map-container{width:100%;margin-bottom:12px}
+
+  /* ── Inline tooltip ── */
+  .tip{position:relative;display:inline-block;cursor:help;color:#b45309;font-size:10px;vertical-align:middle;margin-left:3px}
+  .tip:hover .tip-box,.tip:focus .tip-box{display:block}
+  .tip-box{display:none;position:absolute;z-index:9999;bottom:130%;left:50%;transform:translateX(-50%);width:300px;background:#1e293b;color:#f1f5f9;font-size:10px;font-weight:400;font-style:normal;line-height:1.55;padding:9px 11px;border-radius:7px;box-shadow:0 4px 18px rgba(0,0,0,.28);pointer-events:none;text-align:left;white-space:normal}
+  .tip-box::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1e293b}
+  /* ── Data Rows ── */
+  .rows{border-top:1px solid var(--border-lt)}
+  .row{
+    display:flex;justify-content:space-between;
+    padding:8px 0;border-bottom:1px solid var(--border-lt);
+    font-size:13px;gap:8px;
+  }
+  .row .k{color:var(--faint);flex-shrink:0;font-size:12px}
+  .row .v{font-weight:600;text-align:right;word-break:break-all;color:var(--text)}
+
+  /* ── Items / Violation List ── */
+  .items{display:flex;flex-direction:column;gap:6px}
+  .item{
+    background:var(--surface2);
+    border:1px solid var(--border-lt);
+    border-radius:var(--radius);
+    padding:10px 14px;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  }
+  .il{flex:1;min-width:0}
+  .it{font-weight:600;margin-bottom:2px;color:var(--text);font-size:13px}
+  .is{font-size:11px;color:var(--faint);margin-top:2px;line-height:1.5}
+
+  /* ── Badges ── */
+  .badge{
+    display:inline-flex;align-items:center;
+    padding:2px 8px;border-radius:var(--radius-sm);
+    font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0;
+    letter-spacing:.02em;
+  }
+  .bg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+  .br{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+  .by{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+  .bz{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+  .pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.02em}
+  .rp{background:var(--red-bg);color:var(--red)}
+  .yp{background:var(--amber-bg);color:var(--amber)}
+
+  /* ── Section Sub-labels ── */
+  .ssub{
+    font-size:10px;font-weight:700;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.07em;
+    margin:12px 0 8px;
+  }
+
+  /* ── Grade Hero ── */
+  .grade-hero{
+    display:flex;align-items:center;gap:12px;padding:10px 14px;
+    border-radius:var(--radius);margin-bottom:10px;border:1px solid;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .grade-big{
+    width:42px;height:42px;border-radius:var(--radius);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;flex-shrink:0;
+  }
+  .grade-scale{
+    position:relative;height:30px;border-radius:6px;overflow:hidden;
+    margin-bottom:20px;display:flex;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .grade-cell{
+    display:flex;align-items:center;justify-content:center;
+    height:100%;font-size:12px;font-weight:700;position:relative;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .gl{font-size:13px;font-weight:700}
+  .gs2{font-size:10px;opacity:.7;margin-top:2px}
+  .grade-marker{
+    position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+    font-size:10px;color:var(--text);white-space:nowrap;font-weight:700;
+  }
+
+  /* ── Metrics Grid ── */
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+  .ms{
+    background:var(--surface2);border-radius:var(--radius);padding:12px;
+    border:1px solid var(--border-lt);
+  }
+  .ml{font-size:11px;color:var(--faint);margin-bottom:3px;font-weight:500}
+  .mv{font-size:16px;font-weight:700;color:var(--text)}
+
+  /* ── Section Labels ── */
+  .clabel{
+    font-size:10px;font-weight:700;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.07em;
+    margin:16px 0 8px;
+  }
+
+  /* ── Details / Expandable ── */
+  details summary{
+    font-size:12px;color:var(--blue);cursor:pointer;
+    padding:5px 0;user-select:none;margin-top:8px;font-weight:600;
+  }
+
+  /* ── History Table ── */
+  .htable{width:100%;font-size:12px;margin-top:8px;border-collapse:collapse}
+  .htable th{
+    color:var(--faint);font-weight:700;text-align:left;
+    padding:6px 10px 6px 0;
+    border-bottom:1.5px solid var(--border);
+    text-transform:uppercase;font-size:10px;letter-spacing:.06em;
+  }
+  .htable td{
+    padding:6px 10px 6px 0;border-bottom:1px solid var(--border-lt);
+    color:var(--text);
+  }
+
+  /* ── Skeleton Loader ── */
+  .skel{
+    background:linear-gradient(90deg,var(--border) 25%,var(--border-lt) 50%,var(--border) 75%);
+    background-size:200% 100%;
+    border-radius:var(--radius);animation:shimmer 1.6s infinite;
+  }
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── Error State ── */
+  .err{
+    display:flex;align-items:flex-start;gap:12px;padding:16px;
+    background:var(--red-bg);border:1px solid var(--red-bd);
+    border-radius:var(--radius);color:var(--red);
+    max-width:600px;margin:40px auto;font-size:13px;line-height:1.6;
+  }
+
+  /* ── Empty Panels ── */
+  .ep{text-align:center;padding:28px;color:var(--faint);font-size:13px}
+
+  /* ── Footer ── */
+  .footer{
+    text-align:center;font-size:11px;color:var(--faint);
+    padding:20px 0 28px;letter-spacing:.02em;
+  }
+
+  /* ── Print Button ── */
+  .print-btn{
+    padding:8px 20px;
+    background:var(--navy);color:#fff;
+    border:none;border-radius:var(--radius);
+    font-size:13px;font-weight:600;font-family:inherit;
+    cursor:pointer;display:none;letter-spacing:.02em;
+    transition:background .15s;
+  }
+  .print-btn:hover{background:var(--navy-dk)}
+
+  /* ── Print Media ── */
+  @media print{
+    @page{margin:15mm 15mm 20mm 15mm}
+    #ll97-chart-wrap{height:350px!important;page-break-inside:avoid}
+    #ll97-chart-wrap canvas{height:350px!important}
+    #sp-btn-wrap{display:none!important}
+    header,.print-btn,#action-btns,.gate-bar,#empty,#debug-panel,.search-wrap,.mode-tabs,.boro-hint,.how,.quick-btns,.footer{display:none!important}
+    #print-footer{display:flex!important;position:fixed;bottom:0;left:0;right:0;padding:10px 15mm;background:#fff;border-top:2px solid #CBD5E0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    body{background:#fff;font-size:12px;color:#0D1F33}
+    main{max-width:100%;padding:0;padding-bottom:80px!important}
+    .card{break-inside:avoid;border:1px solid #CBD5E0;border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:none}
+    .stats-grid,.stats-grid>div{break-inside:avoid}
+    .report-unlocked #full-report{display:block!important}
+    #gate-bar{display:none!important}
+    .print-header{display:block!important}
+    details{display:block}
+    details summary{display:none}
+    details>*{display:block}
+    canvas{max-width:100%}
+    /* Map: hide the iframe (doesn't print), show the static image instead */
+    .map-screen-iframe{display:none!important}
+    .map-print-img{display:block!important;width:100%!important;height:auto!important;max-height:280px;object-fit:cover;border-radius:8px}
+    #map{height:auto!important}
+    .ll84-section{break-before:page}
+    .ll84-details-section{break-before:page}
+    .ll95-section{break-before:page}
+    .violations-section{break-inside:avoid;break-before:avoid}
+    /* One-page PDF mode — no breaks, footer at end of content */
+    body.print-one-page .ll84-section,
+    body.print-one-page .ll84-details-section,
+    body.print-one-page .ll95-section,
+    body.print-one-page .violations-section{break-before:avoid!important;page-break-before:avoid!important}
+    body.print-one-page .card{break-inside:auto!important;page-break-inside:auto!important}
+    body.print-one-page #print-footer{position:relative!important;bottom:auto!important;left:auto!important;right:auto!important;margin-top:28px;border-top:2px solid #CBD5E0;padding:12px 0 0}
+  }
+  @media screen{.print-header{display:none}}
+
+  /* ── Utilities ── */
+  .gap{margin-bottom:14px}
+
+  /* ── Autocomplete ── */
+  .ac-wrap{position:relative}
+  .ac-list{
+    position:absolute;top:calc(100% + 4px);left:0;right:0;
+    background:var(--surface);
+    border:1.5px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 8px 28px rgba(13,31,51,.12);
+    z-index:9999;overflow:hidden;max-height:260px;overflow-y:auto;
+  }
+  .ac-item{
+    padding:10px 14px;cursor:pointer;
+    border-bottom:1px solid var(--border-lt);
+    transition:background .1s;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .ac-item:last-child{border-bottom:none}
+  .ac-item:hover,.ac-item.ac-active{background:var(--navy-lt)}
+  .ac-main{font-size:13px;font-weight:600;color:var(--text)}
+  .ac-sub{font-size:11px;color:var(--faint)}
+  .ac-item:hover .ac-main,.ac-item.ac-active .ac-main{color:var(--navy)}
+
+  /* ── Gate / Access Bar ── */
+  .gate-bar{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:20px;margin-bottom:16px;
+    display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;
+    box-shadow:var(--shadow-sm);
+  }
+  .gate-input{
+    flex:1;min-width:200px;
+    padding:10px 14px;
+    border:1.5px solid var(--border);border-radius:var(--radius);
+    font-size:13px;font-family:inherit;outline:none;
+    background:var(--surface);color:var(--text);
+  }
+  .gate-input::placeholder{color:var(--faint)}
+  .gate-input:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--blue-ring)}
+  .gate-select{
+    flex:1;min-width:200px;
+    padding:10px 14px;
+    border:1.5px solid var(--border);border-radius:var(--radius);
+    font-size:13px;font-family:inherit;outline:none;
+    background:var(--surface);color:var(--text);
+  }
+  .gate-select:focus{border-color:var(--navy);box-shadow:0 0 0 3px var(--blue-ring)}
+  .gate-btn{
+    padding:10px 28px;
+    background:var(--border);color:var(--faint);
+    border:none;border-radius:var(--radius);
+    font-size:13px;font-weight:600;font-family:inherit;
+    cursor:not-allowed;white-space:nowrap;transition:all .15s;letter-spacing:.02em;
+  }
+  .gate-btn.enabled{
+    background:var(--navy);color:#fff;cursor:pointer;
+    box-shadow:0 2px 8px rgba(18,62,110,.2);
+  }
+  .gate-btn.enabled:hover{background:var(--navy-dk)}
+  .gate-label{font-size:11px;color:var(--faint);margin-bottom:5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+
+  /* ── Map / Info Grid ── */
+  .map-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
+
+  /* ── Responsive ── */
+  @media(max-width:700px){
+    .map-info-grid{grid-template-columns:1fr}
+    header{padding:8px 14px;gap:10px;min-height:58px}
+    .logo img{height:44px!important}
+    .search-wrap{min-width:0;width:100%}
+    .search-btn{padding:9px 14px;font-size:12px}
+    .mode-btn{padding:3px 10px;font-size:10px}
+    main{padding:14px}
+    .card{padding:14px}
+    .stats-grid{grid-template-columns:repeat(2,1fr)!important}
+    .stat-val{font-size:16px}
+    .mgrid{grid-template-columns:1fr}
+    .gate-bar{padding:14px}
+    .gate-input,.gate-select{min-width:0;width:100%}
+    .gate-btn{width:100%;text-align:center}
+    #action-btns{flex-direction:column;align-items:stretch}
+    #action-btns button{justify-content:center}
+    .grade-hero{flex-direction:column;gap:10px}
+    .grade-big{width:48px;height:48px;font-size:26px}
+    .htable{font-size:11px}
+    .quick-btns{grid-template-columns:1fr 1fr}
+    #map{height:260px!important}
+  }
+  @media(max-width:400px){
+    .quick-btns{grid-template-columns:1fr}
+    .stats-grid{grid-template-columns:1fr 1fr!important}
+  }
+  </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
+  </head>
+  <body>
+  <header>
+    <div class="logo"><a href="/" style="display:flex;align-items:center"><img src="/logo.png?v=7" style="height:60px;width:auto" alt="EnergyWatch.NYC"/></a></div>
+
+    <div class="search-wrap">
+      <div class="search-row">
+        <div class="ac-wrap" style="flex:1">
+          <input id="q" class="search-input" style="width:100%" placeholder="e.g. 285 Fulton St, Manhattan"
+            oninput="onAddressInput()" onkeydown="onAddressKey(event)" autocomplete="off"/>
+          <div id="ac-list" class="ac-list" style="display:none"></div>
+        </div>
+        <button class="search-btn" id="sbtn" onclick="doSearch()">Search</button>
+      </div>
+      <div class="mode-tabs">
+        <button class="mode-btn active" onclick="setMode('address')">Address</button>
+        <button class="mode-btn" onclick="setMode('bbl')">BBL</button>
+        <button class="mode-btn" onclick="setMode('bin')">BIN</button>
+      </div>
+      <div class="boro-hint" id="hint">Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island</div>
+    </div>
+  </header>
+
+  <main>
+    <div id="empty" class="empty">
+      <div class="empty-icon"><img src="/logo.png?v=7" style="height:160px;width:auto" alt="EnergyWatch.NYC"/></div>
+      <h1>NYC Energy Watch — Building Energy Compliance Dashboard</h1>
+      <p>Search by address, BBL, or BIN to view DOB violations, LL84 energy benchmarking, LL95 energy grades, and LL97 carbon emissions from NYC DOB.</p>
+      <div class="quick-btns">
+        <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
+          <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
+        </button>
+        <button class="qb" onclick="quickSearch('1012657501','bbl')">
+          <div class="ql">BBL</div><div class="qv">1012657501</div>
+        </button>
+        <button class="qb" onclick="quickSearch('1001026','bin')">
+          <div class="ql">BIN</div><div class="qv">1001026</div>
+        </button>
+      </div>
+      <div class="how">
+        <b>Tips for address search</b>
+        <p>
+          Always include the borough name: <strong>285 Fulton St, Manhattan</strong><br>
+          Works with full or partial street names.<br>
+          For BBL/BIN, find yours at <a href="https://zola.planning.nyc.gov" target="_blank" style="color:#6a8e4e">zola.planning.nyc.gov</a>.
+        </p>
+      </div>
+    </div>
+    <div id="results" style="display:none"></div>
+  </main>
+
+  <div class="footer" id="site-footer">
+    &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
+    Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener" style="color:#1D5F8C;text-decoration:underline">Energy Concepts</a>
+    &nbsp;|&nbsp;<a href="/privacy.html" style="color:#1D5F8C;text-decoration:underline">Privacy Policy</a>
+    &nbsp;|&nbsp;<a href="/terms.html" style="color:#1D5F8C;text-decoration:underline">Terms of Service</a>
+  </div>
+
+  <div id="print-footer" style="display:none;padding:12px 0 0;margin-top:24px;border-top:2px solid #e5e7eb;background:#fff;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact">
+    <!-- Left: logo + brand -->
+    <div style="display:flex;align-items:center;gap:12px;min-width:200px">
+      <img src="/logo.png?v=7" style="height:68px;width:auto" alt="EnergyWatch.NYC"/>
+      <div>
+        <div style="font-size:14px;font-weight:700;color:#1e3a5f;line-height:1.2">By NYCenergy.watch</div>
+        <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
+      </div>
+    </div>
+    <!-- Center: report title -->
+    <div id="print-footer-center" style="text-align:center;flex:1">
+      <div style="font-size:13px;font-weight:600;color:#374151;line-height:1.4">Energy &amp; Compliance Report</div>
+    </div>
+    <!-- Right: address + BBL + BIN -->
+    <div id="print-footer-info" style="text-align:right;font-size:11px;color:#6b7280;line-height:1.6;min-width:200px"></div>
+  </div>
+
+  <script>
+  const SHEET_URL='https://script.google.com/macros/s/AKfycbzocj0YSU4Fij8eTrcb7zg8Z4He4nqcoxGppOi1x3D-SfeP7KL2o6XvCPy5KY8cyn-R/exec'
+  let userEmail=sessionStorage.getItem('nycdb_email')||''
+
+  function checkGate(){
+    const email=document.getElementById('gate-email')?.value.trim()||''
+    const role=document.getElementById('gate-role')?.value||''
+    const btn=document.getElementById('gate-btn')
+    if(!btn)return
+    const valid=email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)&&role
+    btn.disabled=!valid
+    btn.classList.toggle('enabled',!!valid)
+  }
+
+  function unlockReport(){
+    const email=document.getElementById('gate-email').value.trim()
+    const role=document.getElementById('gate-role').value
+    if(!email||!role)return
+    userEmail=email
+    userRole=role
+    sessionStorage.setItem('nycdb_email',email)
+    // Log report unlock with role
+    try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      action:'Unlocked Report',
+      email:userEmail,
+      role:userRole,
+      searchType:mode,
+      address:window._printAddress||document.getElementById('q').value.trim()
+    })}).catch(()=>{})}catch(e){}
+    document.getElementById('full-report').style.display='block'
+    document.body.classList.add('report-unlocked')
+    // Populate print footer with building info
+    const q=document.getElementById('q').value.trim()
+    const pfc=document.getElementById('print-footer-center')
+    if(pfc){const pn=window._printPropertyName;pfc.innerHTML=`<div style="font-size:13px;font-weight:600;color:#374151;line-height:1.4">${pn?pn+'<br>':''}Energy &amp; Compliance Report</div>`}
+    const pfi=document.getElementById('print-footer-info')
+    const printAddr=window._printAddress||q
+    const bblVal=window._printBBL||''
+    const binVal=window._printBIN||''
+    const metaLine=[bblVal?'BBL: '+bblVal:'',binVal?'BIN: '+binVal:''].filter(Boolean).join(' · ')
+    if(pfi) pfi.innerHTML=`<div style="font-weight:600;color:#374151">${printAddr}</div>${metaLine?`<div style="font-size:10px;color:#9ca3af">${metaLine}</div>`:''}<div style="font-size:10px">Printed: ${new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}</div>`
+    document.getElementById('gate-bar').style.display='none'
+    const ab=document.getElementById('action-btns');if(ab)ab.style.display='flex'
+    const ll84Data=window._ll84Cache||[]
+    if(ll84Data.length>1){
+      const s=[...ll84Data].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+      setTimeout(()=>{
+        drawEUI(s);drawScore(s);drawLL97Chart(ll84Data)
+        // Sync the "N years charted" badge to match the chart's x-axis count
+        const ccEl=document.querySelector('.ll84-section .cc')
+        if(ccEl) ccEl.textContent=s.length+' year'+(s.length!==1?'s':'')+' charted'
+      },80)
+    } else {
+      setTimeout(()=>drawLL97Chart(ll84Data),80)
+    }
+  }
+
+  function printReport(){
+    window.print()
+  }
+
+  // Boost all main-report charts to 3× DPR for crisp print output, restore after
+  ;(function(){
+    const PRINT_DPR=3
+    const _chartDPRs=new WeakMap()
+    function _boostCharts(){
+      [window.ll97Chart,euiChart,scoreChart].forEach(c=>{
+        if(!c)return
+        _chartDPRs.set(c,c.options.devicePixelRatio||window.devicePixelRatio||1)
+        c.options.devicePixelRatio=PRINT_DPR
+        c.resize()
+      })
+    }
+    function _restoreCharts(){
+      [window.ll97Chart,euiChart,scoreChart].forEach(c=>{
+        if(!c)return
+        c.options.devicePixelRatio=_chartDPRs.get(c)||window.devicePixelRatio||1
+        c.resize()
+      })
+    }
+    window.addEventListener('beforeprint',_boostCharts)
+    window.addEventListener('afterprint',_restoreCharts)
+    // Fallback for browsers that use matchMedia instead of events
+    if(window.matchMedia){
+      const mq=window.matchMedia('print')
+      mq.addListener(e=>{e.matches?_boostCharts():_restoreCharts()})
+    }
+  })()
+
+  function printAndLog(){
+    if(userEmail){
+      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+        action:'Print',
+        email:userEmail,
+        role:userRole,
+        address:window._printAddress||document.getElementById('q').value.trim()
+      })}).catch(()=>{})}catch(e){}
+    }
+    window.print()
+  }
+
+  function printOnePage(){
+    if(userEmail){
+      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+        action:'Export One-Page PDF',
+        email:userEmail,
+        role:userRole,
+        address:window._printAddress||document.getElementById('q').value.trim()
+      })}).catch(()=>{})}catch(e){}
+    }
+    document.body.classList.add('print-one-page')
+    window.print()
+    window.addEventListener('afterprint',()=>{
+      document.body.classList.remove('print-one-page')
+    },{once:true})
+  }
+
+  function seekHelp(){
+    if(userEmail){
+      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+        action:'Contact',
+        email:userEmail,
+        role:userRole,
+        address:window._printAddress||document.getElementById('q').value.trim()
+      })}).catch(()=>{})}catch(e){}
+    }
+    _openExpertEmail()
+  }
+
+  function contactExpert(){
+    if(userEmail){
+      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+        action:'Contact',
+        email:userEmail,
+        role:userRole,
+        address:window._printAddress||document.getElementById('q').value.trim()
+      })}).catch(()=>{})}catch(e){}
+    }
+    _openExpertEmail()
+  }
+
+  function _openExpertEmail(){
+    const addr = window._printAddress || document.getElementById('q')?.value?.trim() || 'my property'
+    const bbl  = window._printBBL || ''
+    const ll87yr = nextLL87Year(bbl)
+    const propLine = addr + (bbl ? ', BBL: ' + bbl : '')
+    const subject = encodeURIComponent('Energy & Compliance Services – ' + addr)
+    const to = encodeURIComponent('compliance@nycenergy.watch')
+    const cc = encodeURIComponent('info@nrg-concepts.com')
+    const body = encodeURIComponent(
+      'Hello,\n\n' +
+      'I am reaching out regarding the energy compliance status of the following property:\n' +
+      '  Property Address: ' + propLine + '\n\n' +
+      'I recently reviewed the NYCenergy.watch report for this building and would like to discuss:\n' +
+      '  - LL84 Energy Benchmarking compliance\n' +
+      '  - LL95 Energy Grade\n' +
+      '  - LL97 Carbon Emissions and potential penalties\n' +
+      '  - LL87 Energy Audit & Retro-Commissioning' + (ll87yr ? ' (on ' + ll87yr + ')' : '') + '\n\n' +
+      'Please let me know your availability for a consultation.\n\n' +
+      'Best regards'
+    )
+    window.location.href = 'mailto:' + to + '?cc=' + cc + '&subject=' + subject + '&body=' + body
+  }
+
+  function showEmailModal(){
+    document.getElementById('email-modal').style.display='flex'
+    setTimeout(()=>document.getElementById('modal-email').focus(),100)
+  }
+  function hideEmailModal(){
+    document.getElementById('email-modal').style.display='none'
+  }
+  function submitEmail(){
+    const val=document.getElementById('modal-email').value.trim()
+    const err=document.getElementById('modal-err')
+    if(!val||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)){
+      err.style.display='block'
+      return
+    }
+    err.style.display='none'
+    userEmail=val
+    sessionStorage.setItem('nycdb_email',val)
+    hideEmailModal()
+    // Proceed with the search that was interrupted
+    doSearch()
+  }
+
+  function logSearch(searchType, searchValue, address, borough){
+    if(!userEmail) return
+    try{
+      fetch(SHEET_URL,{
+        method:'POST',
+        body:JSON.stringify({
+          action:'Search',
+          email:userEmail,
+          role:userRole,
+          searchType,
+          address:address||(borough?searchValue+', '+borough:searchValue)||''
+        })
+      }).catch(()=>{})
+    }catch(e){}
+  }
+
+  let mode='address', euiChart=null, scoreChart=null, userRole=''
+
+  const HINTS = {
+    address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
+    bbl:'10-digit BBL e.g. 1012657501 (no dashes needed)',
+    bin:'7-digit BIN e.g. 1001026'
+  }
+  const PLACEHOLDERS = {
+    address:'e.g. 285 Fulton St, Manhattan',
+    bbl:'e.g. 1012657501',
+    bin:'e.g. 1001026'
+  }
+
+  function setMode(m){
+    mode=m
+    document.querySelectorAll('.mode-btn').forEach((b,i)=>b.classList.toggle('active',['address','bbl','bin'][i]===m))
+    document.getElementById('q').placeholder=PLACEHOLDERS[m]
+    document.getElementById('hint').textContent=HINTS[m]
+  }
+  function quickSearch(q,m){setMode(m);document.getElementById('q').value=q;doSearch()}
+  function fd(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch{return d}}
+  function fmtIssueDate(raw){
+    if(!raw)return'—'
+    // raw may be "YYYYMMDD" or ISO "YYYY-MM-DDTHH:mm:ss"
+    let y,m,d
+    const s=String(raw).replace(/[^0-9]/g,'').slice(0,8)
+    if(s.length===8){y=s.slice(0,4);m=s.slice(4,6);d=s.slice(6,8)}
+    else return fd(raw)
+    return y+'/'+m+'/'+d
+  }
+  function daysSince(raw){
+    if(!raw)return null
+    const s=String(raw).replace(/[^0-9]/g,'').slice(0,8)
+    if(s.length<8)return null
+    const issued=new Date(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8))
+    const today=new Date()
+    const diff=Math.floor((today-issued)/(1000*60*60*24))
+    return isNaN(diff)||diff<0?null:diff
+  }
+  function fn(v,d=0){const n=parseFloat(v);return isNaN(n)?'—':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+  function sc(s){const n=parseInt(s||0);return n>=85?'#065f46':n>=70?'#854d0e':n>=55?'#d97706':'#991b1b'}
+  function gstyle(g){return{A:{bg:'#bbf7d0',tx:'#065f46',bd:'#6ee7b7',lb:'Excellent'},B:{bg:'#fefce8',tx:'#854d0e',bd:'#fde68a',lb:'Good'},C:{bg:'#fff7ed',tx:'#d97706',bd:'#fed7aa',lb:'Needs improvement'},D:{bg:'#fee2e2',tx:'#991b1b',bd:'#fecaca',lb:'Poor'},F:{bg:'#fef2f2',tx:'#991b1b',bd:'#fecaca',lb:'Failing'}}[g]||{bg:'#f9fafb',tx:'#6b7280',bd:'#e5e7eb',lb:'Not rated'}}
+  function vb(c){const u=(c||'').toUpperCase();if(u.includes('IMMEDIATELY'))return['br','Immed. hazardous'];if(u.includes('MAJOR'))return['by','Major'];return['bz',c||'Unknown']}
+  function fmtBBL(b){return b&&b.length===10?`${b[0]}-${b.slice(1,6)}-${b.slice(6)}`:b||'—'}
+  function fmtBIN(b){const s=String(b||'').trim();return s.length===7?`${s[0]}-${s.slice(1)}`:s||'—'}
+
+  const OD='https://data.cityofnewyork.us/resource'
+  async function nycFetch(dataset,where,order,limit=50){
+    // Encode where clause but preserve % for LIKE wildcards
+    const whereEnc=encodeURIComponent(where).replace(/%25/g,'%25')
+    const orderEnc=encodeURIComponent(order)
+    const url=`${OD}/${dataset}?$where=${whereEnc}&$order=${orderEnc}&$limit=${limit}`
+    dbLog('info',`→ ${dataset} | ${where}`,url)
+    try{
+      const _timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Timeout: ${dataset}`)),20000))
+      const r=await Promise.race([fetch(url,{headers:{'Accept':'application/json'}}),_timeout])
+      if(!r.ok){
+        dbLog('err',`✗ ${dataset} HTTP ${r.status}`)
+        console.warn(dataset,r.status)
+        return[]
+      }
+      const d=await r.json()
+      if(!Array.isArray(d)){
+        dbLog('err',`✗ ${dataset} non-array response`)
+        return[]
+      }
+      dbLog('ok',`✓ ${dataset} → ${d.length} rows`)
+      return d
+    }catch(e){
+      dbLog('err',`✗ ${dataset} error: ${e.message}`)
+      console.error(dataset,e)
+      return[]
+    }
+  }
+
+  // ── Borough name normaliser ──────────────────────────────────────────────────
+  function parseBoro(input){
+    const s=input.toLowerCase()
+    if(s.includes('manhattan')||s.includes(' mn')||s.includes(',mn'))return{name:'MANHATTAN',code:'1'}
+    if(s.includes('brooklyn')||s.includes(' bk')||s.includes(',bk'))return{name:'BROOKLYN',code:'3'}
+    if(s.includes('bronx')||s.includes(' bx')||s.includes(',bx'))return{name:'BRONX',code:'2'}
+    if(s.includes('queens')||s.includes(' qn')||s.includes(',qn'))return{name:'QUEENS',code:'4'}
+    if(s.includes('staten'))return{name:'STATEN ISLAND',code:'5'}
+    return null
+  }
+
+  // ── Address geocode via LL84 most-recent year (5zyy-y8am) ────────────────────
+  // LL84 has address_1, nyc_borough_block_and_lot, nyc_building_identification,
+  // latitude, longitude, borough — no ic3t-wcy2 used anywhere in the app
+  async function geocodeByAddress(raw){
+    // Strip borough + state suffixes to isolate the street address
+    let addr=raw
+      .replace(/,?\s*(manhattan|brooklyn|bronx|queens|staten island|new york|ny|nyc)\s*,?\s*/gi,'')
+      .replace(/\s+/g,' ').trim()
+
+    const m=addr.match(/^(\d+[-\d\/]*)\s+(.+)$/)
+    if(!m) throw new Error('Could not parse house number. Use format: "285 Fulton St, Manhattan"')
+
+    const hn=m[1].trim()
+    const st=m[2].trim().toUpperCase().replace(/'/g,"''")
+    const boro=parseBoro(raw)
+
+    let where=`upper(address_1) LIKE '${hn} ${st}%'`
+    if(boro) where+=` AND borough='${boro.name.toUpperCase()}'`
+
+    const rows=await nycFetch('5zyy-y8am.json',where,'report_year DESC',5)
+
+    if(!rows.length){
+      throw new Error(`Address not found: "${raw}".\n\nNote: Address search only covers buildings required to file LL84 (generally 25,000+ sq ft). For smaller buildings use BBL or BIN instead (find yours at zola.planning.nyc.gov).${!boro?'\n\n• Try adding a borough: "'+raw+', Manhattan"':''}`)
+    }
+
+    const r=rows[0]
+    return{
+      bin:(r.nyc_building_identification||'').split(';')[0].trim(),
+      bbl:normBBL(r.nyc_borough_block_and_lot),
+      lat:r.latitude?parseFloat(r.latitude):null,
+      lng:r.longitude?parseFloat(r.longitude):null
+    }
+  }
+
+  // Normalise BBL: strip dashes/spaces, pad to 10 digits
+  function normBBL(raw){
+    if(!raw)return''
+    const s=String(raw).replace(/[-\s]/g,'').replace(/\.\d+$/,'').replace(/^0+$/,'')
+    if(!s)return''
+    // Already looks like a full 10-digit BBL
+    if(s.length>=8)return s.padStart(10,'0')
+    return s.padStart(10,'0')
+  }
+
+  // Build BBL from boro/block/lot fields
+  // violations returns: block="04289" (5 digits), lot="00001" (5 digits)
+  // BBL format:         boro(1) + block(5) + lot(4) = 10 digits total
+  function buildBBL(boro,block,lot){
+    if(!boro||!block||!lot)return''
+    const b  = String(boro).trim()
+    const bl = String(block).trim().padStart(5,'0')
+    // lot may come in as 5 digits ("00001") or 4 digits ("0001") — always take last 4
+    const lFull = String(lot).trim().padStart(5,'0')
+    const l = lFull.slice(-4)   // last 4 digits = correct lot portion of BBL
+    return b+bl+l
+  }
+
+  // Decompose a 10-digit BBL back into boro/block/lot for querying violations
+  // Returns padded strings matching what violations dataset stores: block="04289", lot="00001"
+  function bblToParts(bbl){
+    if(!bbl||bbl.length!==10)return null
+    return{
+      boro:  bbl[0],
+      block: bbl.slice(1,6),   // "04289" — already padded, matches violations field
+      lot:   bbl.slice(6)      // "0001" — pad to 4 digits
+    }
+  }
+
+  // ── Debug panel ────────────────────────────────────────────────────────────
+  let debugOn=false
+  const debugLog=[]
+  function toggleDebug(){
+    debugOn=!debugOn
+    document.getElementById('dbg-btn').textContent=debugOn?'🔍 Debug ON':'🔍 Debug'
+    document.getElementById('dbg-btn').style.background=debugOn?'#fef3c7':''
+    renderDebug()
+  }
+  function dbLog(type,msg,url){
+    debugLog.unshift({type,msg,url,t:new Date().toLocaleTimeString()})
+    if(debugLog.length>40)debugLog.pop()
+    renderDebug()
+  }
+  function renderDebug(){
+    const el=document.getElementById('debug-panel')
+    if(!el)return
+    el.style.display=debugOn&&debugLog.length?'block':'none'
+    if(!debugOn)return
+    el.innerHTML=debugLog.map(d=>{
+      const urlHtml=d.url?`<div class="durl" onclick="window.open('${d.url}','_blank')" title="Click to open in browser">${d.url}</div>`:''
+      const cls=d.type==='ok'?'dok':d.type==='err'?'derr':'dwarn'
+      return `<div class="dline"><span class="${cls}">[${d.t}] ${d.msg}</span>${urlHtml}</div>`
+    }).join('')
+  }
+
+  // ── LL84 multi-dataset fetch ────────────────────────────────────────────────
+  // Each dataset has different field names — normalize to a common schema
+  function normalizeLL84(r, schema, bblField){
+    const yr = r[schema.year]
+    const calYear = yr ? (yr.length===4 ? yr : yr.slice(0,4)) : '?'
+    return {
+      report_year:              calYear,
+      energy_star_score:        r[schema.score]         || null,
+      site_eui_kbtu_ft:         r[schema.siteEui]       || null,
+      national_median_site_eui: r[schema.medEui]        || null,
+      natural_gas_use_kbtu:     r[schema.gas]           || null,
+      electricity_use_grid_purchase: r[schema.elec]     || null,
+      total_location_based_ghg: r[schema.totalGhg]      || null,
+      direct_ghg_emissions_metric: r[schema.directGhg]  || null,
+      indirect_location_based_ghg: r[schema.indirectGhg]|| null,
+      national_median_total_location: r[schema.medGhg]  || null,
+      list_of_all_property_use: r[schema.propUse]       || null,
+      year_built:               r.year_built             || null,
+      national_median_energy_star: r[schema.medScore]   || null,
+      property_name:            r.property_name          || null,
+      latitude:                 r.latitude               || null,
+      longitude:                r.longitude              || null,
+      fuel_oil_2_use_kbtu:      r[schema.oil2]          || null,
+      fuel_oil_4_use_kbtu:      r[schema.oil4]          || null,
+      district_steam_use_kbtu:  r[schema.steam]         || null,
+      electricity_use_grid_purchase_1: r[schema.elec1]  || null,
+      bbl:                      (bblField ? r[bblField] : null) || r.nyc_borough_block_and_lot || null,
+      address_1_self_reported:  r.address_1 || r.address_1_self_reported || null,
+      postal_code:              r.postal_code             || null,
+      all_bins:                 r.nyc_building_identification || null,
+    }
+  }
+
+  const LL84_DATASETS = [
+    // 2019 data — wcm8-aq5w
+    { id:'wcm8-aq5w', bblField:'nyc_borough_block_and_lot', binField:'nyc_building_identification',
+      schema:{ year:'year_ending', score:'energy_star_score', medScore:'national_median_energy_star',
+        siteEui:'site_eui_kbtu_ft', medEui:'national_median_site_eui',
+        gas:'natural_gas_use_kbtu', elec:'electricity_use_grid_purchase_2',
+        totalGhg:'total_ghg_emissions_metric', directGhg:'direct_ghg_emissions_metric',
+        indirectGhg:'indirect_ghg_emissions_metric', medGhg:'national_median_total_ghg',
+        propUse:'list_of_all_property_use',
+        oil2:'fuel_oil_2_use_kbtu', oil4:'fuel_oil_4_use_kbtu', steam:'district_steam_use_kbtu', elec1:'electricity_use_grid_purchase_2' }},
+    // 2020 data — usc3-8zwd
+    { id:'usc3-8zwd', bblField:'nyc_borough_block_and_lot_bbl', binField:'nyc_building_identification_number_bin',
+      schema:{ year:'year_ending', score:'energy_star_score', medScore:'national_median_energy_star_score',
+        siteEui:'site_eui_kbtu_ft', medEui:'national_median_site_eui_kbtu_ft',
+        gas:'natural_gas_use_kbtu', elec:'electricity_use_grid_purchase_and_generated_from_onsite_renewable_systems_kwh',
+        totalGhg:'total_ghg_emissions_metric_tons_co2e', directGhg:'direct_ghg_emissions_metric_tons_co2e',
+        indirectGhg:'indirect_ghg_emissions_metric_tons_co2e', medGhg:'national_median_total_ghg_emissions_metric_tons_co2e',
+        propUse:'list_of_all_property_use_types_at_property',
+        oil2:'fuel_oil_2_use_kbtu', oil4:'fuel_oil_4_use_kbtu', steam:'district_steam_use_kbtu', elec1:'electricity_use_grid_purchase_and_generated_from_onsite_renewable_systems_kwh' }},
+    // 2021 data — 7x5e-2fxh
+    { id:'7x5e-2fxh', bblField:'nyc_borough_block_and_lot', binField:'nyc_building_identification',
+      schema:{ year:'year_ending', score:'energy_star_score', medScore:'national_median_energy_star',
+        siteEui:'site_eui_kbtu_ft', medEui:'national_median_site_eui',
+        gas:'natural_gas_use_kbtu', elec:'electricity_use_grid_purchase_2',
+        totalGhg:'total_ghg_emissions_metric', directGhg:'direct_ghg_emissions_metric',
+        indirectGhg:'indirect_ghg_emissions_metric', medGhg:'national_median_total_ghg',
+        propUse:'list_of_all_property_use',
+        oil2:'fuel_oil_2_use_kbtu', oil4:'fuel_oil_4_use_kbtu', steam:'district_steam_use_kbtu', elec1:'electricity_use_grid_purchase_2' }},
+    // 2022+ data — 5zyy-y8am
+    { id:'5zyy-y8am', bblField:'nyc_borough_block_and_lot', binField:'nyc_building_identification',
+      schema:{ year:'report_year', score:'energy_star_score', medScore:'national_median_energy_star',
+        siteEui:'site_eui_kbtu_ft', medEui:'national_median_site_eui',
+        gas:'natural_gas_use_kbtu', elec:'electricity_use_grid_purchase_1',
+        totalGhg:'total_location_based_ghg', directGhg:'direct_ghg_emissions_metric',
+        indirectGhg:'indirect_location_based_ghg', medGhg:'national_median_total_location',
+        propUse:'list_of_all_property_use',
+        oil2:'fuel_oil_2_use_kbtu', oil4:'fuel_oil_4_use_kbtu', steam:'district_steam_use_kbtu', elec1:'electricity_use_grid_purchase_1' }},
+  ]
+
+  // ── Session search cache (10-minute TTL) ─────────────────────────────────────
+  const _sCache=new Map(), _CACHE_TTL=10*60*1000
+  function _getCached(k){const e=_sCache.get(k);if(!e||Date.now()-e.ts>_CACHE_TTL){_sCache.delete(k);return null}return e}
+  function _setCached(k,d){_sCache.set(k,{...d,ts:Date.now()})}
+
+  // Build BIN WHERE clause (handles semicolon-separated multi-BIN fields in LL84)
+  function _binQL(ds,bin){
+    if(!bin)return null
+    return`${ds.binField}='${bin}' OR ${ds.binField} LIKE '${bin};%' OR ${ds.binField} LIKE '%;${bin}' OR ${ds.binField} LIKE '%;${bin};%'`
+  }
+
+  // Deduplicate by report_year — for each year keep the row with the most BINs
+  // (some BBLs have multiple filings per year; the one with more BINs is the canonical group record)
+  function _dedupeLL84(all){
+    const byYear=new Map()
+    all.forEach(r=>{
+      const yr=r.report_year
+      const binCount=(r.all_bins||'').split(';').filter(Boolean).length
+      const prev=byYear.get(yr)
+      const prevCount=prev?(prev.all_bins||'').split(';').filter(Boolean).length:0
+      if(!prev||binCount>prevCount) byYear.set(yr,r)
+    })
+    return [...byYear.values()].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+  }
+
+  // Fast path: fetch only 5zyy-y8am (covers 2022, 2023, 2024) — runs before render
+  // Limit 30: some BBLs have multiple filings per year; dedup picks the one with most BINs
+  async function fetchLatestLL84(bin,bbl){
+    const ds=LL84_DATASETS[LL84_DATASETS.length-1]
+    try{
+      const bq=_binQL(ds,bin)
+      let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30):[]
+      if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',30)
+      return _dedupeLL84(rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
+    }catch(e){return[]}
+  }
+
+  // Background: fetch 2019-2021 datasets after render, merge into cache silently
+  async function _loadHistLL84(bin,bbl,cacheKey){
+    try{
+      const hist=(await Promise.all(LL84_DATASETS.slice(0,-1).map(async ds=>{
+        try{
+          const bq=_binQL(ds,bin)
+          let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
+          if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',10)
+          return rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField))
+        }catch(e){return[]}
+      }))).flat()
+      if(!hist.length)return
+      const cached=_getCached(cacheKey)
+      if(cached){
+        const merged=_dedupeLL84([...cached.ll84,...hist])
+        _setCached(cacheKey,{...cached,ll84:merged})
+        window._ll84Cache=merged
+        dbLog('info',`Historical LL84 loaded: ${merged.length} years cached for ${cacheKey}`)
+      }
+    }catch(e){}
+  }
+
+  // ── Address / BBL autocomplete ───────────────────────────────────────────────
+  let acDebounce=null, acResults=[], acIdx=-1, acMode='address'
+
+  function onAddressInput(){
+    const q=document.getElementById('q').value.trim()
+    if(q.length<3){hideAC();return}
+    clearTimeout(acDebounce)
+    acDebounce=setTimeout(()=>fetchAC(q),300)
+  }
+
+  async function fetchAC(q){
+    const stripped=q.replace(/[-\s]/g,'')
+    // BBL-like: all digits, 3-10 chars, starts with valid boro digit 1-5 (not exactly 7 = BIN)
+    if(/^\d{3,10}$/.test(stripped) && '12345'.includes(stripped[0]) && stripped.length!==7){
+      acMode='bbl'
+      await fetchBBLAC(stripped)
+      return
+    }
+    // BIN (exactly 7 digits starting with boro) → no suggestions
+    if(/^\d{7}$/.test(stripped) && '12345'.includes(stripped[0])){
+      hideAC(); return
+    }
+    // Address search
+    acMode='address'
+    const m=q.match(/^(\d+[-\d\/]*)\s+(.+)$/)
+    if(!m){hideAC();return}
+    const hn=m[1]
+    const st=m[2].toUpperCase().replace(/'/g,"''")
+    const boro=parseBoro(q)
+    const boroClause=boro?` AND borough='${boro.name.toUpperCase()}'`:''
+    const where=`upper(address_1) LIKE '${hn} ${st}%'${boroClause}`
+    try{
+      const rows=await nycFetch('5zyy-y8am.json',where,'address_1 ASC',8)
+      const seen=new Set()
+      acResults=rows.filter(r=>{const k=(r.address_1||'')+'|'+(r.borough||'');if(seen.has(k))return false;seen.add(k);return true})
+      acIdx=-1
+      renderAC()
+    }catch(e){hideAC()}
+  }
+
+  async function fetchBBLAC(digits){
+    try{
+      const where=`nyc_borough_block_and_lot LIKE '${digits}%'`
+      const rows=await nycFetch('5zyy-y8am.json',where,'report_year DESC',20)
+      const seen=new Set()
+      acResults=rows.filter(r=>{
+        const bbl=r.nyc_borough_block_and_lot||''
+        if(!bbl||seen.has(bbl))return false
+        seen.add(bbl); return true
+      }).slice(0,8)
+      acIdx=-1
+      renderACBBL()
+    }catch(e){hideAC()}
+  }
+
+  const BORO_NAMES={'1':'Manhattan','2':'Bronx','3':'Brooklyn','4':'Queens','5':'Staten Island'}
+  // Job filings stores borough as full name — convert to 1-digit code for BBL construction
+  const BORO_CODES={'MANHATTAN':'1','BRONX':'2','BROOKLYN':'3','QUEENS':'4','STATEN ISLAND':'5'}
+  function boroNameToCode(name){ return BORO_CODES[(name||'').toUpperCase().trim()]||'' }
+
+  function renderAC(){
+    const list=document.getElementById('ac-list')
+    if(!acResults.length){list.style.display='none';return}
+    list.innerHTML=acResults.map((r,i)=>{
+      const addr=r.address_1||''
+      const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+      const bblFmt=r.nyc_borough_block_and_lot?fmtBBL(normBBL(r.nyc_borough_block_and_lot)):''
+      const sub=[bblFmt,bName,r.postal_code].filter(Boolean).join(' · ')
+      const propName=r.property_name&&r.property_name!==addr?`<span style="color:#6b7280;font-size:11px"> — ${r.property_name}</span>`:''
+      return `<div class="ac-item${i===acIdx?' ac-active':''}" onmousedown="pickAC(${i})">
+        <div class="ac-main">${addr}${propName}</div>
+        <div class="ac-sub">${sub}</div>
+      </div>`
+    }).join('')
+    list.style.display='block'
+  }
+
+  function pickAC(i){
+    const r=acResults[i]
+    if(!r)return
+    const bbl=normBBL(r.nyc_borough_block_and_lot)
+    const bin=(r.nyc_building_identification||'').split(';')[0].trim()
+    const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+    const addr=r.address_1||''
+    document.getElementById('q').value=addr+(bName?', '+bName:'')
+    hideAC()
+    const lat=r.latitude?parseFloat(r.latitude):null
+    const lng=r.longitude?parseFloat(r.longitude):null
+    runBuildingSearch({bin, bbl, address:'', borough:'', zip:'', lat, lng})
+  }
+
+  function renderACBBL(){
+    const list=document.getElementById('ac-list')
+    if(!acResults.length){list.style.display='none';return}
+    list.innerHTML=acResults.map((r,i)=>{
+      const rawBbl=r.nyc_borough_block_and_lot||''
+      const bbl=normBBL(rawBbl)
+      const bblFmt=fmtBBL(bbl)
+      const addr=r.address_1||''
+      const bName=r.borough?r.borough.charAt(0)+r.borough.slice(1).toLowerCase():''
+      const propName=r.property_name&&r.property_name!==addr?r.property_name:addr
+      const sub=[bblFmt, bName, r.postal_code].filter(Boolean).join(' · ')
+      return `<div class="ac-item${i===acIdx?' ac-active':''}" onmousedown="pickBBLAC(${i})">
+        <div class="ac-main">${propName}<span style="color:#6b7280;font-size:11px">${propName!==addr&&addr?' — '+addr:''}</span></div>
+        <div class="ac-sub">${sub}</div>
+      </div>`
+    }).join('')
+    list.style.display='block'
+  }
+
+  function pickBBLAC(i){
+    const r=acResults[i]
+    if(!r)return
+    const bbl=normBBL(r.nyc_borough_block_and_lot)
+    const bin=(r.nyc_building_identification||'').split(';')[0].trim()
+    document.getElementById('q').value=fmtBBL(bbl)
+    hideAC()
+    const lat=r.latitude?parseFloat(r.latitude):null
+    const lng=r.longitude?parseFloat(r.longitude):null
+    runBuildingSearch({bin, bbl, address:'', borough:'', zip:'', lat, lng})
+  }
+
+  function onAddressKey(e){
+    const list=document.getElementById('ac-list')
+    const rerender=()=>acMode==='bbl'?renderACBBL():renderAC()
+    const pick=idx=>acMode==='bbl'?pickBBLAC(idx):pickAC(idx)
+    if(list.style.display==='none'){
+      if(e.key==='Enter')doSearch()
+      return
+    }
+    if(e.key==='ArrowDown'){e.preventDefault();acIdx=Math.min(acIdx+1,acResults.length-1);rerender()}
+    else if(e.key==='ArrowUp'){e.preventDefault();acIdx=Math.max(acIdx-1,-1);rerender()}
+    else if(e.key==='Enter'){e.preventDefault();if(acIdx>=0)pick(acIdx);else{hideAC();doSearch()}}
+    else if(e.key==='Escape'){hideAC()}
+  }
+
+  function hideAC(){
+    const list=document.getElementById('ac-list')
+    if(list)list.style.display='none'
+    acResults=[];acIdx=-1
+  }
+
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.ac-wrap')&&!e.target.closest('.search-btn'))hideAC()
+  })
+
+  // ── Shared building data fetch (used by autocomplete pick + doSearch) ────────
+  async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}){
+    const btn=document.getElementById('sbtn')
+    btn.disabled=true;btn.textContent='Loading…'
+    document.body.classList.remove('report-unlocked')
+    document.getElementById('empty').style.display='none'
+    const r=document.getElementById('results')
+    r.style.display='block'
+    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+
+    // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
+    const _ck=bbl||('bin:'+bin)
+    const _hit=_getCached(_ck)
+    if(_hit){renderDash(_hit);return}
+
+    try{
+      // Resolve missing BBL/BIN
+      if(bin&&!bbl){
+        const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
+        if(v1[0]) bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+      }
+      if(bbl&&!bin){
+        const blockPad=bbl.slice(1,6)
+        const lotPad5=bbl.slice(6).padStart(5,'0')
+        const boroCode=bbl[0]
+        const v1=await nycFetch('3h2n-5cm9.json',
+          "boro='"+boroCode+"' AND block='"+blockPad+"' AND lot='"+lotPad5+"'",'issue_date DESC',1)
+        bin=v1[0]?.bin||''
+      }
+
+      const [violations,ll84]=await Promise.all([
+        (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
+        bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
+      ])
+
+      if(!bin&&violations[0]) bin=violations[0].bin||''
+      if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
+
+      const ll84last=ll84.length?ll84[ll84.length-1]:null
+      if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
+      address=ll84last?.address_1_self_reported||(bin?`BIN ${bin}`:'—')
+      borough=BORO_NAMES[bbl?.[0]]||''
+      zip=ll84last?.postal_code||''
+
+      renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+      const _ck2=bbl||('bin:'+bin)
+      _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+      _loadHistLL84(bin,bbl,_ck2)
+      // Compliance loads in background — patches deadlines card when ready
+      const _bbl2=bbl
+      fetchComplianceData(_bbl2).then(compliance=>{
+        if(!compliance) return
+        const el=document.getElementById('deadlines-stat')
+        if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+        const cached=_getCached(_ck2)
+        if(cached) _setCached(_ck2,{...cached,compliance})
+      }).catch(()=>{})
+    }catch(e){
+      showErr(e.message.replace(/\n/g,'<br>'))
+    }
+  }
+
+  async function doSearch(){
+    const raw=document.getElementById('q').value.trim()
+    if(!raw)return
+    const btn=document.getElementById('sbtn')
+    btn.disabled=true;btn.textContent='Loading…'
+    document.body.classList.remove('report-unlocked')
+    document.getElementById('empty').style.display='none'
+    const r=document.getElementById('results')
+    r.style.display='block'
+    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+
+    try{
+      let bbl='',bin='',address='',borough='',zip='',lat=null,lng=null
+
+      if(mode==='address'){
+        // geocodeByAddress resolves via LL84 — bin, bbl, lat, lng only
+        // address/borough/zip come from LL84 inside runBuildingSearch
+        const geo=await geocodeByAddress(raw)
+        return runBuildingSearch({
+          bin:geo.bin, bbl:normBBL(geo.bbl),
+          address:'', borough:'', zip:'', lat:geo.lat, lng:geo.lng
+        })
+      } else if(mode==='bbl'){
+        bbl=normBBL(raw)
+        dbLog('info',`BBL search: raw="${raw}" → normalised="${bbl}"`)
+        if(!bbl||bbl==='0000000000'){
+          showErr('Invalid BBL. Use 10 digits, e.g. 3003870016')
+          return
+        }
+        const boroCode=bbl[0]
+        const boroName=['MANHATTAN','BRONX','BROOKLYN','QUEENS','STATEN ISLAND'][parseInt(boroCode)-1]||''
+        // Violations stores: block="04289" (5 chars padded), lot="00001" (5 chars padded)
+        // Confirmed from live API: {"boro":"3","block":"04289","lot":"00001"}
+        const blockPad = bbl.slice(1,6)               // "04289" — 5 digits, matches violations
+        const lotPad4  = bbl.slice(6)                  // "0016"  — 4 digits (BBL format)
+        const lotPad5  = lotPad4.padStart(5,'0')       // "00016" — 5 digits (violations format)
+
+        // BIN resolved from violations only — address/zip/borough come from LL84
+        const whereViol = "boro='" + boroCode + "' AND block='" + blockPad + "' AND lot='" + lotPad5 + "'"
+        const vRes=await nycFetch('3h2n-5cm9.json', whereViol, 'issue_date DESC', 1)
+        bin=vRes[0]?.bin||''
+        dbLog(bin?'ok':'warn',bin?'BIN resolved: '+bin:'No BIN — LL84/LL95 will still load')
+        borough=boroName
+
+      } else {
+        bin=raw.replace(/\s/g,'')
+        const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
+        if(v1[0]){
+          // violations: block="04289", lot="00001" — already zero-padded
+          bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+        }
+        // BBL still unknown (BIN has no violations) — resolve from LL84 NOW so
+        // fetchViolations can do a lot-wide BBL search and find violations on sibling BINs
+        if(!bbl){
+          const ds=LL84_DATASETS[LL84_DATASETS.length-1]
+          const bq=_binQL(ds,bin)
+          const l1=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',1):[]
+          if(l1[0]) bbl=normBBL(l1[0][ds.bblField]||'')
+          dbLog(bbl?'ok':'warn',bbl?'BBL resolved from LL84: '+bbl:'BBL unknown after LL84 fallback for BIN '+bin)
+        }
+      }
+
+      if(!bbl&&!bin){
+        showErr(`No data found for "${raw}". Check the value and try again, or find your BBL/BIN at <a href="https://zola.planning.nyc.gov" target="_blank" style="color:#6a8e4e">zola.planning.nyc.gov</a>.`)
+        return
+      }
+
+      // Cache shortcut — skip all API calls if we've searched this BBL/BIN recently
+      const _ck=bbl||('bin:'+bin)
+      const _hit=_getCached(_ck)
+      if(_hit){renderDash(_hit);return}
+
+      const [violations,ll84]=await Promise.all([
+        (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
+        bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
+      ])
+
+      if(!bin&&violations[0]) bin=violations[0].bin||''
+      if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
+
+      const ll84last=ll84.length?ll84[ll84.length-1]:null
+      if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
+      address=ll84last?.address_1_self_reported||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
+      borough=BORO_NAMES[bbl?.[0]]||''
+      zip=ll84last?.postal_code||''
+
+      renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+      const _ck2=bbl||('bin:'+bin)
+      _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+      _loadHistLL84(bin,bbl,_ck2)
+      // Compliance loads in background — patches deadlines card when ready
+      const _bbl2=bbl
+      fetchComplianceData(_bbl2).then(compliance=>{
+        if(!compliance) return
+        const el=document.getElementById('deadlines-stat')
+        if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+        const cached=_getCached(_ck2)
+        if(cached) _setCached(_ck2,{...cached,compliance})
+      }).catch(()=>{})
+    }catch(e){
+      showErr(e.message.replace(/\n/g,'<br>'))
+    }
+  }
+
+  function showErr(msg){
+    document.getElementById('results').innerHTML=`<div class="err"><span>⚠️</span><div>${msg}</div></div>`
+    const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
+  }
+
+  function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance}){
+    window._ll84Cache=ll84
+    window._printAddress=address+(borough?', '+borough:'')
+    window._printBBL=bbl||''
+    window._printBIN=bin||''
+    logSearch(mode, document.getElementById('q').value.trim(), address, borough)
+    const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
+    const openV=violations.length
+    const civilPenaltyTotal=violations.reduce((sum,v)=>{
+      const code=(v.violation_type_code||'').toUpperCase()
+      return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:0)
+    },0)
+    const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
+    window._printPropertyName=L84?.property_name||null
+
+    // Compute LL97 2024-2029 emissions, threshold and penalty for stat bar
+    const ll97Stats=(()=>{
+      if(!L84) return {penalty:null,building:null,threshold:null}
+      const LL97FULL={
+        'Adult Education':0.00758,'Ambulatory Surgical Center':0.01181,'Automobile Dealership':0.00675,
+        'Bank Branch':0.00987,'Bowling Alley':0.00574,'College/University':0.00987,
+        'Convenience Store without Gas Station':0.00675,'Courthouse':0.00426,'Data Center':0.02381,
+        'Distribution Center':0.00574,'Enclosed Mall':0.01074,'Financial Office':0.00846,
+        'Fitness Center/Health Club/Gym':0.00987,'Food Sales':0.01181,'Food Service':0.01181,
+        'Hospital (General Medical & Surgical)':0.02381,'Hotel':0.00987,'K-12 School':0.00675,
+        'Laboratory':0.02381,'Library':0.00675,'Lifestyle Center':0.00846,
+        'Mailing Center/Post Office':0.00426,'Manufacturing/Industrial Plant':0.00758,
+        'Medical Office':0.01074,'Movie Theater':0.01181,'Multifamily Housing':0.00675,
+        'Museum':0.01181,'Non-Refrigerated Warehouse':0.00426,'Office':0.00758,
+        'Other - Education':0.00846,'Other - Entertainment/Public Assembly':0.00987,
+        'Other - Lodging/Residential':0.00758,'Other - Mall':0.01074,
+        'Other - Public Services':0.00758,'Other - Recreation':0.00987,
+        'Other - Restaurant/Bar':0.02381,'Other - Services':0.01074,
+        'Other - Specialty Hospital':0.02381,'Other - Technology/Science':0.02381,
+        'Outpatient Rehabilitation/Physical Therapy':0.01181,'Parking':0.00426,
+        'Performing Arts':0.00846,
+        'Personal Services (Health/Beauty, Dry Cleaning, etc.)':0.00574,
+        'Pre-school/Daycare':0.00675,'Refrigerated Warehouse':0.00987,
+        'Repair Services (Vehicle, Shoe, Locksmith, etc.)':0.00426,
+        'Residence Hall/Dormitory':0.00758,'Residential Care Facility':0.01138,
+        'Restaurant':0.01181,'Retail Store':0.00758,'Self-Storage Facility':0.00426,
+        'Senior Care Community':0.01138,'Senior Living Community':0.01138,
+        'Social/Meeting Hall':0.00987,'Strip Mall':0.01181,
+        'Supermarket/Grocery Store':0.02381,'Transportation Terminal/Station':0.00426,
+        'Urgent Care/Clinic/Other Outpatient':0.01181,'Vocational School':0.00574,
+        'Wholesale Club/Supercenter':0.01138,'Worship Facility':0.00574,
+      }
+      function getF97(type){
+        if(!type) return 0.00758
+        for(const[k,v] of Object.entries(LL97FULL)){if(type.toLowerCase().includes(k.toLowerCase()))return v}
+        return 0.00758
+      }
+      function parseU(str){
+        if(!str||str==='Not Available')return[]
+        return str.split(',').map(s=>{const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/);return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null}).filter(Boolean).slice(0,3)
+      }
+      const uses=parseU(L84.list_of_all_property_use)
+      const elec  = parseFloat(L84.electricity_use_grid_purchase_1||L84.electricity_use_grid_purchase)||0
+      const gas   = parseFloat(L84.natural_gas_use_kbtu)||0
+      const oil2  = parseFloat(L84.fuel_oil_2_use_kbtu)||0
+      const oil4  = parseFloat(L84.fuel_oil_4_use_kbtu)||0
+      const steam = parseFloat(L84.district_steam_use_kbtu)||0
+      const building=(elec*0.000288962)+(gas*0.00005311)+(oil2*0.00007421)+(oil4*0.00007529)+(steam*0.00004493)
+      const threshold=uses.reduce((s,u)=>{const f=getF97(u.type);return s+(f>0?(u.gfa*f):0)},0)
+      const penalty=Math.max(0,building-threshold)*268
+      return {penalty:penalty>0?penalty:0, building, threshold}
+    })()
+    const ll97Penalty2024=ll97Stats.penalty
+    // Derive LL95 grade from most recent LL84 ENERGY STAR score
+    function deriveGrade(score){
+      if(!score||score==='Not Available')return'N'
+      const s=parseInt(score)
+      if(isNaN(s))return'N'
+      if(s>=85)return'A'
+      if(s>=70)return'B'
+      if(s>=55)return'C'
+      return'D'
+    }
+    const grade=ll84.length?deriveGrade(L84?.energy_star_score):'F'
+    const G=gstyle(grade)
+
+    document.getElementById('results').innerHTML=`
+      <div style="display:grid;grid-template-columns:1.5fr 4fr 1.5fr 2fr;gap:10px;margin-bottom:16px">
+        <div class="stat" style="background:${openV>0||civilPenaltyTotal>0?'#fef2f2':'#f9fafb'};border:1px solid ${openV>0||civilPenaltyTotal>0?'#fecaca':'#e5e7eb'}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="stat-label">Open Violations (Energy)</div><div class="stat-val" style="color:${openV>0?'#991b1b':'#111'}">${openV}</div><div class="stat-sub">${violations.length} total</div></div>
+            <div style="text-align:right"><div class="stat-label">Civil Penalty</div><div class="stat-val" style="color:${civilPenaltyTotal>0?'#991b1b':'#059669'};font-size:${civilPenaltyTotal>0?'14px':'19px'}">${civilPenaltyTotal>0?'$'+civilPenaltyTotal.toLocaleString():'$0'}</div><div class="stat-sub">${civilPenaltyTotal>0?'due':''}</div></div>
+          </div>
+        </div>
+        ${rDeadlines(compliance,bbl)}
+        <div class="stat grade-stat" style="background:${G.bg};border-color:${G.bd}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="stat-label">ENERGY STAR Score</div><div class="stat-val" style="color:${sc(L84?.energy_star_score)};font-size:${L84?'19px':'14px'}">${L84?fn(L84.energy_star_score):'N/A'}</div><div class="stat-sub">${L84?.report_year||'No LL84 data'}</div></div>
+            <div style="text-align:right"><div class="stat-label">LL95 grade${L84?` (${L84.report_year})`:''}</div><div class="stat-val" style="color:${G.tx}">${grade}</div><div class="stat-sub" style="color:${G.tx};opacity:.7">${L84?'Based on score':''}</div></div>
+          </div>
+        </div>
+        ${(()=>{
+          if(ll97Penalty2024===null) return`<div class="stat" id="ll97-penalty-stat"><div class="stat-label">LL97 Carbon Emissions<br>(2024–2029)</div><div class="stat-val" style="font-size:14px;color:#6b7280">N/A</div><div class="stat-sub">No LL84 data</div></div>`
+          const b=ll97Stats.building, t=ll97Stats.threshold
+          const hasThr=t>0
+          const pct=hasThr?(b/t*100):null
+          const pctStr=pct!==null?pct.toFixed(1)+'%':'—'
+          const barW=pct!==null?Math.min(100,pct):0
+          const barColor=pct>100?'#dc2626':pct>85?'#d97706':'#059669'
+          const penaltyStr=ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr est. fine':'$0 fine'
+          const bgStyle=ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''
+          const ratioStr=hasThr?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
+          return`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
+            <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
+            <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
+            <div style="font-size:17px;font-weight:700;color:${ll97Penalty2024>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
+            <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
+              <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
+            </div>
+            <div style="font-size:10px;color:#6b7280">${ratioStr}</div>
+          </div>`
+        })()}
+      </div>
+      <div class="map-info-grid">
+        <div class="card" style="padding:14px">
+          <div class="card-title" style="margin-bottom:10px">Building map</div>
+          <div id="map" style="width:100%;height:290px;border-radius:10px;z-index:1"></div>
+        </div>
+        <div class="card" style="padding:14px">
+          <div class="card-title" style="margin-bottom:10px">Building info</div>
+          <div class="rows">
+            ${L84?.property_name?`<div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">Property Name</span><span class="v" style="font-weight:700;font-size:14px;line-height:1.3">${L84.property_name}</span></div>`:''}
+            <div class="row" style="padding:5px 0"><span class="k">Address</span><span class="v">${address||'—'}</span></div>
+            <div class="row" style="padding:5px 0"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
+            <div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">BIN(s)</span><span class="v">${(()=>{
+              const allBins=L84?.all_bins
+              if(!allBins) return bin==='1999999'?`${fmtBIN(bin)} <span style="font-size:10px;color:#b45309">(Placeholder — no standard BIN assigned by the city)</span>`:(fmtBIN(bin)||'—')
+              return allBins.split(';').map(b=>b.trim()).filter(Boolean).map(b=>{
+                const isPH=b==='1999999'
+                return fmtBIN(b)+(isPH?' <span style="font-size:10px;color:#b45309">(Placeholder)</span>':'')
+              }).join(', ')
+            })()}</span></div>
+            <div class="row" style="padding:5px 0"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
+            <div class="row" style="padding:5px 0"><span class="k">ZIP</span><span class="v">${zip||'—'}</span></div>
+            ${(()=>{
+              if(!L84?.list_of_all_property_use) return ''
+              const entries = L84.list_of_all_property_use.split(',').map(s=>s.trim())
+              const parsed = entries.map(e=>{
+                const m = e.match(/^(.+?)\s*\(([\d.]+)\)$/)
+                return m ? {type:m[1].trim(), gfa:parseFloat(m[2])} : {type:e.replace(/\s*\(.*?\)/g,'').trim(), gfa:0}
+              })
+              const typeStr = parsed.map(p=>p.type).join(', ')
+              const directGfa = parseFloat(L84.property_gfa_self_reported||L84.property_gfa_calculated||0)
+              const summedGfa = parsed.reduce((s,p)=>s+p.gfa, 0)
+              const gfa = directGfa > 0 ? directGfa : summedGfa
+              const gfaStr = gfa > 0 ? Math.round(gfa).toLocaleString() : null
+              return (
+                '<div class="row" style="padding:5px 0"><span class="k">Property Use</span><span class="v" style="text-align:right;max-width:60%;word-break:break-word">'+typeStr+'</span></div>' +
+                (gfaStr ? '<div class="row" style="padding:5px 0"><span class="k">Gross Floor Area (GFA)</span><span class="v">'+gfaStr+' sq.ft.</span></div>' : '')
+              )
+            })()}
+            ${L84?.year_built?`<div class="row" style="padding:5px 0"><span class="k">Year Built</span><span class="v">${L84.year_built}</span></div>`:''}
+          </div>
+        </div>
+      </div>
+      <div style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:8px;padding:10px 16px;margin-bottom:14px;font-size:8.8px;color:#9ca3af;line-height:1.6;display:flex;justify-content:space-between;align-items:center;gap:16px">
+        <span>⚠ <em>This report is generated from publicly available NYC DOB DATA and contains estimates only. Building emissions, thresholds, and penalty calculations are approximations.</em></span>
+        <a href="#" onclick="seekHelp();return false;" style="color:#6a8e4e;font-weight:500;text-decoration:underline;white-space:nowrap;flex-shrink:0">Consult a qualified energy professional →</a>
+      </div>
+      <div id="gate-bar" class="gate-bar">
+        <div style="width:100%;margin-bottom:4px">
+          <div style="font-size:14px;font-weight:700;color:#123E6E;margin-bottom:4px">Unlock Your Full Property Report</div>
+          <div style="font-size:11px;color:#9ca3af;line-height:1.5">Enter your email and role to access LL84 benchmarking history, LL97 carbon emissions calculator, active energy-related violations, and more.</div>
+        </div>
+        <div style="flex:1;min-width:180px">
+          <div class="gate-label">Your email</div>
+          <input id="gate-email" class="gate-input" type="email" placeholder="your@email.com" oninput="checkGate()" style="width:100%"/>
+        </div>
+        <div style="flex:1;min-width:180px">
+          <div class="gate-label">I am a...</div>
+          <select id="gate-role" class="gate-select" onchange="checkGate()" style="width:100%">
+            <option value="">Select your role</option>
+            <option>Property Owner / Landlord</option>
+            <option>Property Manager</option>
+            <option>Design Engineer / Architect</option>
+            <option>Energy Service Provider</option>
+            <option>Sustainability Consultant</option>
+            <option>Real Estate Developer</option>
+            <option>City / Government Agency</option>
+            <option>Utility Company</option>
+            <option>Lender / Investor</option>
+            <option>Legal / Compliance Advisor</option>
+            <option>Student / Researcher</option>
+            <option>Other...</option>
+          </select>
+        </div>
+        <div>
+          <div class="gate-label" style="visibility:hidden">btn</div>
+          <button id="gate-btn" class="gate-btn" onclick="unlockReport()" disabled>Full Detailed Report →</button>
+        </div>
+      </div>
+
+      <div id="full-report" style="display:none">
+
+        <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
+        <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
+        <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
+        <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
+        <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
+      </div>
+
+      <div id="action-btns" style="display:none;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
+        <button onclick="printAndLog()" style="padding:12px 28px;background:#6a8e4e;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
+          🖨 Print Report
+        </button>
+        <button onclick="contactExpert()" style="padding:12px 28px;background:#fff;color:#6a8e4e;border:2px solid #6a8e4e;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
+          💬 Contact an Expert
+        </button>
+      </div>
+    `
+
+
+    // Init map after DOM paint
+    // Use ll84 coords as fallback if lat/lng not available from search
+    const ll84Latest = ll84.length ? ll84[ll84.length-1] : null
+    const mapLat = lat || (ll84Latest?.latitude ? parseFloat(ll84Latest.latitude) : null)
+    const mapLng = lng || (ll84Latest?.longitude ? parseFloat(ll84Latest.longitude) : null)
+    setTimeout(()=>showMap(mapLat,mapLng,address,borough),500)
+    // Charts drawn on report unlock
+  }
+
+  async function showMap(lat, lng, address, borough){
+    const container = document.getElementById('map')
+    if(!container) return
+
+    if(lat && lng){
+      renderMapIframe(container, lat, lng, address)
+      return
+    }
+
+    // No coords — geocode via Nominatim with a 10s timeout
+    try{
+      const addr = address + (borough ? ', ' + borough : '') + ', New York'
+      const _t = new Promise((_,rej)=>setTimeout(()=>rej(new Error('geo timeout')),10000))
+      const r = await Promise.race([
+        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1&countrycodes=us`,{headers:{'Accept-Language':'en'}}),
+        _t
+      ])
+      const j = await r.json()
+      if(j[0]) renderMapIframe(container, parseFloat(j[0].lat), parseFloat(j[0].lon), address)
+      else container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable — coordinates not found</div>`
+    } catch(e){
+      container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable</div>`
+    }
+  }
+
+  function buildPrintCanvas(container, lat, lng){
+    function toTile(la,lo,z){
+      const n=Math.pow(2,z),x=Math.floor((lo+180)/360*n)
+      const lr=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n)
+      return{x,y}
+    }
+    // Zoom 17 — close-in; OSM tiles show streets, landmarks, metro stations, POIs
+    const z=17,ts=256,cols=3,rows=3
+    const{x:tx,y:ty}=toTile(lat,lng,z)
+    const canvas=document.createElement('canvas')
+    canvas.width=ts*cols; canvas.height=ts*rows
+    const ctx=canvas.getContext('2d')
+    const cx=Math.floor(cols/2)*ts+ts/2, cy=Math.floor(rows/2)*ts+ts/2
+    const loads=[]
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+      const timg=new Image(); timg.crossOrigin='anonymous'
+      loads.push(new Promise(res=>{
+        timg.onload=()=>{ctx.drawImage(timg,c*ts,r*ts,ts,ts);res()}
+        timg.onerror=res
+        timg.src=`https://tile.openstreetmap.org/${z}/${tx-1+c}/${ty-1+r}.png`
+      }))
+    }
+    Promise.all(loads).then(()=>{
+      // Draw red pin at center
+      ctx.beginPath(); ctx.arc(cx,cy,11,0,2*Math.PI)
+      ctx.fillStyle='#dc2626'; ctx.fill()
+      ctx.strokeStyle='white'; ctx.lineWidth=2.5; ctx.stroke()
+      // Convert canvas → img so CSS max-height/object-fit work properly in print
+      try{
+        const img=new Image()
+        img.src=canvas.toDataURL('image/png')
+        img.className='map-print-img'
+        img.style.cssText='display:none;width:100%;height:auto;max-height:260px;object-fit:cover;border-radius:10px'
+        img.alt='Building location map'
+        container.appendChild(img)
+      }catch(e){
+        // Fallback: keep the canvas visible if CORS taints it
+        canvas.className='map-print-img'
+        canvas.style.cssText='display:none;width:100%;height:auto;border-radius:10px'
+        container.appendChild(canvas)
+      }
+    })
+  }
+
+  function renderMapIframe(container, lat, lng, label){
+    const gmapsUrl = `https://www.google.com/maps?q=${lat},${lng}`
+    container.style.position = 'relative'
+    // Google Maps embed — much cleaner look than OSM, no API key needed for basic embed
+    container.innerHTML = `
+      <iframe class="map-screen-iframe"
+        src="https://maps.google.com/maps?q=${lat},${lng}&z=17&t=k&output=embed"
+        style="width:100%;height:100%;border:0;border-radius:10px;display:block"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Map of ${label}">
+      </iframe>
+      <a href="${gmapsUrl}" target="_blank" class="map-screen-iframe"
+        style="position:absolute;bottom:10px;right:10px;background:white;padding:4px 11px;border-radius:6px;font-size:11px;color:#6a8e4e;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.2);text-decoration:none">
+        📍 Open in Google Maps ↗
+      </a>`
+    // Build a tile-composed canvas for print (canvas prints perfectly; iframes don't)
+    buildPrintCanvas(container, lat, lng)
+  }
+
+
+  // ── Compliance data from Google Sheet ────────────────────────────────────────
+  const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
+  const LL97_PATHWAY={
+    0:'Article 320 (beginning 2024)',
+    1:'Article 320 — 2026 Rent Regulated Properties',
+    2:'Article 320 — 2035 Income Restricted Properties',
+    3:'Article 321 — Affordable Housing & Houses of Worship',
+    4:'DCAS-Identified Building'
+  }
+
+  function nextMay1(){
+    const now=new Date()
+    const y=(now.getMonth()<4||(now.getMonth()===4&&now.getDate()<=1))?now.getFullYear():now.getFullYear()+1
+    return`5/1/${y}`
+  }
+
+  // 5th digit of block = bbl[5] (boro=bbl[0], block=bbl[1..5])
+  function nextLL87Year(bbl){
+    if(!bbl||bbl.length<6)return null
+    const digit=parseInt(bbl[5])
+    let y=new Date().getFullYear()
+    while(y%10!==digit)y++
+    return y
+  }
+
+  async function fetchComplianceData(bbl){
+    if(!bbl)return null
+    try{
+      const bblNum=parseInt(bbl,10)
+      const q=encodeURIComponent(`SELECT A,C,D,E,G,H WHERE A=${bblNum} LIMIT 1`)
+      const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
+      const res=await fetch(url)
+      const text=await res.text()
+      const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
+      const row=json.table?.rows?.[0]
+      if(!row)return null
+      const c=row.c
+      return{
+        ll97:(c[1]?.v??'').toString().toUpperCase(),
+        ll97Pathway:c[2]?.v,
+        ll84:(c[3]?.v??'').toString().toUpperCase(),
+        ll88:(c[4]?.v??'').toString().toUpperCase(),
+        ll87:(c[5]?.v??'').toString().toUpperCase(),
+      }
+    }catch(e){dbLog('err','fetchComplianceData: '+e.message);return null}
+  }
+
+  async function fetchViolations(bin, bbl){
+    // Query 1: classic DOB Violations — EGRADE + EARCX, no disposition date
+    // BIN is preferred: the same building can have violations recorded under different lot numbers
+    // in DOB's database, so BBL-based lot queries miss cross-lot records. BIN is the reliable key.
+    // Fall back to BBL lot-path only when no BIN is available.
+    let egradeP
+    if(bin){
+      egradeP=nycFetch('3h2n-5cm9.json',
+        `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
+        'issue_date DESC', 200)
+    } else if(bbl&&bbl.length>=10){
+      const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
+      egradeP=nycFetch('3h2n-5cm9.json',
+        `boro='${boroCode}' AND block='${blockPad}' AND lot='${lotPad5}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
+        'issue_date DESC', 100)
+    } else {
+      egradeP=Promise.resolve([])
+    }
+
+    // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH + Active status (BIN only)
+    // Both queries fire in parallel — they are independent of each other
+    const benchP = bin ? nycFetch('855j-jady.json',
+      `bin='${bin}' AND violation_status='Active' AND violation_type LIKE '%FTF-EN-BENCH%'`,
+      'violation_issue_date DESC', 50) : Promise.resolve([])
+
+    const [egrades, bench] = await Promise.all([egradeP, benchP])
+
+    // Normalize bench records to match classic violation shape
+    const benchNorm = bench.map(r=>({
+      _source: 'safety',
+      violation_type_code: 'BENCH',
+      violation_type: r.violation_type||'FTF-EN-BENCH',
+      violation_number: r.violation_number||'',
+      bin: r.bin||bin||'',
+      issue_date: r.violation_issue_date||'',
+      disposition_date: '',
+      disposition_comments: '',
+      description: r.violation_remarks||'',
+    }))
+
+    // Normalize egrade records — preserve bin field from source record
+    const egradeNorm = egrades.map(r=>({...r, _source:'classic', bin:r.bin||bin||''}))
+
+    return [...egradeNorm, ...benchNorm]
+  }
+
+  function rDeadlines(compliance,bbl){
+    const may1=nextMay1()
+    const mayYear=may1.split('/')[2]
+    const lines=[]
+
+    // LL84
+    if(compliance?.ll84==='N'){
+      lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL84</em></div>`)
+    } else {
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL84 Benchmarking Report</div>`)
+    }
+
+    // LL97
+    if(compliance?.ll97==='N'){
+      lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL97</em></div>`)
+    } else {
+      const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
+      const ll97Tip=`This information is based on DOB&#39;s LL97 Covered Building List (CBL), which includes preliminary compliance pathways associated with this BBL according to DOB&#39;s current records. For BBLs with multiple buildings, the CBL doesn&#39;t distinguish which building/BIN is subject to a particular compliance pathway. Compliance pathways must be confirmed in LL97 compliance report at the BIN level.`
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0" style="font-size:20px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+    }
+
+    // LL88
+    if(compliance?.ll88==='N'){
+      lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL88</em></div>`)
+    } else {
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span></div>`)
+    }
+
+    // LL95 — always shown
+    lines.push(`<div><span style="font-weight:600;color:#b45309">10/1/2026</span> — LL95 Energy Grade Posting</div>`)
+
+    // LL87
+    if(compliance?.ll87==='Y'){
+      const yr=nextLL87Year(bbl)
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${yr?'12/31/'+yr:'—'}</span> — LL87 Energy Audit &amp; Retro-commissioning</div>`)
+    } else if(compliance?.ll87==='N'){
+      lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL87</em></div>`)
+    }
+
+    return`<div class="stat" id="deadlines-stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
+      <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">Important Deadlines</div>
+      <div style="font-size:11px;line-height:1.8;color:#374151">${lines.join('')}</div>
+    </div>`
+  }
+
+  function rViolations(violations){
+    // Filtered at fetch: violation_type_code BENCH or EGRADE, disposition_date IS NULL
+    if(!violations.length) return`<div class="card"><div class="card-title">DOB violations (Energy Related) — active</div><div class="ep">No Energy Related Violations (LL84, LL33, or LL87)</div></div>`
+
+    const vr=v=>{
+      const code=(v.violation_type_code||'').toUpperCase()
+      const isEgrade=code.includes('EGRADE')
+      const isEarcx=code.includes('EARCX')
+      const badgeCls=isEgrade||isEarcx?'br':'by'
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':'Benchmarking - LL84'
+      const civilPenalty=isEarcx?'$5,000':isEgrade?'$1,250':'$500'
+      const issued=fmtIssueDate(v.issue_date)
+      const days=daysSince(v.issue_date)
+      const daysHtml=days!==null
+        ? `<span style="font-size:11px;font-weight:600;color:#dc2626;margin-left:6px">${days} days ago</span>`
+        : ''
+      const violNum=v.violation_number?.trim()
+        ? `<div class="row"><span class="k">Violation #</span><span class="v" style="font-size:11px;font-family:monospace">${v.violation_number}</span></div>` : ''
+      const binRow=v.bin?.trim()
+        ? `<div class="row"><span class="k">Building BIN</span><span class="v" style="font-family:monospace">${v.bin}</span></div>` : ''
+      const desc=v.description?.trim()
+        ? `<div class="row"><span class="k">Description</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${v.description}</span></div>` : ''
+      const dispDate=v.disposition_date?.trim()
+        ? `<div class="row"><span class="k">Disposition date</span><span class="v">${fmtIssueDate(v.disposition_date)}</span></div>` : ''
+      const dispComments=v.disposition_comments?.trim()
+        ? `<div class="row"><span class="k">Disposition comments</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${v.disposition_comments}</span></div>` : ''
+      return`<div style="background:#f9fafb;border-radius:10px;padding:12px 14px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px">
+          <div style="font-size:13px;font-weight:500;color:#111;flex:1">${complianceType}</div>
+        </div>
+        <div class="rows" style="border-top:1px solid #e5e7eb">
+          <div class="row">
+            <span class="k">Issue date</span>
+            <span class="v" style="display:flex;align-items:center;gap:4px">${issued}${daysHtml}</span>
+          </div>
+          ${violNum}
+          ${binRow}
+          <div class="row"><span class="k">Compliance type</span><span class="v">${complianceType}</span></div>
+          <div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>
+          ${desc}
+          ${dispDate}
+          ${dispComments}
+        </div>
+      </div>`
+    }
+
+    const totalPenalty = violations.reduce((sum,v)=>{
+      const code=(v.violation_type_code||'').toUpperCase()
+      return sum + (code.includes('EGRADE') ? 1250 : code.includes('EARCX') ? 5000 : code==='BENCH' ? 500 : 0)
+    }, 0)
+    const penaltyHtml = totalPenalty > 0
+      ? `<span style="font-size:12px;font-weight:600;color:#dc2626">$${totalPenalty.toLocaleString()} due</span>`
+      : ''
+    return`<div class="card">
+      <div class="card-title">DOB violations (Energy Related) — active <span style="display:flex;gap:8px;align-items:center"><span class="cc">${violations.length} record${violations.length!==1?'s':''}</span>${penaltyHtml}</span></div>
+      ${violations.map(vr).join('')}
+    </div>`
+  }
+
+  function rLL84(ll84){
+    if(!ll84.length)return`<div class="card"><div class="card-title">LL84 — energy benchmarking</div><div class="ep">No LL84 data. Building may be below the 50,000 ft² threshold or data not yet filed.</div></div>`
+    const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+    const L=sorted[sorted.length-1]
+    // Count equals the number of year labels the chart renders on its x-axis
+    const chartYears=sorted.length
+
+    // Static table: one row per year, always visible
+    const staticRows=sorted.map(r=>{
+      const score=r.energy_star_score
+      const col=sc(score)
+      return`<tr>
+        <td style="font-weight:600;color:#374151">${r.report_year}</td>
+        <td style="text-align:center">
+          <span style="display:inline-block;min-width:40px;padding:3px 10px;border-radius:20px;font-weight:700;font-size:13px;background:${col==='#991b1b'?'#fee2e2':col==='#d97706'?'#fff7ed':col==='#854d0e'?'#fefce8':col==='#059669'?'#fefce8':col==='#065f46'?'#bbf7d0':'#f3f4f6'};color:${col}">${score||'—'}</span>
+        </td>
+      </tr>`
+    }).reverse().join('')
+
+    // Detail table: all other fields, inside a <details> dropdown
+    const detailHeaders=["Year","Property Use (GFA)","Natural Gas (kBtu)","Electricity (kWh)","Fuel Oil #2 (kBtu)","Fuel Oil #4 (kBtu)","Steam (kBtu)","Total GHG (mtCO₂e)","Direct GHG (mtCO₂e)","Indirect GHG (mtCO₂e)","Natl Median GHG (mtCO₂e)"]
+    const detailRows=sorted.map(r=>`<tr>
+      <td style="font-weight:600;color:#6a8e4e">${r.report_year}</td>
+      <td>${r.list_of_all_property_use||'—'}</td>
+      <td style="text-align:right">${fn2(r.natural_gas_use_kbtu)}</td>
+      <td style="text-align:right">${fn2(r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase)}</td>
+      <td style="text-align:right">${fn2(r.fuel_oil_2_use_kbtu)}</td>
+      <td style="text-align:right">${fn2(r.fuel_oil_4_use_kbtu)}</td>
+      <td style="text-align:right">${fn2(r.district_steam_use_kbtu)}</td>
+      <td style="text-align:right">${fn2(r.total_location_based_ghg)}</td>
+      <td style="text-align:right">${fn2(r.direct_ghg_emissions_metric)}</td>
+      <td style="text-align:right">${fn2(r.indirect_location_based_ghg)}</td>
+      <td style="text-align:right">${fn2(r.national_median_total_location)}</td>
+    </tr>`).reverse().join('')
+
+    return`<div class="card">
+      <div class="card-title">LL84 — energy benchmarking <span class="cc">${chartYears} year${chartYears!==1?'s':''} charted</span></div>
+      <div style="font-size:11px;color:#9ca3af;margin-bottom:16px">${L.property_name||''}</div>
+
+      ${sorted.length>1?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px">
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div class="clabel" style="margin-bottom:0">ENERGY STAR score trend</div>
+            <img src="/energystar.jpg" alt="ENERGY STAR" style="height:32px;width:auto;object-fit:contain" onerror="this.style.display='none'">
+          </div>
+          <canvas id="score-chart" height="160"></canvas>
+        </div>
+        <div><div class="clabel">Site EUI trend (kBtu/ft²)</div><canvas id="eui-chart" height="160"></canvas></div>
+      </div>`:''}
+
+      <div style="overflow-x:auto">
+        <table class="htable" style="width:100%">
+          <thead><tr>
+            <th style="text-align:left;white-space:nowrap">Energy Star Score by Year</th>
+            ${sorted.map(r=>`<th style="text-align:center;white-space:nowrap">${r.report_year}</th>`).join('')}
+          </tr></thead>
+          <tbody><tr>
+            <td style="font-size:11px;color:#6b7280">Score — Grade</td>
+            ${sorted.map(r=>{
+              const col=sc(r.energy_star_score)
+              const s=parseInt(r.energy_star_score||0)
+              const grade=!r.energy_star_score||r.energy_star_score==='Not Available'?'N':s>=85?'A':s>=70?'B':s>=55?'C':'D'
+              const G=gstyle(grade)
+              const bg=col==='#991b1b'?'#fee2e2':col==='#d97706'?'#fff7ed':col==='#854d0e'?'#fefce8':col==='#059669'?'#fefce8':col==='#065f46'?'#bbf7d0':'#f3f4f6'
+              return`<td style="text-align:center">
+                <span style="display:inline-block;padding:3px 10px;border-radius:20px;font-weight:700;font-size:13px;background:${bg};color:${col};border:1px solid ${G.bd};white-space:nowrap">
+                  ${r.energy_star_score||'—'} — ${grade}
+                </span>
+              </td>`}).join('')}
+          </tr></tbody>
+        </table>
+      </div>
+
+    </div>`
+  }
+
+  function rLL84Details(ll84){
+    if(!ll84.length) return''
+    const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
+    const yrs=sorted.length
+    const span=yrs>1?` (${sorted[0].report_year}–${sorted[yrs-1].report_year})`:` (${sorted[0].report_year})`
+    function parseUses(str){
+      if(!str||str==='Not Available') return []
+      return str.split(',').map(s=>{
+        const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/)
+        return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null
+      }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa)
+    }
+    const useLabels=['Largest Property Use Type','Largest Use GFA (ft²)','2nd Largest Property Use','2nd Largest GFA (ft²)','3rd Largest Property Use','3rd Largest GFA (ft²)']
+    const useRows=useLabels.map((label,i)=>{
+      const idx=Math.floor(i/2), isGfa=i%2===1
+      return'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
+        sorted.map(r=>{
+          const uses=parseUses(r.list_of_all_property_use)
+          const u=uses[idx]
+          const val=u?(isGfa?u.gfa.toLocaleString()+' ft²':u.type):'—'
+          return'<td style="text-align:right;font-size:12px">'+(val||'—')+'</td>'
+        }).join('')+'</tr>'
+    }).join('')
+    const dataRows=[
+      ['Natural Gas (kBtu)',       'natural_gas_use_kbtu'],
+      ['Electricity (kWh)',         'electricity_use_grid_purchase'],
+      ['Steam (kBtu)',              'district_steam_use_kbtu'],
+      ['Fuel Oil #2 (kBtu)',        'fuel_oil_2_use_kbtu'],
+      ['Fuel Oil #4 (kBtu)',        'fuel_oil_4_use_kbtu'],
+      ['Total GHG (mtCO₂e)',        'total_location_based_ghg'],
+      ['Natl Median GHG (mtCO₂e)', 'national_median_total_location'],
+    ].map(([label,field])=>'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
+      sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fn2(r[field])||'—')+'</td>').join('')+'</tr>'
+    ).join('')
+    return`<div class="card">
+      <div class="card-title">LL84 — Full Utility Data &nbsp;·&nbsp; <span class="cc">${yrs} year${yrs!==1?'s':''}${span}</span></div>
+      <div style="font-size:11px;color:#9ca3af;margin-bottom:14px">Annual energy consumption reported under Local Law 84 — NYC Energy Benchmarking</div>
+      <div style="overflow-x:auto">
+        <table class="htable" style="width:100%">
+          <thead><tr>
+            <th style="text-align:left;white-space:nowrap;min-width:180px">Field</th>
+            ${sorted.map(r=>`<th style="text-align:right;white-space:nowrap">${r.report_year}</th>`).join('')}
+          </tr></thead>
+          <tbody>${useRows}${dataRows}</tbody>
+        </table>
+      </div>
+    </div>`
+  }
+
+  function fn2(v){
+    if(!v||v==='Not Available')return'—'
+    const n=parseFloat(String(v).replace(/,/g,''))
+    if(isNaN(n))return v
+    return n%1===0?n.toLocaleString():n.toLocaleString(undefined,{maximumFractionDigits:1})
+  }
+
+  function rLL95(ll84){
+    const grades=['A','B','C','D','F','N']
+    const thresh={A:'≥ 85',B:'70 – 84',C:'55 – 69',D:'< 55',F:'Did not file LL84',N:'Not eligible'}
+
+    function deriveGrade(score){
+      if(!score||score==='Not Available')return'N'
+      const s=parseInt(score)
+      if(isNaN(s))return'N'
+      if(s>=85)return'A'
+      if(s>=70)return'B'
+      if(s>=55)return'C'
+      return'D'
+    }
+
+    const latest=ll84.length?ll84[ll84.length-1]:null
+    const g=latest?deriveGrade(latest.energy_star_score):'F'
+    const G=gstyle(g)
+    const score=latest?.energy_star_score
+    const year=latest?.report_year
+
+    return`<div class="card">
+      <div class="card-title">LL95 — energy grade</div>
+      <div class="grade-hero" style="background:${G.bg};border-color:${G.bd}">
+        <div class="grade-big" style="color:${G.tx}">${g}</div>
+        <div>
+          <div style="font-size:16px;font-weight:600;color:${G.tx}">${G.lb}</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:4px">${score&&score!=='Not Available'?'ENERGY STAR Score: '+score:''}</div>
+          <div style="font-size:12px;color:#6b7280">${year?'Based on '+year+' LL84 data':''}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:20px">
+        ${(()=>{
+          if(g==='F'||g==='N') return '<div style="font-size:12px;color:#9ca3af;padding:8px 0">'+thresh[g]+'</div>'
+          const sc2=parseInt(score)||0
+          const segments=[
+            {gr:'D',w:54.5,bg:'#fca5a5',tx:'#991b1b'},
+            {gr:'C',w:14.9,bg:'#fed7aa',tx:'#d97706'},
+            {gr:'B',w:14.9,bg:'#fde68a',tx:'#854d0e'},
+            {gr:'A',w:15.8,bg:'#6ee7b7',tx:'#065f46'},
+          ]
+          // marker position as % of full bar
+          const pct=Math.min(100,Math.max(0,sc2))
+          const barHtml=segments.map(seg=>`
+            <div class="grade-cell" style="width:${seg.w}%;background:${seg.bg};border-right:1px solid rgba(0,0,0,.08)">
+              <span style="color:${seg.tx}">${seg.gr}</span>
+            </div>`).join('')
+          // tick marks inside the bar at boundaries
+          // 0=left edge of D, 55=D/C boundary, 70=C/B, 85=B/A, 100=right edge of A
+          const ticks=[
+            {val:0,   pct:0,    offset:'2px'},
+            {val:55,  pct:54.5, offset:'calc(-50% + 8px)'},
+            {val:70,  pct:69.4, offset:'calc(-50% + 8px)'},
+            {val:85,  pct:84.2, offset:'calc(-50% + 8px)'},
+            {val:100, pct:100,  offset:'calc(-100% - 2px)'},
+          ]
+          const tickHtml=ticks.map(t=>`<div style="position:absolute;bottom:3px;left:${t.pct}%;transform:translateX(${t.offset});font-size:14px;color:rgba(0,0,0,.65);font-weight:700">${t.val}</div>`).join('')
+          // marker triangle sits on top of the bar pointing downward
+          const markerHtml=`<div style="position:absolute;bottom:0;left:${pct}%;transform:translateX(-50%);width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:10px solid #374151"></div>`
+          return`<div style="position:relative">
+            <div style="position:relative;height:14px">${markerHtml}</div>
+            <div class="grade-scale" style="position:relative">${barHtml}${tickHtml}</div>
+          </div>`
+        })()}
+      </div>
+      <div style="margin-top:12px">
+        ${(()=>{
+          const s=parseInt(score)||0
+          const diff=s-50
+          const diffTxt=diff>0?`${diff} points above`:`${Math.abs(diff)} points below`
+          const medScore=latest?.national_median_energy_star||latest?.national_median_energy_star_score
+          const med=medScore?parseInt(medScore):null
+          const medTxt=med?`The national median for this property type is <strong>${med}</strong>.`:''
+          const perfTxt=s>=85?'This building is in the top 25% of similar buildings nationally.':
+                        s>=70?'This building performs better than average nationally.':
+                        s>=55?'This building performs close to the national average.':
+                        s>0?'This building performs below the national average.':''
+          return`<div style="font-size:12px;color:#6b7280;line-height:1.7">
+            Grade derived from ${year||'most recent'} ENERGY STAR score of <strong>${score||'N/A'}</strong> per LL95 of 2019.
+            A score of <strong>50</strong> represents the national average — this building scores <strong>${diffTxt}</strong> the average.
+            ${medTxt} ${perfTxt}
+          </div>`
+        })()}
+      </div>
+    </div>`
+  }
+
+  function rLL97(ll84){
+    const sorted=[...ll84].sort((a,b)=>parseInt(b.report_year)-parseInt(a.report_year))
+    const L=sorted.find(r=>r.electricity_use_grid_purchase&&r.natural_gas_use_kbtu)||sorted[0]
+    if(!L) return''
+
+    const LL97={
+      'Adult Education':                                    [0.00758,0.003565528,0.002674146,0.001782764,0],
+      'Ambulatory Surgical Center':                         [0.01181,0.008980612,0.006735459,0.004490306,0],
+      'Automobile Dealership':                              [0.00675,0.002824097,0.002118072,0.001412048,0],
+      'Bank Branch':                                        [0.00987,0.004036172,0.003027129,0.002018086,0],
+      'Bowling Alley':                                      [0.00574,0.003103815,0.002327861,0.001551907,0],
+      'College/University':                                 [0.00987,0.002099748,0.001236322,0.000180818,0],
+      'Convenience Store without Gas Station':              [0.00675,0.003540032,0.002655024,0.001770016,0],
+      'Courthouse':                                         [0.00426,0.001480533,0.0011104,0.000740266,0],
+      'Data Center':                                        [0.02381,0.014791131,0.011093348,0.007395565,0],
+      'Distribution Center':                                [0.00574,0.0009916,0.000549637,0.000123568,0],
+      'Enclosed Mall':                                      [0.01074,0.003983803,0.002987852,0.001991901,0],
+      'Financial Office':                                   [0.00846,0.003697004,0.002772753,0.001848502,0],
+      'Fitness Center/Health Club/Gym':                     [0.00987,0.003946728,0.002960046,0.001973364,0],
+      'Food Sales':                                         [0.01181,0.00520888,0.00390666,0.00260444,0],
+      'Food Service':                                       [0.01181,0.007749414,0.00581206,0.003874707,0],
+      'Hospital (General Medical & Surgical)':              [0.02381,0.007335204,0.004654044,0.002997851,0],
+      'Hotel':                                              [0.00987,0.003850668,0.002640017,0.001465772,0],
+      'K-12 School':                                        [0.00675,0.002230588,0.001488109,0.000809607,0],
+      'Laboratory':                                         [0.02381,0.026029868,0.019522401,0.013014934,0],
+      'Library':                                            [0.00675,0.002218412,0.001663809,0.001109206,0],
+      'Lifestyle Center':                                   [0.00846,0.00470585,0.003529387,0.002352925,0],
+      'Mailing Center/Post Office':                         [0.00426,0.00198044,0.00148533,0.00099022,0],
+      'Manufacturing/Industrial Plant':                     [0.00758,0.00141703,0.000975993,0.000508346,0],
+      'Medical Office':                                     [0.01074,0.002912778,0.001683565,0.000407851,0],
+      'Movie Theater':                                      [0.01181,0.005395268,0.004046451,0.002697634,0],
+      'Multifamily Housing':                                [0.00675,0.00334664,0.002692183,0.002052731,0],
+      'Museum':                                             [0.01181,0.0053958,0.00404685,0.0026979,0],
+      'Non-Refrigerated Warehouse':                         [0.00426,0.000883187,0.000568051,0.000163152,0],
+      'Office':                                             [0.00758,0.002690852,0.00165234,0.000581893,0],
+      'Other - Education':                                  [0.00846,0.002934006,0.001867699,0.000839571,0],
+      'Other - Entertainment/Public Assembly':              [0.00987,0.002956738,0.002250122,0.00135561,0],
+      'Other - Lodging/Residential':                        [0.00758,0.001901982,0.001329089,0.000762093,0],
+      'Other - Mall':                                       [0.01074,0.001928226,0.001006426,6.7983e-05,6.7983e-05],
+      'Other - Public Services':                            [0.00758,0.003808033,0.002856025,0.001904017,0],
+      'Other - Recreation':                                 [0.00987,0.00447957,0.003359678,0.002239785,0],
+      'Other - Restaurant/Bar':                             [0.02381,0.008505075,0.006378806,0.004252537,0],
+      'Other - Services':                                   [0.01074,0.001823381,0.001367536,0.000911691,0],
+      'Other - Specialty Hospital':                         [0.02381,0.006321819,0.004741365,0.00316091,0],
+      'Other - Technology/Science':                         [0.02381,0.010446456,0.007834842,0.005223228,0],
+      'Outpatient Rehabilitation/Physical Therapy':         [0.01181,0.006018323,0.004513742,0.003009161,0],
+      'Parking':                                            [0.00426,0.000214421,0.000104943,0],
+      'Performing Arts':                                    [0.00846,0.002472539,0.001399345,0],
+      'Personal Services (Health/Beauty, Dry Cleaning, etc.)':[0.00574,0.004843037,0.003632278,0.002421519,0],
+      'Pre-school/Daycare':                                 [0.00675,0.002362874,0.001772155,0.001181437,0],
+      'Refrigerated Warehouse':                             [0.00987,0.002852131,0.002139098,0.001426066,0],
+      'Repair Services (Vehicle, Shoe, Locksmith, etc.)':   [0.00426,0.002210699,0.001658024,0.001105349,0],
+      'Residence Hall/Dormitory':                           [0.00758,0.002464089,0.001332459,0.000528616,0],
+      'Residential Care Facility':                          [0.01138,0.004893124,0.004027812,0.002272629,0],
+      'Restaurant':                                         [0.01181,0.004038374,0.00302878,0.002019187,0],
+      'Retail Store':                                       [0.00758,0.00210449,0.00121605,0.00017604,0],
+      'Self-Storage Facility':                              [0.00426,0.00061183,0.000404901,0.000132282,0],
+      'Senior Care Community':                              [0.01138,0.004410123,0.003336443,0.002277912,0],
+      'Senior Living Community':                            [0.01138,0.004410123,0.003336443,0.002277912,0],
+      'Residential Care Facility':                          [0.01138,0.004893124,0.004027812,0.002272629,0],
+      'Social/Meeting Hall':                                [0.00987,0.003833108,0.002874831,0.001916554,0],
+      'Strip Mall':                                         [0.01181,0.001361842,0.000600493,3.8512e-05,3.8512e-05],
+      'Supermarket/Grocery Store':                          [0.02381,0.00675519,0.004256103,0.002030027,0],
+      'Transportation Terminal/Station':                    [0.00426,0.000571669,0.000428752,0.000285834,0],
+      'Urgent Care/Clinic/Other Outpatient':                [0.01181,0.005772375,0.004329281,0.002886187,0],
+      'Vocational School':                                  [0.00574,0.004613122,0.003459842,0.002306561,0],
+      'Wholesale Club/Supercenter':                         [0.01138,0.004264962,0.003198721,0.002132481,0],
+      'Worship Facility':                                   [0.00574,0.001230602,0.000866921,0.000549306,0],
+    }
+
+    const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
+    // Fuel emission coefficients per period (tCO2e per kWh / kBtu)
+    const ELEC_COEFF=[0.000288962,0.000145,0.000145,0.000145,0.000145]
+    const GAS_COEFF =0.00005311  // constant across all periods
+
+    function getFactors(type){
+      if(!type||type==='Not Available') return[0.00758,0.002690852,0.00165234,0.000581893,0]
+      for(const[k,v] of Object.entries(LL97)){
+        if(type.toLowerCase().includes(k.toLowerCase())) return v
+      }
+      return[0.00758,0.002690852,0.00165234,0.000581893,0]
+    }
+
+    function parseUses(str){
+      if(!str||str==='Not Available') return[]
+      return str.split(',').map(s=>{
+        const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/)
+        return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null
+      }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa).slice(0,3)
+    }
+
+    const uses=parseUses(L.list_of_all_property_use)
+    const elec   = parseFloat(L.electricity_use_grid_purchase_1)||parseFloat(L.electricity_use_grid_purchase_1)||0
+    const gas    = parseFloat(L.natural_gas_use_kbtu)||0
+    const oil2   = parseFloat(L.fuel_oil_2_use_kbtu)||0
+    const oil4   = parseFloat(L.fuel_oil_4_use_kbtu)||0
+    const steam  = parseFloat(L.district_steam_use_kbtu)||0
+    // Other fuel coefficients — constant across all periods (tCO2e per kBtu)
+    const OIL2_COEFF  = 0.00007421
+    const OIL4_COEFF  = 0.00007529
+    const STEAM_COEFF = 0.00004493
+
+    // Store actuals for the Scenario Planner modal
+    window._ll97ScenarioData = {elec, gas, oil2, oil4, steam, uses, year: L.report_year}
+
+    // Building emissions varies per period (electricity coefficient changes after 2029)
+    const buildingEmissions=PERIODS.map((_,i)=>
+      (elec*ELEC_COEFF[i]) + (gas*GAS_COEFF) + (oil2*OIL2_COEFF) + (oil4*OIL4_COEFF) + (steam*STEAM_COEFF)
+    )
+
+    // Calculate threshold for each period
+    const thresholds=PERIODS.map((_,pi)=>{
+      const factor_pi=pi
+      return uses.reduce((sum,u)=>{
+        const f=getFactors(u.type)[factor_pi]
+        const contribution=f>0?(u.gfa*(f||0)):0  // if factor is 0, threshold contribution is 0
+        return sum+contribution
+      },0)
+    })
+
+    const penalties=thresholds.map((t,i)=>Math.max(0,buildingEmissions[i]-t)*268)
+    window._ll97Penalty2024=penalties[0]  // expose for stat bar
+    // Rebuild stat bar card with authoritative values from the full LL97 card (period 0)
+    setTimeout(()=>{
+      const el=document.getElementById('ll97-penalty-stat')
+      if(!el) return
+      const b=buildingEmissions[0], t=thresholds[0], p=penalties[0]
+      const pct=t>0?(b/t*100):null
+      const pctStr=pct!==null?pct.toFixed(1)+'%':'—'
+      const barW=pct!==null?Math.min(100,pct):0
+      const barColor=pct!==null&&pct>100?'#dc2626':pct!==null&&pct>85?'#d97706':'#059669'
+      const penaltyStr=p>0?'$'+Math.round(p).toLocaleString()+'/yr est. fine':'$0 fine'
+      const bgStyle=p>0?'background:#fef2f2;border:1px solid #fecaca':''
+      const ratioStr=t>0?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
+      el.outerHTML=`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
+        <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
+        <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
+        <div style="font-size:17px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
+        <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
+          <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
+        </div>
+        <div style="font-size:10px;color:#6b7280">${ratioStr}</div>
+      </div>`
+    },150)
+    const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
+    const fmtD=n=>'$'+Math.round(n).toLocaleString('en-US')
+
+    // Period summary cards
+    const periodCards=PERIODS.map((p,i)=>{
+      const over=buildingEmissions[i]>thresholds[i]
+      return`<div style="background:#f9fafb;border-radius:10px;padding:12px;text-align:center;border:1px solid ${over?'#fecaca':'#d1fae5'}">
+        <div style="font-size:10px;font-weight:600;color:#9ca3af;margin-bottom:4px">${p}</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:4px">Building: <strong>${fmt(buildingEmissions[i])}</strong> tCO₂e</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:6px">Threshold: <strong>${fmt(thresholds[i])}</strong> tCO₂e</div>
+        <div style="font-size:13px;font-weight:700;color:${over?'#dc2626':'#059669'}">${over?fmtD(penalties[i])+'/yr':'No penalty'}</div>
+      </div>`
+    }).join('')
+
+    return`<div class="card">
+      <div class="card-title">LL97 — Carbon Emissions Calculator &nbsp;·&nbsp; <span class="cc">Utility Consumption: ${L.report_year} LL84 Data</span></div>
+
+      <div style="font-size:11px;color:#9ca3af;margin-bottom:12px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Estimated Penalty by Compliance Period</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px">
+        ${periodCards}
+      </div>
+
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Building Emissions vs Threshold by Period</div>
+      <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
+
+      <div id="sp-btn-wrap" style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">📊 Open Scenario Planner</button>
+      </div>
+    </div>`
+  }
+
+  function drawEUI(sorted){
+    const ctx=document.getElementById('eui-chart');if(!ctx)return
+    if(euiChart){euiChart.destroy();euiChart=null}
+    euiChart=new Chart(ctx,{type:'line',data:{labels:sorted.map(r=>r.report_year),datasets:[{data:sorted.map(r=>parseFloat(r.site_eui_kbtu_ft)||null),borderColor:'#6a8e4e',backgroundColor:'rgba(106,142,78,.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#6a8e4e',tension:.3,fill:true}]},options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw.toFixed(1)} kBtu/ft²`}}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#f3f4f6'},ticks:{font:{size:11}}}}}})
+  }
+  function drawScore(sorted){
+    const ctx=document.getElementById('score-chart');if(!ctx)return
+    if(scoreChart){scoreChart.destroy();scoreChart=null}
+    scoreChart=new Chart(ctx,{type:'line',data:{labels:sorted.map(r=>r.report_year),datasets:[
+      {data:sorted.map(r=>parseInt(r.energy_star_score)||null),borderColor:'#10b981',backgroundColor:'rgba(16,185,129,.08)',borderWidth:2,pointRadius:4,pointBackgroundColor:'#10b981',tension:.3,fill:true,label:'ENERGY STAR Score'},
+      {data:sorted.map(()=>50),borderColor:'#f59e0b',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,label:'National Median (50)',tension:0}
+    ]},options:{responsive:true,plugins:{
+      legend:{display:true,position:'bottom',labels:{font:{size:10},boxWidth:12,padding:8}},
+      tooltip:{callbacks:{label:v=>v.datasetIndex===0?`Score: ${v.raw}`:`National Median: ${v.raw}`}}
+    },scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{min:0,max:100,grid:{color:'#f3f4f6'},ticks:{font:{size:11}}}}}})
+  }
+  function drawLL97Chart(ll84){
+    const ctx=document.getElementById('ll97-chart')
+    if(!ctx) return
+    if(window.ll97Chart){window.ll97Chart.destroy();window.ll97Chart=null}
+
+    const LL97_SIMPLE={
+      'Multifamily Housing':[0.00675,0.00334664,0.002692183,0.002052731,0],
+      'Office':[0.00758,0.002690852,0.00165234,0.000581893,0],
+      'K-12 School':[0.00675,0.002230588,0.001488109,0.000809607,0],
+      'Supermarket/Grocery Store':[0.02381,0.00675519,0.004256103,0.002030027,0],
+      'Non-Refrigerated Warehouse':[0.00426,0.000883187,0.000568051,0.000163152,0],
+      'Hotel':[0.00987,0.003850668,0.002640017,0.001465772,0],
+      'Senior Living Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+      'Senior Care Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+    }
+    function getF(t){
+      if(!t)return[0.00758,0.002690852,0.00165234,0.000581893,0]
+      for(const[k,v]of Object.entries(LL97_SIMPLE)){if(t.toLowerCase().includes(k.toLowerCase()))return v}
+      return[0.00758,0.002690852,0.00165234,0.000581893,0]
+    }
+    function parseUses(str){
+      if(!str||str==='Not Available')return[]
+      return str.split(',').map(s=>{const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/);return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null}).filter(Boolean).sort((a,b)=>b.gfa-a.gfa).slice(0,3)
+    }
+    const sorted=[...ll84].sort((a,b)=>parseInt(b.report_year)-parseInt(a.report_year))
+    const L=sorted.find(r=>r.electricity_use_grid_purchase&&r.natural_gas_use_kbtu)||sorted[0]
+    if(!L)return
+    const uses=parseUses(L.list_of_all_property_use)
+    const elec  = parseFloat(L.electricity_use_grid_purchase_1)||0
+    const gas   = parseFloat(L.natural_gas_use_kbtu)||0
+    const oil2  = parseFloat(L.fuel_oil_2_use_kbtu)||0
+    const oil4  = parseFloat(L.fuel_oil_4_use_kbtu)||0
+    const steam = parseFloat(L.district_steam_use_kbtu)||0
+    const ELEC_C=[0.000288962,0.000145,0.000145,0.000145,0.000145]
+    const GAS_C=0.00005311, OIL2_C=0.00007421, OIL4_C=0.00007529, STEAM_C=0.00004493
+    const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
+    const emissions=PERIODS.map((_,i)=>
+      (elec*ELEC_C[i]) + (gas*GAS_C) + (oil2*OIL2_C) + (oil4*OIL4_C) + (steam*STEAM_C)
+    )
+    const thresholds=PERIODS.map((_,pi)=>uses.reduce((sum,u)=>{const f=getF(u.type)[pi];return sum+(f>0?(u.gfa*f):0)},0))
+    const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
+    const over=emissions.map((e,i)=>Math.max(0,e-thresholds[i]))
+
+    // Stepped threshold line plugin
+    const steppedLine={
+      id:'steppedLine',
+      afterDatasetsDraw(chart){
+        const{ctx:c,scales:{x,y}}=chart
+        const bw=x.getPixelForValue(1)-x.getPixelForValue(0)
+        c.save()
+        c.strokeStyle='#991b1b'
+        c.lineWidth=3
+        c.lineJoin='miter'
+        c.beginPath()
+        thresholds.forEach((t,i)=>{
+          const x0=x.getPixelForValue(i)-bw/2
+          const x1=x.getPixelForValue(i)+bw/2
+          const yv=y.getPixelForValue(t)
+          if(i===0)c.moveTo(x0,yv)
+          else c.lineTo(x0,yv)
+          c.lineTo(x1,yv)
+        })
+        c.stroke()
+        c.restore()
+      }
+    }
+
+    // Force canvas to render at print resolution (3x DPI) to avoid pixelation
+    const printScale = 3
+    const wrapEl = document.getElementById('ll97-chart-wrap')
+    const displayW = wrapEl ? wrapEl.offsetWidth : 800
+    const displayH = 350
+    ctx.width  = displayW * printScale
+    ctx.height = displayH * printScale
+    ctx.style.width  = displayW + 'px'
+    ctx.style.height = displayH + 'px'
+    const c2d = ctx.getContext('2d')
+    c2d.scale(printScale, printScale)
+
+    window.ll97Chart=new Chart(ctx,{
+      type:'bar',
+      plugins:[steppedLine],
+      data:{
+        labels:PERIODS,
+        datasets:[
+          {label:'Below threshold',data:below,backgroundColor:'rgba(187,247,208,0.7)',stack:'e',borderRadius:{topLeft:0,topRight:0,bottomLeft:6,bottomRight:6},borderSkipped:false},
+          {label:'Over threshold',data:over,backgroundColor:'rgba(254,226,226,0.7)',stack:'e',borderRadius:{topLeft:6,topRight:6,bottomLeft:0,bottomRight:0},borderSkipped:false},
+          {label:'Threshold',data:[],borderColor:'#991b1b',backgroundColor:'#991b1b',type:'line',pointRadius:0,borderWidth:3}
+        ]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        plugins:{
+          legend:{
+            display:true,
+            position:'bottom',
+            labels:{
+              font:{size:11,family:"-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif"},
+              boxWidth:12,
+              boxHeight:12,
+              padding:16,
+              color:'#6b7280',
+              usePointStyle:false
+            }
+          },
+          tooltip:{
+            backgroundColor:'#fff',
+            titleColor:'#111',
+            bodyColor:'#6b7280',
+            borderColor:'#e5e7eb',
+            borderWidth:1,
+            cornerRadius:8,
+            padding:10,
+            callbacks:{
+              label:v=>` ${v.dataset.label}: ${Math.round(v.raw)} tCO₂e/yr`
+            }
+          }
+        },
+        barPercentage:0.99,
+        categoryPercentage:0.99,
+        scales:{
+          x:{
+            stacked:true,
+            grid:{display:false},
+            border:{display:false},
+            ticks:{font:{size:11,family:"-apple-system,sans-serif"},color:'#9ca3af'}
+          },
+          y:{
+            stacked:true,
+            grid:{color:'#f3f4f6',drawBorder:false},
+            border:{display:false},
+            min:0,
+            max:Math.ceil(Math.max(...thresholds,...emissions)*1.05/100)*100,
+            ticks:{font:{size:11},color:'#9ca3af',stepSize:100},
+            title:{display:true,text:'tCO₂e / yr',font:{size:10},color:'#9ca3af'}
+          }
+        }
+      }
+    })
+  }
+
+  // ── LL97 Scenario Planner ─────────────────────────────────────────────────
+  const _SP_LL97={
+    'Adult Education':[0.00758,0.003565528,0.002674146,0.001782764,0],
+    'Ambulatory Surgical Center':[0.01181,0.008980612,0.006735459,0.004490306,0],
+    'Automobile Dealership':[0.00675,0.002824097,0.002118072,0.001412048,0],
+    'Bank Branch':[0.00987,0.004036172,0.003027129,0.002018086,0],
+    'Bowling Alley':[0.00574,0.003103815,0.002327861,0.001551907,0],
+    'College/University':[0.00987,0.002099748,0.001236322,0.000180818,0],
+    'Convenience Store without Gas Station':[0.00675,0.003540032,0.002655024,0.001770016,0],
+    'Courthouse':[0.00426,0.001480533,0.0011104,0.000740266,0],
+    'Data Center':[0.02381,0.014791131,0.011093348,0.007395565,0],
+    'Distribution Center':[0.00574,0.0009916,0.000549637,0.000123568,0],
+    'Enclosed Mall':[0.01074,0.003983803,0.002987852,0.001991901,0],
+    'Financial Office':[0.00846,0.003697004,0.002772753,0.001848502,0],
+    'Fitness Center/Health Club/Gym':[0.00987,0.003946728,0.002960046,0.001973364,0],
+    'Food Sales':[0.01181,0.00520888,0.00390666,0.00260444,0],
+    'Food Service':[0.01181,0.007749414,0.00581206,0.003874707,0],
+    'Hospital (General Medical & Surgical)':[0.02381,0.007335204,0.004654044,0.002997851,0],
+    'Hotel':[0.00987,0.003850668,0.002640017,0.001465772,0],
+    'K-12 School':[0.00675,0.002230588,0.001488109,0.000809607,0],
+    'Laboratory':[0.02381,0.026029868,0.019522401,0.013014934,0],
+    'Library':[0.00675,0.002218412,0.001663809,0.001109206,0],
+    'Lifestyle Center':[0.00846,0.00470585,0.003529387,0.002352925,0],
+    'Mailing Center/Post Office':[0.00426,0.00198044,0.00148533,0.00099022,0],
+    'Manufacturing/Industrial Plant':[0.00758,0.00141703,0.000975993,0.000508346,0],
+    'Medical Office':[0.01074,0.002912778,0.001683565,0.000407851,0],
+    'Movie Theater':[0.01181,0.005395268,0.004046451,0.002697634,0],
+    'Multifamily Housing':[0.00675,0.00334664,0.002692183,0.002052731,0],
+    'Museum':[0.01181,0.0053958,0.00404685,0.0026979,0],
+    'Non-Refrigerated Warehouse':[0.00426,0.000883187,0.000568051,0.000163152,0],
+    'Office':[0.00758,0.002690852,0.00165234,0.000581893,0],
+    'Other - Education':[0.00846,0.002934006,0.001867699,0.000839571,0],
+    'Other - Entertainment/Public Assembly':[0.00987,0.002956738,0.002250122,0.00135561,0],
+    'Other - Lodging/Residential':[0.00758,0.001901982,0.001329089,0.000762093,0],
+    'Other - Mall':[0.01074,0.001928226,0.001006426,6.7983e-05,6.7983e-05],
+    'Other - Public Services':[0.00758,0.003808033,0.002856025,0.001904017,0],
+    'Other - Recreation':[0.00987,0.00447957,0.003359678,0.002239785,0],
+    'Other - Restaurant/Bar':[0.02381,0.008505075,0.006378806,0.004252537,0],
+    'Other - Services':[0.01074,0.001823381,0.001367536,0.000911691,0],
+    'Other - Specialty Hospital':[0.02381,0.006321819,0.004741365,0.00316091,0],
+    'Other - Technology/Science':[0.02381,0.010446456,0.007834842,0.005223228,0],
+    'Outpatient Rehabilitation/Physical Therapy':[0.01181,0.006018323,0.004513742,0.003009161,0],
+    'Parking':[0.00426,0.000214421,0.000104943,0,0],
+    'Performing Arts':[0.00846,0.002472539,0.001399345,0,0],
+    'Personal Services (Health/Beauty, Dry Cleaning, etc.)':[0.00574,0.004843037,0.003632278,0.002421519,0],
+    'Pre-school/Daycare':[0.00675,0.002362874,0.001772155,0.001181437,0],
+    'Refrigerated Warehouse':[0.00987,0.002852131,0.002139098,0.001426066,0],
+    'Repair Services (Vehicle, Shoe, Locksmith, etc.)':[0.00426,0.002210699,0.001658024,0.001105349,0],
+    'Residence Hall/Dormitory':[0.00758,0.002464089,0.001332459,0.000528616,0],
+    'Residential Care Facility':[0.01138,0.004893124,0.004027812,0.002272629,0],
+    'Restaurant':[0.01181,0.004038374,0.00302878,0.002019187,0],
+    'Retail Store':[0.00758,0.00210449,0.00121605,0.00017604,0],
+    'Self-Storage Facility':[0.00426,0.00061183,0.000404901,0.000132282,0],
+    'Senior Care Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+    'Senior Living Community':[0.01138,0.004410123,0.003336443,0.002277912,0],
+    'Social/Meeting Hall':[0.00987,0.003833108,0.002874831,0.001916554,0],
+    'Strip Mall':[0.01181,0.001361842,0.000600493,3.8512e-05,3.8512e-05],
+    'Supermarket/Grocery Store':[0.02381,0.00675519,0.004256103,0.002030027,0],
+    'Transportation Terminal/Station':[0.00426,0.000571669,0.000428752,0.000285834,0],
+    'Urgent Care/Clinic/Other Outpatient':[0.01181,0.005772375,0.004329281,0.002886187,0],
+    'Vocational School':[0.00574,0.004613122,0.003459842,0.002306561,0],
+    'Wholesale Club/Supercenter':[0.01138,0.004264962,0.003198721,0.002132481,0],
+    'Worship Facility':[0.00574,0.001230602,0.000866921,0.000549306,0],
+  }
+  const _SP_PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
+  const _SP_ELEC_C=[0.000288962,0.000145,0.000145,0.000145,0.000145]
+  const _SP_GAS_C=0.00005311,_SP_OIL2_C=0.00007421,_SP_OIL4_C=0.00007529,_SP_STEAM_C=0.00004493
+
+  function _spGetF(type){
+    if(!type)return[0.00758,0.002690852,0.00165234,0.000581893,0]
+    for(const[k,v]of Object.entries(_SP_LL97)){if(type.toLowerCase().includes(k.toLowerCase()))return v}
+    return[0.00758,0.002690852,0.00165234,0.000581893,0]
+  }
+  function openScenarioPlanner(){
+    const d=window._ll97ScenarioData
+    if(!d){alert('Please search for a building first.');return}
+    document.getElementById('sp-elec').value=Math.round(d.elec)||0
+    document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
+    document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
+    document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
+    document.getElementById('sp-steam').value=Math.round(d.steam)||0
+    for(let i=1;i<=3;i++){
+      const u=d.uses[i-1]
+      document.getElementById(`sp-use${i}-type`).value=u?u.type:''
+      document.getElementById(`sp-use${i}-gfa`).value=u?u.gfa:''
+    }
+    document.getElementById('sp-data-year').textContent=d.year?`(${d.year} LL84 data)`:''
+    document.getElementById('scenario-modal').style.display='flex'
+    document.body.style.overflow='hidden'
+    setTimeout(updateScenario,60)
+  }
+  function closeScenarioPlanner(){
+    document.getElementById('scenario-modal').style.display='none'
+    document.body.style.overflow=''
+    if(window._spChart){window._spChart.destroy();window._spChart=null}
+  }
+  function resetScenario(){
+    const d=window._ll97ScenarioData;if(!d)return
+    document.getElementById('sp-elec').value=Math.round(d.elec)||0
+    document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
+    document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
+    document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
+    document.getElementById('sp-steam').value=Math.round(d.steam)||0
+    for(let i=1;i<=3;i++){
+      const u=d.uses[i-1]
+      document.getElementById(`sp-use${i}-type`).value=u?u.type:''
+      document.getElementById(`sp-use${i}-gfa`).value=u?u.gfa:''
+    }
+    updateScenario()
+  }
+  function updateScenario(){
+    const elec=parseFloat(document.getElementById('sp-elec').value)||0
+    const gas=parseFloat(document.getElementById('sp-gas').value)||0
+    const oil2=parseFloat(document.getElementById('sp-oil2').value)||0
+    const oil4=parseFloat(document.getElementById('sp-oil4').value)||0
+    const steam=parseFloat(document.getElementById('sp-steam').value)||0
+    const uses=[]
+    for(let i=1;i<=3;i++){
+      const type=document.getElementById(`sp-use${i}-type`).value
+      const gfa=parseFloat(document.getElementById(`sp-use${i}-gfa`).value)||0
+      if(type&&gfa>0)uses.push({type,gfa})
+    }
+    const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*100*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C))
+    const thresholds=_SP_PERIODS.map((_,pi)=>uses.reduce((s,u)=>{const f=_spGetF(u.type)[pi];return s+(f>0?u.gfa*f:0)},0))
+    const penalties=thresholds.map((t,i)=>Math.max(0,emissions[i]-t)*268)
+    const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
+    const over=emissions.map((e,i)=>Math.max(0,e-thresholds[i]))
+    const fmtN=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
+    const fmtD=n=>'$'+Math.round(n).toLocaleString()
+    document.getElementById('sp-period-cards').innerHTML=_SP_PERIODS.map((p,i)=>{
+      const noUses=uses.length===0,isOver=!noUses&&emissions[i]>thresholds[i]
+      const limitTxt=noUses?'—':(thresholds[i]===0?'0.0':fmtN(thresholds[i]))
+      return`<div style="background:#f9fafb;border-radius:10px;padding:11px;text-align:center;border:1px solid ${noUses?'#e5e7eb':isOver?'#fecaca':'#d1fae5'}">
+        <div style="font-size:10px;font-weight:700;color:#9ca3af;margin-bottom:5px">${p}</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:2px">Emissions: <strong>${fmtN(emissions[i])}</strong> tCO₂e</div>
+        <div style="font-size:11px;color:#6b7280;margin-bottom:5px">Limit: <strong>${limitTxt}</strong> tCO₂e</div>
+        <div style="font-size:13px;font-weight:700;color:${noUses?'#9ca3af':isOver?'#dc2626':'#059669'}">${noUses?'Add use type':isOver?fmtD(penalties[i])+'/yr':'✓ No penalty'}</div>
+      </div>`
+    }).join('')
+    _drawSpChart(below,over,thresholds,emissions)
+  }
+  function printScenarioChart(){
+    const canvas=document.getElementById('sp-chart')
+    if(!canvas){alert('Open the Scenario Planner and update the scenario first.');return}
+    // Boost devicePixelRatio to 3× for crisp print output, then restore
+    const chart=window._spChart
+    const origDPR=chart?chart.options.devicePixelRatio||window.devicePixelRatio||1:1
+    if(chart){chart.options.devicePixelRatio=3;chart.resize()}
+    const chartImg=canvas.toDataURL('image/png')
+    if(chart){chart.options.devicePixelRatio=origDPR;chart.resize()}
+    const cardsHTML=document.getElementById('sp-period-cards').innerHTML
+    const addr=window._printAddress||document.getElementById('q')?.value?.trim()||''
+    const bbl=window._printBBL||''
+    const bin=window._printBIN||''
+    const pn=window._printPropertyName||''
+    const d=window._ll97ScenarioData
+    const yearNote=d&&d.year?`Based on ${d.year} LL84 reported data`:'LL97 Scenario Analysis'
+    const dateStr=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
+    const metaParts=[bbl?`BBL: ${bbl}`:'',bin?`BIN: ${bin}`:''].filter(Boolean)
+    const title=pn?pn:addr?addr:'LL97 Scenario Planner'
+    // Collect current input values for the summary table
+    const fmtN=n=>n?Number(n).toLocaleString('en-US'):'—'
+    const uses=[1,2,3].map(i=>({type:document.getElementById(`sp-use${i}-type`)?.value||'',gfa:document.getElementById(`sp-use${i}-gfa`)?.value||''})).filter(u=>u.type&&u.gfa)
+    const usesHTML=uses.length
+      ? uses.map(u=>`<tr><td>${u.type}</td><td style="text-align:right;padding-left:12px">${fmtN(u.gfa)} sq.ft.</td></tr>`).join('')
+      : '<tr><td colspan="2" style="color:#9ca3af">No property uses entered</td></tr>'
+    const elecVal=document.getElementById('sp-elec')?.value||'0'
+    const gasVal =document.getElementById('sp-gas')?.value||'0'
+    const oil2Val=document.getElementById('sp-oil2')?.value||'0'
+    const oil4Val=document.getElementById('sp-oil4')?.value||'0'
+    const stmVal =document.getElementById('sp-steam')?.value||'0'
+    const energyHTML=`
+      <tr><td>Electricity</td><td style="text-align:right;padding-left:12px">${fmtN(elecVal)} kWh/yr</td></tr>
+      <tr><td>Natural Gas</td><td style="text-align:right;padding-left:12px">${fmtN(gasVal)} Therms/yr</td></tr>
+      <tr><td>Fuel Oil #2</td><td style="text-align:right;padding-left:12px">${fmtN(oil2Val)} kBtu/yr</td></tr>
+      <tr><td>Fuel Oil #4</td><td style="text-align:right;padding-left:12px">${fmtN(oil4Val)} kBtu/yr</td></tr>
+      <tr><td>District Steam</td><td style="text-align:right;padding-left:12px">${fmtN(stmVal)} kBtu/yr</td></tr>`
+    const w=window.open('','_blank','width=1000,height=750')
+    w.document.write(`<!DOCTYPE html>
+  <html><head><meta charset="utf-8"><title>LL97 Scenario Planner — ${title}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Inter',-apple-system,sans-serif;background:#fff;padding:16mm 15mm 26mm;color:#0D1F33;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  h1{font-size:17px;font-weight:700;color:#123E6E;margin-bottom:3px}
+  .sub{font-size:11px;color:#9ca3af;margin-bottom:18px}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .chart-wrap img{width:100%;display:block}
+  .inputs-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden}
+  .inputs-wrap .col{padding:10px 14px}
+  .inputs-wrap .col:first-child{border-right:1px solid #e5e7eb}
+  .inputs-wrap .col-hd{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#9ca3af;margin-bottom:6px}
+  .inputs-wrap table{width:100%;border-collapse:collapse;font-size:9px;color:#374151;line-height:1.7}
+  .note{font-size:9px;color:#9ca3af;margin-top:10px;line-height:1.6}
+  .footer{position:fixed;bottom:0;left:0;right:0;padding:8px 15mm;background:#fff;border-top:2px solid #CBD5E0;display:flex;align-items:center;justify-content:space-between;gap:16px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .fb{display:flex;align-items:center;gap:10px}
+  .fb img{height:52px;width:auto}
+  .fc{text-align:center;flex:1;font-size:12px;font-weight:600;color:#374151}
+  .fr{text-align:right;font-size:10px;color:#6b7280;line-height:1.6}
+  </style></head>
+  <body>
+  <h1>📊 LL97 Scenario Planner — ${title}</h1>
+  <div class="cards">${cardsHTML}</div>
+  <div class="chart-wrap"><img src="${chartImg}" alt="Emissions vs Threshold by Period"></div>
+  <div class="inputs-wrap">
+    <div class="col">
+      <div class="col-hd">Property Uses &amp; Floor Area</div>
+      <table><tbody>${usesHTML}</tbody></table>
+    </div>
+    <div class="col">
+      <div class="col-hd">Energy Inputs</div>
+      <table><tbody>${energyHTML}</tbody></table>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="fb">
+      <img src="/logo.png?v=7" alt="EnergyWatch.NYC">
+      <div>
+        <div style="font-size:13px;font-weight:700;color:#1e3a5f;line-height:1.2">By NYCenergy.watch</div>
+        <div style="font-size:10px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
+      </div>
+    </div>
+    <div class="fc">LL97 Scenario Planner</div>
+    <div class="fr">
+      ${addr?`<div style="font-weight:600;color:#374151">${addr}</div>`:''}
+      ${metaParts.length?`<div style="font-size:9px;color:#9ca3af">${metaParts.join(' &nbsp;·&nbsp; ')}</div>`:''}
+      <div>${dateStr}</div>
+    </div>
+  </div>
+  <script>window.onload=function(){window.print();setTimeout(function(){window.close()},800)}<\/script>
+  </body></html>`)
+    w.document.close()
+  }
+  function _drawSpChart(below,over,thresholds,emissions){
+    const ctx=document.getElementById('sp-chart');if(!ctx)return
+    if(window._spChart){window._spChart.destroy();window._spChart=null}
+    const maxVal=Math.max(...thresholds,...emissions,1)
+    const spLine={id:'spLine',afterDatasetsDraw(chart){
+      const{ctx:c,scales:{x,y}}=chart,bw=x.getPixelForValue(1)-x.getPixelForValue(0)
+      c.save();c.strokeStyle='#991b1b';c.lineWidth=2.5;c.lineJoin='miter';c.beginPath()
+      thresholds.forEach((t,i)=>{
+        const x0=x.getPixelForValue(i)-bw/2,x1=x.getPixelForValue(i)+bw/2,yv=y.getPixelForValue(t)
+        if(i===0)c.moveTo(x0,yv);else c.lineTo(x0,yv);c.lineTo(x1,yv)
+      })
+      c.stroke();c.restore()
+    }}
+    window._spChart=new Chart(ctx,{type:'bar',plugins:[spLine],
+      data:{labels:_SP_PERIODS,datasets:[
+        {label:'Below threshold',data:below,backgroundColor:'rgba(187,247,208,0.7)',stack:'e',borderRadius:{topLeft:0,topRight:0,bottomLeft:6,bottomRight:6},borderSkipped:false},
+        {label:'Over threshold',data:over,backgroundColor:'rgba(254,226,226,0.7)',stack:'e',borderRadius:{topLeft:6,topRight:6,bottomLeft:0,bottomRight:0},borderSkipped:false},
+        {label:'Threshold',data:[],borderColor:'#991b1b',backgroundColor:'#991b1b',type:'line',pointRadius:0,borderWidth:2}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{display:true,position:'bottom',labels:{font:{size:11},boxWidth:12,boxHeight:12,padding:12,color:'#6b7280'}},
+          tooltip:{backgroundColor:'#fff',titleColor:'#111',bodyColor:'#6b7280',borderColor:'#e5e7eb',borderWidth:1,cornerRadius:8,padding:10,callbacks:{label:v=>` ${v.dataset.label}: ${Math.round(v.raw)} tCO₂e/yr`}}
+        },
+        barPercentage:0.95,categoryPercentage:0.95,
+        scales:{
+          x:{stacked:true,grid:{display:false},border:{display:false},ticks:{font:{size:11},color:'#9ca3af'}},
+          y:{stacked:true,grid:{color:'#f3f4f6'},border:{display:false},min:0,max:Math.ceil(maxVal*1.18/50)*50||100,ticks:{font:{size:11},color:'#9ca3af'},title:{display:true,text:'tCO₂e / yr',font:{size:10},color:'#9ca3af'}}
+        }
+      }
+    })
+  }
+  </script>
+
+  <!-- LL97 Scenario Planner Modal -->
+  <div id="scenario-modal" onclick="if(event.target===this)closeScenarioPlanner()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
+    <div style="background:#fff;border-radius:16px;width:min(1120px,97vw);max-height:93vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35)">
+      <!-- Header -->
+      <div style="padding:16px 22px;background:#123E6E;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:#fff">📊 LL97 Scenario Planner</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px">Edit any input — the chart and penalty estimates update instantly</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onclick="resetScenario()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">↺ Reset to Actuals</button>
+          <button onclick="printScenarioChart()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">🖨 Print</button>
+          <button onclick="closeScenarioPlanner()" style="padding:7px 14px;background:#fff;color:#123E6E;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕ Close</button>
+        </div>
+      </div>
+      <!-- Body -->
+      <div style="display:grid;grid-template-columns:310px 1fr;flex:1;overflow:hidden;min-height:0">
+        <!-- Left: inputs -->
+        <div style="padding:18px 16px;overflow-y:auto;border-right:1px solid #e5e7eb;background:#f8fafc;display:flex;flex-direction:column;gap:14px">
+          <!-- Energy use -->
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">⚡ Energy Use <span id="sp-data-year" style="font-weight:400;text-transform:none;letter-spacing:0;color:#9ca3af"></span></div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <label style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:11px;font-weight:600;color:#374151">Electricity</span>
+                <div style="display:flex;align-items:center;gap:6px"><input id="sp-elec" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kWh/yr</span></div>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:11px;font-weight:600;color:#374151">Natural Gas</span>
+                <div style="display:flex;align-items:center;gap:6px"><input id="sp-gas" type="number" min="0" step="10" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">Therms/yr</span></div>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:11px;font-weight:600;color:#374151">Fuel Oil #2</span>
+                <div style="display:flex;align-items:center;gap:6px"><input id="sp-oil2" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:11px;font-weight:600;color:#374151">Fuel Oil #4</span>
+                <div style="display:flex;align-items:center;gap:6px"><input id="sp-oil4" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+              </label>
+              <label style="display:flex;flex-direction:column;gap:3px">
+                <span style="font-size:11px;font-weight:600;color:#374151">District Steam</span>
+                <div style="display:flex;align-items:center;gap:6px"><input id="sp-steam" type="number" min="0" step="1000" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff"><span style="font-size:11px;color:#9ca3af;white-space:nowrap">kBtu/yr</span></div>
+              </label>
+            </div>
+          </div>
+          <!-- Property use -->
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">🏢 Property Use &amp; Floor Area (up to 3)</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <script>
+              function _spUseRow(n){
+                const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
+                return`<div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
+                  <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
+                    <option value="">— Select property type —</option>${opts}
+                  </select>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA" oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
+                    <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
+                  </div>
+                </div>`
+              }
+              </script>
+              <div id="sp-use-rows"></div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:#9ca3af;line-height:1.6;border-top:1px solid #e5e7eb;padding-top:12px">
+            Penalty = $268 per tCO₂e over the limit/yr.<br>
+            Electricity: 0.000289 tCO₂e/kWh (2024–2029) → 0.000145 post-decarbonization.<br>
+            Natural gas: 0.005311 tCO₂e/Therm. Fuel oil &amp; steam in kBtu/yr.
+          </div>
+        </div>
+        <!-- Right: outputs -->
+        <div style="padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
+          <div>
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
+            <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+          </div>
+          <div style="flex:1;min-height:260px">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
+            <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // Build use rows after DOM ready (needs _SP_LL97 to be defined)
+  ;(function(){
+    const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
+    const rows=[1,2,3].map(n=>`
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
+        <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
+          <option value="">— Select property type —</option>${opts}
+        </select>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA sq.ft." oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
+          <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
+        </div>
+      </div>`).join('')
+    const el=document.getElementById('sp-use-rows')
+    if(el)el.innerHTML=rows
+  })()
+  </script>
+  </body>
+  </html>
 <meta name="description" content="Track LL97, LL84, LL88, and LL95 compliance for NYC buildings. Carbon emissions calculators, penalty estimators, and deadline tracking for property managers and engineers."/>
 <meta property="og:title" content="NYCEnergy.Watch"/>
 <meta property="og:description" content="NYC building energy compliance dashboard for LL97, LL84, LL88 tracking."/>
