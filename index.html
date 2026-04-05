@@ -1611,7 +1611,8 @@
     document.getElementById('empty').style.display='none'
     const r=document.getElementById('results')
     r.style.display='block'
-    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div id="load-title" style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div id="load-sub" style="font-size:12px;color:#6b7280;margin-top:2px">Gathering address data and ownership details</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+    _startLoadMsgs()
 
     // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
     const _ck=bbl||('bin:'+bin)
@@ -1674,7 +1675,8 @@
     document.getElementById('empty').style.display='none'
     const r=document.getElementById('results')
     r.style.display='block'
-    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Checking DOB violations, LL84 benchmarking &amp; energy data</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+    r.innerHTML=`<div style="display:flex;align-items:center;gap:12px;padding:18px 20px;margin-bottom:20px;background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)"><div style="width:22px;height:22px;border:3px solid #dbeafe;border-top-color:#1D5F8C;border-radius:50%;animation:spin 0.8s linear infinite;flex-shrink:0"></div><div><div id="load-title" style="font-size:14px;font-weight:600;color:#123E6E">Energy Watch is collecting your property info…</div><div id="load-sub" style="font-size:12px;color:#6b7280;margin-top:2px">Gathering address data and ownership details</div></div></div><div class="stats-grid">${Array(6).fill('<div class="skel" style="height:76px"></div>').join('')}</div><div class="grid3">${Array(3).fill('<div class="skel" style="height:260px"></div>').join('')}</div><div class="grid21"><div class="skel" style="height:320px"></div><div class="skel" style="height:320px"></div></div>`
+    _startLoadMsgs()
 
     try{
       let bbl='',bin='',address='',borough='',zip='',lat=null,lng=null
@@ -1774,7 +1776,31 @@
     const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
   }
 
+  /* ── Dynamic loading messages ──────────────────────────────────────────── */
+  const _LOAD_MSGS=[
+    ['is collecting your property info…',             'Gathering address data and ownership details'],
+    ['is checking your DOB energy violations…',       'Scanning open violations and civil penalties'],
+    ['is checking your compliance…',                  'Reviewing LL84, LL95, and LL97 filings'],
+    ['is confirming your deadlines…',                 'Checking upcoming Local Law filing requirements'],
+    ['is calculating your LL97 carbon emissions…',    'Estimating penalty exposure by compliance period'],
+    ['is generating your full report…',               'Almost there — compiling your compliance summary'],
+  ]
+  window._loadMsgTimer=null
+  function _startLoadMsgs(){
+    if(window._loadMsgTimer) clearInterval(window._loadMsgTimer)
+    let i=0
+    window._loadMsgTimer=setInterval(()=>{
+      i=(i+1)%_LOAD_MSGS.length
+      const t=document.getElementById('load-title')
+      const s=document.getElementById('load-sub')
+      if(!t){clearInterval(window._loadMsgTimer);return}
+      t.textContent='Energy Watch '+_LOAD_MSGS[i][0]
+      s.textContent=_LOAD_MSGS[i][1]
+    },5000)
+  }
+
   function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance}){
+    if(window._loadMsgTimer){clearInterval(window._loadMsgTimer);window._loadMsgTimer=null}
     window._ll84Cache=ll84
     window._printAddress=address+(borough?', '+borough:'')
     window._printBBL=bbl||''
