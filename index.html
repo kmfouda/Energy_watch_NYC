@@ -2293,9 +2293,6 @@
 
       <div id="full-report" style="display:none">
 
-        ${rExecSummary({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll84, ll97Stats})}
-        ${rRecommendedActions({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll97Stats})}
-
         <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
         <div class="ll95-section" style="margin-bottom:14px">${rLL95(ll84)}</div>
         <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
@@ -2984,15 +2981,10 @@
       const penaltyStr=p>0?'$'+Math.round(p).toLocaleString()+'/yr est. fine':'$0 fine'
       const bgStyle=p>0?'background:#fef2f2;border:1px solid #fecaca':''
       const ratioStr=t>0?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
-      /* ADJUST: friendly LL97 emissions wording in stat card */
-      const friendlyPct2 = pct===null ? '—'
-        : pct>100 ? `${(pct-100).toFixed(1)}% above allowed limit`
-        : pct>85  ? `Approaching limit (${pct.toFixed(0)}% used)`
-        : `Within current LL97 limit`
       el.outerHTML=`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
         <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
-        <div style="font-size:13px;font-weight:600;color:${barColor};line-height:1.3;margin-bottom:4px">${friendlyPct2}</div>
-        <div style="font-size:20px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin-bottom:6px">${penaltyStr}<span style="font-size:10px;font-weight:400;color:#6b7280">${p>0?' est. fine/yr':' — no fine'}</span></div>
+        <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
+        <div style="font-size:17px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
         <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
           <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
         </div>
@@ -3022,22 +3014,8 @@
         ${periodCards}
       </div>
 
-      ${(()=>{
-        /* ADJUST: threshold for "significant future risk" warning (default: penalty doubles or >$5k jump) */
-        const p0=penalties[0], p1=penalties[1]
-        const bigJump = p1>0 && (p0===0 || p1/p0>=2 || p1-p0>5000)
-        const futureMax=Math.max(...penalties.slice(1))
-        if(!bigJump && futureMax===0) return ''
-        const futureStr=bigJump
-          ? `Projected LL97 penalties may increase significantly starting in 2030 — estimated at <strong>${fmtD(penalties[1])}/year</strong> for the 2030–2034 period. Review the chart below for the full long-term forecast.`
-          : `This building appears compliant today, but projected emissions may exceed future LL97 thresholds as limits tighten in 2030 and beyond.`
-        return `<div class="risk-warn"><div style="font-size:16px;flex-shrink:0;margin-top:2px">⚠</div><div class="risk-warn-text"><strong>Future Exposure Warning:</strong> ${futureStr}</div></div>`
-      })()}
-
-      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;margin-top:20px">Building Emissions vs Threshold by Period</div>
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Building Emissions vs Threshold by Period</div>
       <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
-
-      <div class="chart-insight" id="ll97-chart-insight" style="display:none"></div>
 
       <div id="sp-btn-wrap" style="display:flex;justify-content:flex-end;margin-top:16px">
         <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">📊 Open Scenario Planner</button>
@@ -3139,24 +3117,6 @@
     ctx.style.height = displayH + 'px'
     const c2d = ctx.getContext('2d')
     c2d.scale(printScale, printScale)
-
-    /* ADJUST: LL97 chart insight language */
-    const insightEl=document.getElementById('ll97-chart-insight')
-    if(insightEl){
-      const curPenalty=Math.round(over[0]*268)
-      const maxFuturePenalty=Math.round(Math.max(...over.slice(1))*268)
-      let insightTxt=''
-      if(over[0]>0&&maxFuturePenalty>curPenalty*1.5){
-        insightTxt=`Current estimated penalty of $${curPenalty.toLocaleString()}/yr may grow substantially — projected penalties exceed $${maxFuturePenalty.toLocaleString()}/yr in future periods as emissions limits tighten.`
-      } else if(over[0]===0&&Math.max(...over.slice(1))>0){
-        insightTxt='This building is within current LL97 limits but projected to exceed future thresholds as they tighten in 2030 and beyond — proactive planning is recommended.'
-      } else if(over[0]===0&&Math.max(...over)===0){
-        insightTxt='Projected building emissions remain within LL97 thresholds across all compliance periods based on current energy use.'
-      } else if(over[0]>0){
-        insightTxt=`Building emissions exceed the current LL97 threshold. A $268/tCO₂e penalty applies to each tonne above the limit in each compliance period.`
-      }
-      if(insightTxt){insightEl.innerHTML=insightTxt;insightEl.style.display='block'}
-    }
 
     window.ll97Chart=new Chart(ctx,{
       type:'bar',
