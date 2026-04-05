@@ -1,0 +1,217 @@
+I want to improve the results page and full report UI/UX of my single-page HTML/CSS/JavaScript web app for NYCenergy.watch.
+
+Important context:
+- The app flow is:
+  1. User lands on homepage
+  2. Searches by Address / BBL / BIN
+  3. Sees a brief results page
+  4. Enters email to unlock the full detailed report
+  5. Can print the report to PDF or contact an expert
+- The product already works. This task is NOT about rebuilding functionality.
+- This task is about making the results and full report feel more premium, more actionable, and easier to understand at a glance.
+- The current report already includes:
+  - open violations
+  - civil penalties
+  - important deadlines
+  - LL95 score / energy grade
+  - LL97 carbon emissions and penalties
+  - building info
+  - LL84 charts and annual consumption table
+  - LL97 penalty forecast by period
+  - DOB violations details
+  - print and contact actions
+
+Main goal:
+Upgrade the results and report experience from “data dashboard” to “decision tool.”
+
+Design direction:
+- Professional
+- Consultant-grade
+- Practical, not flashy
+- Clear hierarchy
+- Easier for property owners, managers, and non-engineers to understand
+- Still credible for engineers and consultants
+- Strong visual emphasis on risk, penalties, deadlines, and actions
+- Mobile responsive
+- Lightweight and compatible with a single-page HTML app
+
+What to change:
+
+1. Add an Overall Status block at the top
+Create a highly visible summary banner at the top of the results/report area.
+
+This section should clearly display:
+- Overall Status: Compliant / At Risk / Not Compliant
+- Estimated LL97 Penalty (current period)
+- Total active energy-related violations
+- Total civil penalty due
+- Current energy grade
+- Next important deadline
+
+This should be the first thing the user sees after the building name.
+
+Use strong visual hierarchy:
+- status badge/color
+- larger font for dollar amounts
+- compact summary layout
+- easy to scan in one glance
+
+2. Improve the framing of LL97 emissions
+Right now the UI shows things like “111.3% of limit used.”
+Change this to more user-friendly language.
+
+Examples:
+- “11.3% above allowed LL97 emissions limit”
+- “Within current LL97 limit”
+- “Projected to exceed future limits”
+
+Do not force users to interpret percentages on their own.
+Translate data into plain-language risk wording.
+
+3. Make the money more dominant
+The current penalty information is valuable, but it needs stronger emphasis.
+
+Update the UI so the estimated penalty is one of the most visually prominent elements.
+Examples:
+- “Estimated LL97 penalty: $20,948/year”
+- “Total penalties currently due: $4,000”
+- “Projected penalty starting 2030: $132,115/year”
+
+Use strong typography and clean card styling.
+
+4. Add a short executive summary
+Insert a concise summary paragraph near the top of the full report, below the Overall Status section.
+
+This paragraph should automatically summarize the building in plain language.
+Example structure:
+- whether the building appears compliant or not
+- current estimated LL97 penalty
+- number of active violations and total amount due
+- major near-term deadline or risk
+- brief note about future exposure
+
+Example style:
+“This building appears to be currently non-compliant with LL97 and is estimated to incur approximately $20,948 per year in carbon penalties during the 2024–2029 compliance period. It also has 5 active energy-related violations totaling $4,000, with important filing deadlines approaching.”
+
+Keep the tone professional and concise.
+
+5. Add a Recommended Actions section
+Near the top of the full report, add a section called “Recommended Actions.”
+
+This should generate a short prioritized list based on available data.
+Examples:
+- File overdue LL84 benchmarking submission
+- Resolve active LL33 energy grade violations
+- Review LL97 emissions reduction strategy before 2030 threshold changes
+- Verify building gross floor area and usage classification
+- Consult a qualified energy professional for compliance planning
+
+This should feel helpful and practical, not generic.
+
+6. Improve the brief results page before email capture
+The teaser page should not give everything away, but it should create urgency.
+
+For the pre-email results screen:
+- show overall status
+- show estimated penalty
+- show total active violations
+- show next deadline
+- show one or two key summary metrics
+- blur, lock, collapse, or partially hide the deeper sections
+
+Add a stronger email unlock module with copy like:
+“Unlock Full Building Report”
+“Get the full compliance breakdown, penalty forecast, violation details, and recommended next steps.”
+
+Make the conversion area more prominent.
+
+7. Add future risk warning
+In the LL97 section, visually emphasize future periods where the penalty sharply increases.
+
+Add a small warning message if future projected penalties rise substantially.
+Example:
+“Warning: projected LL97 penalties may increase significantly starting in 2030.”
+
+Make this easy to notice.
+
+8. Turn charts into insights
+Do not only show charts and tables.
+Add one short plain-language insight beneath major charts.
+
+Examples:
+- “ENERGY STAR score declined below the national median in 2022 before recovering in 2023.”
+- “Site EUI increased significantly through 2022, then improved in 2023.”
+- “Projected emissions remain above future LL97 thresholds unless building performance changes.”
+
+Keep each insight short and readable.
+
+9. Reorder visual hierarchy
+The report should prioritize:
+1. Overall compliance status
+2. Current and future penalties
+3. Violations and deadlines
+4. Recommended actions
+5. Supporting charts and detailed data tables
+
+Make sure the report does not feel like every block has equal weight.
+
+10. Upgrade bottom CTAs
+The current bottom actions are “Print Report” and “Contact an Expert.”
+Keep those, but improve their wording and hierarchy.
+
+Suggested buttons:
+- Print Full Report
+- Request Compliance Review
+or
+- Talk to an LL97 Expert
+
+The expert/contact button should feel more valuable and service-oriented.
+
+11. Improve wording for non-technical users
+Throughout the report, reduce internal/technical phrasing where possible and replace it with clearer interpretations.
+Keep technical accuracy, but improve readability.
+
+Examples:
+- replace “of limit used” with “above limit” or “within limit”
+- add labels like “Current Exposure,” “Future Risk,” “Action Needed,” “Penalty Outlook”
+- make deadlines feel more urgent and human-readable
+
+12. Keep the report printable
+Any design improvements must still work well when printing to PDF.
+Maintain:
+- clean page breaks
+- readable fonts
+- no cut-off cards
+- sensible spacing for print layout
+- professional PDF appearance
+
+Technical requirements:
+- Keep this compatible with a single-page HTML/CSS/JS architecture
+- Do not rebuild the whole app
+- Work within the current structure and existing functionality
+- Use clean semantic HTML and organized CSS
+- Add comments in code where I can adjust:
+  - status logic
+  - summary wording
+  - recommended actions logic
+  - locked/unlocked result sections
+- Keep everything mobile responsive
+- Do not introduce heavy frameworks unless absolutely necessary
+
+Deliverables:
+1. Updated HTML structure for results summary and full report
+2. Updated CSS for premium visual hierarchy and responsiveness
+3. Minimal JS updates needed for:
+   - status badges
+   - executive summary generation
+   - recommended actions generation
+   - teaser locking/unlocking behavior
+4. Code comments so I can easily customize text and thresholds later
+
+The final experience should feel:
+- more premium
+- more action-oriented
+- easier to understand
+- more persuasive for owners/managers
+- better at converting teaser-page users into email submissions
+- better at turning full-report users into consulting leads

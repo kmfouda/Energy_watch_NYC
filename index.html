@@ -603,6 +603,15 @@
     .stats-grid,.stats-grid>div{break-inside:avoid}
     .report-unlocked #full-report{display:block!important}
     #gate-bar{display:none!important}
+    .sb,.exec-summary,.rec-actions{break-inside:avoid;page-break-inside:avoid}
+    .sb{border:1.5px solid #CBD5E0!important;background:#f9fafb!important}
+    .sb-status{background:#f9fafb!important}
+    .sb--red .sb-status,.sb--red{background:#fef2f2!important}
+    .sb--green .sb-status,.sb--green{background:#edfaf3!important}
+    .sb--amber .sb-status,.sb--amber{background:#fffbeb!important}
+    .exec-summary{background:#EBF1F8!important;border:1px solid #CBD5E0!important}
+    .risk-warn{break-inside:avoid;page-break-inside:avoid;background:#fffbeb!important;border:1px solid #fde68a!important}
+    .chart-insight{break-inside:avoid;background:#f9fafb!important;border-left:3px solid #CBD5E0!important}
     .print-header{display:block!important}
     details{display:block}
     details summary{display:none}
@@ -722,6 +731,112 @@
   @media(max-width:400px){
     .quick-btns{grid-template-columns:1fr}
     .stats-grid{grid-template-columns:1fr 1fr!important}
+  }
+
+  /* ── Status Banner ── */
+  .sb{
+    display:flex;align-items:stretch;
+    background:var(--surface);border-radius:var(--radius-lg);
+    border:2px solid var(--border);overflow:hidden;
+    margin-bottom:16px;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .sb-status{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 20px;flex:1;min-width:0;
+  }
+  .sb-icon{font-size:26px;flex-shrink:0;line-height:1}
+  .sb-label{font-size:14px;font-weight:700;margin-bottom:3px}
+  .sb-desc{font-size:12px;color:var(--muted);line-height:1.5;max-width:440px}
+  .sb-metrics{
+    display:flex;align-items:stretch;
+    border-left:1px solid var(--border);flex-shrink:0;
+  }
+  .sb-metric{
+    display:flex;flex-direction:column;justify-content:center;
+    padding:14px 18px;text-align:center;min-width:90px;
+    border-left:1px solid var(--border);
+  }
+  .sb-metric:first-child{border-left:none}
+  .sb-mlabel{
+    font-size:9px;font-weight:700;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;white-space:nowrap;
+  }
+  .sb-mval{font-size:20px;font-weight:700;line-height:1.1;margin-bottom:2px}
+  .sb-msub{font-size:9px;color:var(--faint)}
+  .sb--red{border-color:#fecaca}
+  .sb--red .sb-status{background:#fef2f2}
+  .sb--amber{border-color:#fde68a}
+  .sb--amber .sb-status{background:#fffbeb}
+  .sb--green{border-color:#a3d9bc}
+  .sb--green .sb-status{background:#edfaf3}
+  .sb--grey .sb-status{background:var(--surface2)}
+  @media(max-width:900px){
+    .sb{flex-wrap:wrap}
+    .sb-status{padding:14px 16px}
+    .sb-metrics{border-left:none;border-top:1px solid var(--border);width:100%}
+    .sb-metric{flex:1;padding:12px 10px;min-width:70px}
+  }
+
+  /* ── Executive Summary ── */
+  .exec-summary{
+    background:var(--navy-lt);border:1px solid rgba(18,62,110,.14);
+    border-radius:var(--radius-lg);padding:18px 22px;margin-bottom:14px;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .exec-summary-title{
+    font-size:9px;font-weight:700;color:var(--blue);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;
+  }
+  .exec-summary-text{font-size:13px;color:var(--text);line-height:1.8}
+
+  /* ── Recommended Actions ── */
+  .rec-actions{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:14px;
+  }
+  .rec-actions-title{
+    font-size:9px;font-weight:700;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;
+    padding-bottom:10px;border-bottom:1px solid var(--border-lt);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .rec-item{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:8px 0;border-bottom:1px solid var(--border-lt);
+  }
+  .rec-item:last-child{border-bottom:none}
+  .rec-num{
+    width:20px;height:20px;border-radius:50%;flex-shrink:0;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:700;
+  }
+  .rec-num--red{background:#fef2f2;color:#991b1b}
+  .rec-num--amber{background:#fffbeb;color:#92400e}
+  .rec-num--blue{background:#e6eff7;color:#1d5f8c}
+  .rec-text{flex:1;font-size:13px;line-height:1.55;color:var(--text)}
+  .rec-tag{
+    font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;
+    white-space:nowrap;flex-shrink:0;margin-top:2px;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+
+  /* ── Future Risk Warning ── */
+  .risk-warn{
+    display:flex;align-items:flex-start;gap:10px;
+    background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);
+    padding:12px 14px;margin-top:14px;
+    print-color-adjust:exact;-webkit-print-color-adjust:exact;
+  }
+  .risk-warn-text{font-size:12px;color:#78350f;line-height:1.65}
+  .risk-warn-text strong{color:#92400e}
+
+  /* ── Chart Insight ── */
+  .chart-insight{
+    font-size:12px;color:var(--muted);
+    background:var(--surface2);border-radius:var(--radius);
+    padding:10px 14px;margin-top:10px;line-height:1.7;
+    border-left:3px solid var(--blue-ring);
   }
   </style>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -1802,6 +1917,178 @@
     const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     STATUS BANNER — shows at top of every result
+     Thresholds: pct > 100 = Action Required, pct > 85 = Review
+     ══════════════════════════════════════════════════════════════ */
+  function rStatusBanner(openV, civilPenaltyTotal, ll97Penalty2024, grade, ll97Stats) {
+    const hasViolations = openV > 0
+    const hasLL97Penalty = ll97Penalty2024 !== null && ll97Penalty2024 > 0
+    const hasCivilPenalty = civilPenaltyTotal > 0
+    const pct = ll97Stats.threshold > 0 ? (ll97Stats.building / ll97Stats.threshold * 100) : null
+    const nearLimit = pct !== null && pct > 85 && pct <= 100
+
+    let cls, icon, label, desc
+    if (hasViolations || hasLL97Penalty || hasCivilPenalty) {
+      cls='sb--red'; icon='⚠'; label='Action Required'
+      const parts=[]
+      if (hasLL97Penalty) parts.push(`estimated LL97 carbon penalties of $${Math.round(ll97Penalty2024).toLocaleString()}/yr`)
+      if (hasViolations) parts.push(`${openV} active energy violation${openV!==1?'s':''}`)
+      desc='This building has '+parts.join(' and ')+' that require immediate attention.'
+    } else if (nearLimit) {
+      cls='sb--amber'; icon='●'; label='Review Recommended'
+      desc='No active violations or penalties detected, but this building is approaching its LL97 emissions limit.'
+    } else if (ll97Stats.building > 0) {
+      cls='sb--green'; icon='✓'; label='Currently Compliant'
+      desc='No active energy violations or estimated LL97 carbon penalties detected for this building.'
+    } else {
+      cls='sb--grey'; icon='—'; label='Status Unknown'
+      desc='Insufficient LL84 data to determine full compliance status. Review the sections below.'
+    }
+
+    const G = gstyle(grade)
+    const penaltyStr = ll97Penalty2024 === null ? 'N/A'
+      : ll97Penalty2024 > 0 ? '$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr'
+      : '$0'
+    const penaltyColor = ll97Penalty2024 > 0 ? '#dc2626' : ll97Stats.building > 0 ? '#059669' : 'var(--text)'
+    const civilStr = civilPenaltyTotal > 0 ? '$'+civilPenaltyTotal.toLocaleString()+' due' : 'none'
+    const civilColor = civilPenaltyTotal > 0 ? '#dc2626' : '#059669'
+
+    return `<div class="sb ${cls}">
+      <div class="sb-status">
+        <div class="sb-icon">${icon}</div>
+        <div>
+          <div class="sb-label">${label}</div>
+          <div class="sb-desc">${desc}</div>
+        </div>
+      </div>
+      <div class="sb-metrics">
+        <div class="sb-metric">
+          <div class="sb-mlabel">LL97 Penalty</div>
+          <div class="sb-mval" style="color:${penaltyColor};font-size:${ll97Penalty2024>0?'16px':'18px'}">${penaltyStr}</div>
+          <div class="sb-msub">est. 2024–2029</div>
+        </div>
+        <div class="sb-metric">
+          <div class="sb-mlabel">Active Violations</div>
+          <div class="sb-mval" style="color:${openV>0?'#dc2626':'#059669'}">${openV}</div>
+          <div class="sb-msub" style="color:${civilColor}">${civilStr}</div>
+        </div>
+        <div class="sb-metric">
+          <div class="sb-mlabel">Energy Grade</div>
+          <div class="sb-mval" style="color:${G.tx};font-size:22px">${grade}</div>
+          <div class="sb-msub">LL95</div>
+        </div>
+        <div class="sb-metric">
+          <div class="sb-mlabel">Next Deadline</div>
+          <div class="sb-mval" style="font-size:14px;color:#991b1b">${nextMay1()}</div>
+          <div class="sb-msub">LL84 &amp; LL97</div>
+        </div>
+      </div>
+    </div>`
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     EXECUTIVE SUMMARY — auto-generated paragraph
+     Customize summary language here
+     ══════════════════════════════════════════════════════════════ */
+  function rExecSummary({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll84, ll97Stats}) {
+    const L = ll84.length ? ll84[ll84.length-1] : null
+    let ll97Sentence
+    if (ll97Penalty2024 === null) {
+      ll97Sentence = 'LL97 carbon emissions data is unavailable — the building may lack LL84 benchmarking records required for the calculation.'
+    } else if (ll97Penalty2024 > 0) {
+      ll97Sentence = `This building is estimated to incur approximately <strong>$${Math.round(ll97Penalty2024).toLocaleString()}/year</strong> in LL97 carbon penalties during the 2024–2029 compliance period.`
+    } else {
+      ll97Sentence = 'Based on available LL84 data, this building appears to be within its LL97 carbon emissions limit for the 2024–2029 compliance period.'
+    }
+    const violSentence = openV > 0
+      ? ` It has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong> with total civil penalties of <strong>$${civilPenaltyTotal.toLocaleString()}</strong>.`
+      : ' No active energy-related DOB violations were found.'
+    const gradeSentence = grade==='A'||grade==='B'
+      ? ` The building holds an LL95 energy grade of <strong>${grade}</strong>.`
+      : grade==='C'||grade==='D'
+      ? ` The current LL95 energy grade is <strong>${grade}</strong>, indicating room for performance improvement.`
+      : grade==='F'
+      ? ' The building has not filed required LL84 benchmarking data and may receive an F under LL95.'
+      : ''
+    const deadlineSentence = ` The next major compliance deadline is <strong>${nextMay1()}</strong> for LL84 benchmarking and LL97 carbon reporting.`
+    const futureSentence = ll97Penalty2024 > 0
+      ? ' LL97 thresholds tighten significantly in 2030 and beyond — review the projected penalty section for long-term financial exposure.'
+      : ''
+    return `<div class="exec-summary">
+      <div class="exec-summary-title">Executive Summary</div>
+      <div class="exec-summary-text">${ll97Sentence}${violSentence}${gradeSentence}${deadlineSentence}${futureSentence}</div>
+    </div>`
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+     RECOMMENDED ACTIONS — prioritized action list
+     Add, remove, or reword actions below
+     ══════════════════════════════════════════════════════════════ */
+  function rRecommendedActions({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll97Stats}) {
+    const actions = []
+    const benchV   = violations.filter(v=>(v.violation_type_code||'').toUpperCase()==='BENCH')
+    const egradeV  = violations.filter(v=>(v.violation_type_code||'').toUpperCase().includes('EGRADE'))
+    const earcxV   = violations.filter(v=>(v.violation_type_code||'').toUpperCase().includes('EARCX'))
+    const pct = ll97Stats.threshold > 0 ? (ll97Stats.building / ll97Stats.threshold * 100) : null
+
+    /* ── Priority: Immediate (red) ── */
+    if (ll97Penalty2024 !== null && ll97Penalty2024 > 0) {
+      actions.push({p:'red', tag:'Immediate',
+        text:`Develop an LL97 compliance strategy — estimated penalty is <strong>$${Math.round(ll97Penalty2024).toLocaleString()}/year</strong> for 2024–2029. Engage a qualified energy professional to identify emissions reduction options.`})
+    }
+    if (egradeV.length > 0) {
+      actions.push({p:'red', tag:'Immediate',
+        text:`Resolve ${egradeV.length} active LL33 energy grade violation${egradeV.length!==1?'s':''} — each carries a <strong>$1,250</strong> civil penalty.`})
+    }
+    if (earcxV.length > 0) {
+      actions.push({p:'red', tag:'Immediate',
+        text:`Address ${earcxV.length} LL87 energy audit / retro-commissioning violation${earcxV.length!==1?'s':''} — each carries a <strong>$5,000</strong> civil penalty.`})
+    }
+    if (benchV.length > 0) {
+      actions.push({p:'red', tag:'Immediate',
+        text:`File overdue LL84 benchmarking submission — ${benchV.length} active violation${benchV.length!==1?'s':''} totaling <strong>$${(benchV.length*500).toLocaleString()}</strong> in penalties.`})
+    }
+
+    /* ── Priority: Near-Term (amber) ── */
+    if (pct !== null && pct > 85 && pct <= 100) {
+      actions.push({p:'amber', tag:'Near-Term',
+        text:`Review LL97 energy reduction strategy — this building is at <strong>${pct.toFixed(0)}%</strong> of its 2024–2029 emissions limit and risks exceeding stricter future thresholds.`})
+    }
+    if (grade==='C'||grade==='D') {
+      actions.push({p:'amber', tag:'Near-Term',
+        text:`Improve ENERGY STAR score to raise LL95 energy grade from <strong>${grade}</strong>. NYC will require public posting of energy grades starting October 2026.`})
+    }
+    if (ll97Penalty2024 !== null) {
+      actions.push({p:'amber', tag:'Near-Term',
+        text:'Review projected LL97 penalties starting in 2030 — thresholds tighten sharply and may significantly increase exposure beyond the current period.'})
+    }
+
+    /* ── Priority: Planning (blue) ── */
+    actions.push({p:'blue', tag:'Planning',
+      text:'Verify gross floor area and property use classification in LL84 benchmarking records — errors directly affect LL97 threshold calculations and penalty estimates.'})
+    actions.push({p:'blue', tag:'Planning',
+      text:'Consult a qualified NYC energy compliance professional to validate these estimates and develop a long-term compliance roadmap.'})
+
+    const numColor = {red:'rec-num--red', amber:'rec-num--amber', blue:'rec-num--blue'}
+    const tagStyle = {
+      red:'background:#fef2f2;color:#991b1b',
+      amber:'background:#fffbeb;color:#92400e',
+      blue:'background:#e6eff7;color:#1d5f8c'
+    }
+    return `<div class="rec-actions">
+      <div class="rec-actions-title">
+        <span>Recommended Actions</span>
+        <span class="cc">${actions.length} items — prioritized</span>
+      </div>
+      ${actions.map((a,i)=>`<div class="rec-item">
+        <div class="rec-num ${numColor[a.p]}">${i+1}</div>
+        <div class="rec-text">${a.text}</div>
+        <div class="rec-tag" style="${tagStyle[a.p]}">${a.tag}</div>
+      </div>`).join('')}
+    </div>`
+  }
+
   function renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance}){
     window._ll84Cache=ll84
     window._printAddress=address+(borough?', '+borough:'')
@@ -1884,6 +2171,7 @@
     const G=gstyle(grade)
 
     document.getElementById('results').innerHTML=`
+      ${rStatusBanner(openV, civilPenaltyTotal, ll97Penalty2024, grade, ll97Stats)}
       <div style="display:grid;grid-template-columns:1.5fr 4fr 1.5fr 2fr;gap:10px;margin-bottom:16px">
         <div class="stat" style="background:${openV>0||civilPenaltyTotal>0?'#fef2f2':'#f9fafb'};border:1px solid ${openV>0||civilPenaltyTotal>0?'#fecaca':'#e5e7eb'}">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
@@ -1903,16 +2191,20 @@
           const b=ll97Stats.building, t=ll97Stats.threshold
           const hasThr=t>0
           const pct=hasThr?(b/t*100):null
-          const pctStr=pct!==null?pct.toFixed(1)+'%':'—'
           const barW=pct!==null?Math.min(100,pct):0
           const barColor=pct>100?'#dc2626':pct>85?'#d97706':'#059669'
-          const penaltyStr=ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr est. fine':'$0 fine'
+          /* ADJUST: friendly LL97 emissions wording */
+          const friendlyPct = pct===null ? '—'
+            : pct>100 ? `${(pct-100).toFixed(1)}% above allowed limit`
+            : pct>85  ? `Approaching limit (${pct.toFixed(0)}% used)`
+            : `Within current LL97 limit`
+          const penaltyStr=ll97Penalty2024>0?'$'+Math.round(ll97Penalty2024).toLocaleString()+'/yr':'$0'
           const bgStyle=ll97Penalty2024>0?'background:#fef2f2;border:1px solid #fecaca':''
           const ratioStr=hasThr?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
           return`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
             <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
-            <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
-            <div style="font-size:17px;font-weight:700;color:${ll97Penalty2024>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
+            <div style="font-size:13px;font-weight:600;color:${barColor};line-height:1.3;margin-bottom:4px">${friendlyPct}</div>
+            <div style="font-size:20px;font-weight:700;color:${ll97Penalty2024>0?'#dc2626':'#059669'};line-height:1.2;margin-bottom:6px">${penaltyStr}<span style="font-size:10px;font-weight:400;color:#6b7280">${ll97Penalty2024>0?' est. fine/yr':' — no fine'}</span></div>
             <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
               <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
             </div>
@@ -1968,8 +2260,8 @@
       </div>
       <div id="gate-bar" class="gate-bar">
         <div style="width:100%;margin-bottom:4px">
-          <div style="font-size:14px;font-weight:700;color:#123E6E;margin-bottom:4px">Unlock Your Full Property Report</div>
-          <div style="font-size:11px;color:#9ca3af;line-height:1.5">Enter your email and role to access LL84 benchmarking history, LL97 carbon emissions calculator, active energy-related violations, and more.</div>
+          <div style="font-size:14px;font-weight:700;color:#123E6E;margin-bottom:5px">Unlock Full Building Report →</div>
+          <div style="font-size:11px;color:#4A6278;line-height:1.65">Get the full compliance breakdown — LL97 carbon emissions calculator, LL84 benchmarking history, active violation details, penalty forecasts through 2050, and prioritized recommended actions.</div>
         </div>
         <div style="flex:1;min-width:180px">
           <div class="gate-label">Your email</div>
@@ -2001,19 +2293,23 @@
 
       <div id="full-report" style="display:none">
 
+        ${rExecSummary({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll84, ll97Stats})}
+        ${rRecommendedActions({openV, civilPenaltyTotal, ll97Penalty2024, grade, violations, ll97Stats})}
+
+        <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
+        <div class="ll95-section" style="margin-bottom:14px">${rLL95(ll84)}</div>
+        <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
+
         <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
         <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
-        <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
-        <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
-        <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
       </div>
 
       <div id="action-btns" style="display:none;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
-        <button onclick="printAndLog()" style="padding:12px 28px;background:#6a8e4e;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
-          🖨 Print Report
+        <button onclick="printAndLog()" style="padding:12px 30px;background:#1A4A80;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.01em">
+          🖨 Print Full Report
         </button>
-        <button onclick="contactExpert()" style="padding:12px 28px;background:#fff;color:#6a8e4e;border:2px solid #6a8e4e;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
-          💬 Contact an Expert
+        <button onclick="contactExpert()" style="padding:12px 30px;background:#fff;color:#1A4A80;border:2px solid #1A4A80;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:.01em">
+          📋 Request Compliance Review
         </button>
       </div>
     `
@@ -2363,7 +2659,28 @@
           <canvas id="score-chart" height="160"></canvas>
         </div>
         <div><div class="clabel">Site EUI trend (kBtu/ft²)</div><canvas id="eui-chart" height="160"></canvas></div>
-      </div>`:''}
+      </div>
+      ${(()=>{
+        /* ADJUST: chart insight language for ENERGY STAR and EUI trends */
+        const first=sorted[0], last=sorted[sorted.length-1]
+        const s0=parseInt(first.energy_star_score)||0, sN=parseInt(last.energy_star_score)||0
+        const e0=parseFloat(first.site_eui_kbtu_ft)||0, eN=parseFloat(last.site_eui_kbtu_ft)||0
+        const yr0=first.report_year, yrN=last.report_year
+        let scoreTxt='', euiTxt=''
+        if(s0&&sN){
+          const diff=sN-s0
+          scoreTxt=diff>3?`ENERGY STAR score improved by ${diff} points from ${yr0} to ${yrN}, indicating better energy performance.`
+            :diff<-3?`ENERGY STAR score declined by ${Math.abs(diff)} points from ${yr0} to ${yrN} — review benchmarking data for performance drivers.`
+            :`ENERGY STAR score remained relatively stable from ${yr0} to ${yrN}.`
+        }
+        if(e0&&eN){
+          const pct=((eN-e0)/e0*100)
+          euiTxt=pct<-5?` Site EUI improved (${pct.toFixed(0)}%) over the same period, reflecting lower energy intensity.`
+            :pct>5?` Site EUI increased ${pct.toFixed(0)}% — higher energy intensity may affect future LL97 compliance.`
+            :' Site EUI was relatively stable over the reported period.'
+        }
+        return scoreTxt||euiTxt ? `<div class="chart-insight">${scoreTxt}${euiTxt}</div>` : ''
+      })()}`:''}
 
       <div style="overflow-x:auto">
         <table class="htable" style="width:100%">
@@ -2667,10 +2984,15 @@
       const penaltyStr=p>0?'$'+Math.round(p).toLocaleString()+'/yr est. fine':'$0 fine'
       const bgStyle=p>0?'background:#fef2f2;border:1px solid #fecaca':''
       const ratioStr=t>0?`${b.toFixed(2)} / ${t.toFixed(2)} tCO₂e`:(b.toFixed(2)+' tCO₂e emitted')
+      /* ADJUST: friendly LL97 emissions wording in stat card */
+      const friendlyPct2 = pct===null ? '—'
+        : pct>100 ? `${(pct-100).toFixed(1)}% above allowed limit`
+        : pct>85  ? `Approaching limit (${pct.toFixed(0)}% used)`
+        : `Within current LL97 limit`
       el.outerHTML=`<div class="stat" id="ll97-penalty-stat" style="${bgStyle}">
         <div class="stat-label" style="margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
-        <div style="font-size:17px;font-weight:700;color:${barColor};line-height:1.2">${pctStr} <span style="font-size:11px;font-weight:400;color:#374151">of limit used</span></div>
-        <div style="font-size:17px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin:2px 0 6px">${penaltyStr}</div>
+        <div style="font-size:13px;font-weight:600;color:${barColor};line-height:1.3;margin-bottom:4px">${friendlyPct2}</div>
+        <div style="font-size:20px;font-weight:700;color:${p>0?'#dc2626':'#059669'};line-height:1.2;margin-bottom:6px">${penaltyStr}<span style="font-size:10px;font-weight:400;color:#6b7280">${p>0?' est. fine/yr':' — no fine'}</span></div>
         <div style="height:7px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:4px">
           <div style="height:100%;width:${barW}%;background:${barColor};border-radius:4px"></div>
         </div>
@@ -2700,8 +3022,22 @@
         ${periodCards}
       </div>
 
-      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Building Emissions vs Threshold by Period</div>
+      ${(()=>{
+        /* ADJUST: threshold for "significant future risk" warning (default: penalty doubles or >$5k jump) */
+        const p0=penalties[0], p1=penalties[1]
+        const bigJump = p1>0 && (p0===0 || p1/p0>=2 || p1-p0>5000)
+        const futureMax=Math.max(...penalties.slice(1))
+        if(!bigJump && futureMax===0) return ''
+        const futureStr=bigJump
+          ? `Projected LL97 penalties may increase significantly starting in 2030 — estimated at <strong>${fmtD(penalties[1])}/year</strong> for the 2030–2034 period. Review the chart below for the full long-term forecast.`
+          : `This building appears compliant today, but projected emissions may exceed future LL97 thresholds as limits tighten in 2030 and beyond.`
+        return `<div class="risk-warn"><div style="font-size:16px;flex-shrink:0;margin-top:2px">⚠</div><div class="risk-warn-text"><strong>Future Exposure Warning:</strong> ${futureStr}</div></div>`
+      })()}
+
+      <div style="font-size:11px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;margin-top:20px">Building Emissions vs Threshold by Period</div>
       <div style="position:relative;height:350px" id="ll97-chart-wrap"><canvas id="ll97-chart"></canvas></div>
+
+      <div class="chart-insight" id="ll97-chart-insight" style="display:none"></div>
 
       <div id="sp-btn-wrap" style="display:flex;justify-content:flex-end;margin-top:16px">
         <button onclick="openScenarioPlanner()" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:#123E6E;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">📊 Open Scenario Planner</button>
@@ -2803,6 +3139,24 @@
     ctx.style.height = displayH + 'px'
     const c2d = ctx.getContext('2d')
     c2d.scale(printScale, printScale)
+
+    /* ADJUST: LL97 chart insight language */
+    const insightEl=document.getElementById('ll97-chart-insight')
+    if(insightEl){
+      const curPenalty=Math.round(over[0]*268)
+      const maxFuturePenalty=Math.round(Math.max(...over.slice(1))*268)
+      let insightTxt=''
+      if(over[0]>0&&maxFuturePenalty>curPenalty*1.5){
+        insightTxt=`Current estimated penalty of $${curPenalty.toLocaleString()}/yr may grow substantially — projected penalties exceed $${maxFuturePenalty.toLocaleString()}/yr in future periods as emissions limits tighten.`
+      } else if(over[0]===0&&Math.max(...over.slice(1))>0){
+        insightTxt='This building is within current LL97 limits but projected to exceed future thresholds as they tighten in 2030 and beyond — proactive planning is recommended.'
+      } else if(over[0]===0&&Math.max(...over)===0){
+        insightTxt='Projected building emissions remain within LL97 thresholds across all compliance periods based on current energy use.'
+      } else if(over[0]>0){
+        insightTxt=`Building emissions exceed the current LL97 threshold. A $268/tCO₂e penalty applies to each tonne above the limit in each compliance period.`
+      }
+      if(insightTxt){insightEl.innerHTML=insightTxt;insightEl.style.display='block'}
+    }
 
     window.ll97Chart=new Chart(ctx,{
       type:'bar',
