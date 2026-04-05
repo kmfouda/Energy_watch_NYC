@@ -155,7 +155,7 @@
 
   /* ── HERO ── */
   .lp-hero{
-    background:linear-gradient(160deg,#0D2E54 0%,#123E6E 55%,#1D5F8C 100%);
+    background:linear-gradient(160deg,#1A4A80 0%,#1F5C9E 55%,#2670B0 100%);
     padding:60px 24px 56px;
     text-align:center;
   }
@@ -254,53 +254,42 @@
     box-shadow:var(--shadow);
     transform:translateY(-2px);
   }
-  .lp-card4-icon{font-size:24px;margin-bottom:12px;line-height:1}
+  .lp-card4-icon{margin-bottom:14px;line-height:1}
+  .lp-card4-icon svg{display:block}
   .lp-card4-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px}
   .lp-card4-desc{font-size:12px;color:var(--muted);line-height:1.65}
 
   /* ── REPORT PREVIEW ── */
-  .lp-preview-section{padding-top:72px;padding-bottom:72px}
-  .lp-preview-wrap{margin-top:36px;display:flex;justify-content:center}
-  .lp-preview-card{
-    width:100%;max-width:820px;
-    background:var(--surface);
+  .lp-preview-section{padding-top:64px;padding-bottom:64px}
+  .lp-preview-screenshots{
+    display:grid;grid-template-columns:1fr 1fr;gap:24px;
+    margin-top:36px;
+  }
+  @media(max-width:820px){.lp-preview-screenshots{grid-template-columns:1fr}}
+  .lp-ss-wrap{
     border:1px solid var(--border);
     border-radius:var(--radius-lg);
-    box-shadow:0 8px 40px rgba(13,31,51,.10);
     overflow:hidden;
+    box-shadow:0 4px 20px rgba(13,31,51,.08);
+    background:var(--surface);
   }
-  .lp-preview-row{
-    display:grid;grid-template-columns:repeat(4,1fr);
-    border-bottom:1px solid var(--border-lt);
+  .lp-ss-label{
+    font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+    color:var(--faint);padding:12px 16px;
+    border-bottom:1px solid var(--border-lt);background:var(--surface2);
   }
-  @media(max-width:600px){.lp-preview-row{grid-template-columns:repeat(2,1fr)}}
-  .lp-preview-stat{
-    padding:18px 16px;border-right:1px solid var(--border-lt);
+  .lp-ss-img{
+    display:block;width:100%;height:auto;
   }
-  .lp-preview-stat:last-child{border-right:none}
-  .lp-ps-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:5px}
-  .lp-ps-val{font-size:20px;font-weight:700}
-  .lp-ps-red .lp-ps-val{color:#991B1B}
-  .lp-ps-amber .lp-ps-val{color:#92400E}
-  .lp-ps-green .lp-ps-val{color:#1A6B41}
-  .lp-ps-blue .lp-ps-val{color:#1D5F8C}
-  .lp-preview-bar{padding:20px 20px 16px}
-  .lp-preview-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:14px}
-  .lp-preview-bars{display:flex;flex-direction:column;gap:7px}
-  .lp-pbar{
-    display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);
+  .lp-ss-calc-note{
+    display:flex;align-items:flex-start;gap:8px;
+    padding:12px 14px;font-size:12px;color:var(--blue);
+    background:var(--blue-lt);border-top:1px solid var(--border-lt);
+    line-height:1.55;
   }
-  .lp-pbar span{width:72px;flex-shrink:0;font-weight:500}
-  .lp-pbar::after{
-    content:'';display:block;height:18px;border-radius:4px;
-    background:var(--col,#bbf7d0);width:var(--pct,60%);
-    transition:width .3s;
-  }
-  .lp-pbar-over::after{background:var(--col,#fca5a5)}
-  .lp-preview-footer{
-    text-align:center;padding:12px;
-    font-size:11px;color:var(--faint);
-    background:var(--surface2);border-top:1px solid var(--border-lt);
+  .lp-preview-cta-note{
+    text-align:center;margin-top:20px;
+    font-size:12px;color:var(--faint);
   }
 
   /* ── HOW IT WORKS ── */
@@ -367,7 +356,7 @@
 
   /* ── CTA BAND ── */
   .lp-cta{
-    background:linear-gradient(135deg,#0D2E54 0%,#1D5F8C 100%);
+    background:linear-gradient(135deg,#1A4A80 0%,#2670B0 100%);
     text-align:center;padding:64px 24px;
   }
   .lp-cta-title{
@@ -389,7 +378,7 @@
   }
   .lp-cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 
-  /* ── Tips Box ── */
+  /* ── Tips Box (used in report state) ── */
   .how{
     margin:0 auto;
     background:var(--surface);
@@ -400,9 +389,6 @@
   }
   .how b{font-size:12px;font-weight:700;color:var(--text);display:block;margin-bottom:6px}
   .how p{font-size:12px;color:var(--muted);line-height:1.7}
-
-  /* ── Tips wrapper ── */
-  .lp-tips-wrap{padding:32px 24px 48px;max-width:1100px;margin:0 auto}
 
   /* ── Stats Grid ── */
   .stats-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:16px}
@@ -777,7 +763,7 @@
           <div class="lp-trust">
             <span>Powered by public NYC DOB data</span>
             <span class="lp-dot">·</span>
-            <span>Built by energy engineers</span>
+            <span>Built by Real Energy Engineers &amp; Consultants</span>
             <span class="lp-dot">·</span>
             <span>Designed for owners, managers &amp; consultants</span>
           </div>
@@ -804,22 +790,47 @@
         <p class="lp-sec-sub">One search surfaces data that's normally scattered across multiple NYC agency systems.</p>
         <div class="lp-cards4">
           <div class="lp-card4">
-            <div class="lp-card4-icon">⚠️</div>
+            <div class="lp-card4-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5C9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="15" r=".5" fill="#1F5C9E"/>
+              </svg>
+            </div>
             <div class="lp-card4-name">Compliance Risk</div>
             <div class="lp-card4-desc">See whether a building may be exposed to current or future energy compliance issues under LL97 and related laws.</div>
           </div>
           <div class="lp-card4">
-            <div class="lp-card4-icon">📋</div>
+            <div class="lp-card4-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5C9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="11" x2="12" y2="15"/><circle cx="12" cy="17.5" r=".5" fill="#1F5C9E"/>
+              </svg>
+            </div>
             <div class="lp-card4-name">Active Violations</div>
             <div class="lp-card4-desc">View energy-related DOB violations and open penalty amounts that may affect the property's standing.</div>
           </div>
           <div class="lp-card4">
-            <div class="lp-card4-icon">📅</div>
+            <div class="lp-card4-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5C9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+                <line x1="8" y1="15" x2="10" y2="15"/><line x1="14" y1="15" x2="16" y2="15"/>
+              </svg>
+            </div>
             <div class="lp-card4-name">Upcoming Deadlines</div>
             <div class="lp-card4-desc">Identify filing dates and compliance milestones — LL84, LL87, LL95, LL97 — that may affect the property.</div>
           </div>
           <div class="lp-card4">
-            <div class="lp-card4-icon">💰</div>
+            <div class="lp-card4-icon">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F5C9E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="6" x2="12" y2="8"/>
+                <path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 2-2.5 3-2.5 3"/>
+                <line x1="12" y1="16" x2="12" y2="16.5"/><circle cx="12" cy="16.5" r=".5" fill="#1F5C9E"/>
+              </svg>
+            </div>
             <div class="lp-card4-name">LL97 Exposure</div>
             <div class="lp-card4-desc">Estimate carbon penalties across current and future LL97 compliance periods from 2024 through 2050.</div>
           </div>
@@ -827,44 +838,25 @@
       </section>
 
       <!-- ═══ SECTION 3: REPORT PREVIEW ═══ -->
-      <!-- SWAP: Replace .lp-preview-card with <img src="your-screenshot.jpg" class="lp-preview-img" alt="Report preview"> -->
       <div style="background:var(--surface);border-top:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt)">
         <section class="lp-section lp-preview-section">
           <h2 class="lp-sec-title">See the building report before problems become expensive</h2>
           <p class="lp-sec-sub">Review fines, violations, deadlines, energy grades, and estimated LL97 penalties — all in one place.</p>
-          <div class="lp-preview-wrap">
-            <div class="lp-preview-card">
-              <div class="lp-preview-row">
-                <div class="lp-preview-stat lp-ps-red">
-                  <div class="lp-ps-label">LL97 Penalty Est.</div>
-                  <div class="lp-ps-val">$184,500/yr</div>
-                </div>
-                <div class="lp-preview-stat lp-ps-amber">
-                  <div class="lp-ps-label">Open Violations</div>
-                  <div class="lp-ps-val">3 Active</div>
-                </div>
-                <div class="lp-preview-stat lp-ps-green">
-                  <div class="lp-ps-label">Energy Grade</div>
-                  <div class="lp-ps-val">B</div>
-                </div>
-                <div class="lp-preview-stat lp-ps-blue">
-                  <div class="lp-ps-label">ENERGY STAR</div>
-                  <div class="lp-ps-val">Score 71</div>
-                </div>
+          <div class="lp-preview-screenshots">
+            <div class="lp-ss-wrap">
+              <div class="lp-ss-label">LL84 — Energy Benchmarking History</div>
+              <img src="/preview-ll84.png" alt="LL84 Energy Benchmarking chart showing ENERGY STAR score trend and site EUI trend" class="lp-ss-img"/>
+            </div>
+            <div class="lp-ss-wrap">
+              <div class="lp-ss-label">LL97 — Carbon Emissions Calculator</div>
+              <img src="/preview-ll97.png" alt="LL97 Carbon Emissions Calculator showing estimated penalties by compliance period and building emissions vs threshold chart" class="lp-ss-img"/>
+              <div class="lp-ss-calc-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                The full report includes an interactive <strong>LL97 Scenario Planner</strong> — edit your building's actual energy inputs (electricity, gas, steam) to recalculate penalties and test compliance strategies.
               </div>
-              <div class="lp-preview-bar">
-                <div class="lp-preview-label">LL97 Carbon Emissions vs. Threshold by Period</div>
-                <div class="lp-preview-bars">
-                  <div class="lp-pbar" style="--pct:78%;--col:#bbf7d0"><span>2024–2029</span></div>
-                  <div class="lp-pbar lp-pbar-over" style="--pct:88%;--col:#fca5a5"><span>2030–2034</span></div>
-                  <div class="lp-pbar lp-pbar-over" style="--pct:95%;--col:#f87171"><span>2035–2039</span></div>
-                  <div class="lp-pbar lp-pbar-over" style="--pct:100%;--col:#ef4444"><span>2040–2049</span></div>
-                  <div class="lp-pbar lp-pbar-over" style="--pct:100%;--col:#dc2626"><span>2050+</span></div>
-                </div>
-              </div>
-              <div class="lp-preview-footer">Sample data only — search any NYC building to see its actual report</div>
             </div>
           </div>
+          <div class="lp-preview-cta-note">Sample data from a real NYC building report. Search any address to see results for your property.</div>
         </section>
       </div>
 
@@ -935,18 +927,6 @@
         <p class="lp-cta-sub">Start with an address, BBL, or BIN and instantly review compliance risk, deadlines, and energy-related violations.</p>
         <button class="lp-cta-btn" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})">Start Free Compliance Scan</button>
       </section>
-
-      <!-- ═══ SEARCH TIPS ═══ -->
-      <div class="lp-tips-wrap">
-        <div class="how">
-          <b>Tips for address search</b>
-          <p>
-            Always include the borough name: <strong>285 Fulton St, Manhattan</strong><br>
-            Works with full or partial street names.<br>
-            For BBL/BIN, find yours at <a href="https://zola.planning.nyc.gov" target="_blank" style="color:#1D5F8C">zola.planning.nyc.gov</a>.
-          </p>
-        </div>
-      </div>
 
     </div><!-- /#empty -->
     <div id="results" style="display:none"></div>
