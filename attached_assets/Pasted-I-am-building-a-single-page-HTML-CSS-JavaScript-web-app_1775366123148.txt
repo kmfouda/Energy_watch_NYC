@@ -1,0 +1,137 @@
+I am building a single-page HTML/CSS/JavaScript web app for NYCenergy.watch. I need you to redesign the landing homepage while keeping the current search-first workflow intact.
+
+Important product context:
+- This is NOT a pure marketing site.
+- The homepage must KEEP the search bar at the top.
+- Users should be able to search immediately by Address, BBL, or BIN without creating an account.
+- After search, users see a brief result summary, then can enter email to unlock the full report.
+- The full report already exists, so the homepage should be optimized to drive trust and conversion into search.
+- This is a single-page web app, so keep the implementation lightweight and compatible with a single-page HTML structure.
+
+Main goal:
+Redesign the homepage so it feels more polished, credible, and product-oriented while still prioritizing immediate search. The visual hierarchy should make the search action the hero, and the content below should explain the product and build trust.
+
+Design direction:
+- Clean, professional, modern
+- More “serious energy/compliance tool” than “generic SaaS startup”
+- Minimal but strong visual hierarchy
+- Use the real product/report preview instead of fake mockups when possible
+- Avoid clutter and long paragraphs
+- Mobile responsive
+- Keep the overall style credible, practical, and premium
+- Preserve performance and simplicity
+
+Homepage structure to build:
+
+1. Hero section
+- Keep logo and branding
+- Add a stronger headline focused on outcomes, not generic dashboard language
+- Suggested headline:
+  “Check Any NYC Building for Energy Fines, Violations, and Compliance Risk”
+- Suggested subheadline:
+  “Search by address, BBL, or BIN to instantly view Local Law deadlines, DOB energy violations, ENERGY STAR performance, and estimated LL97 carbon penalties.”
+- Keep the search tabs: Address / BBL / BIN
+- Keep the search bar and button highly visible above the fold
+- Add 3 concise benefit bullets directly below the search area:
+  - See estimated LL97 penalties
+  - Check open energy violations and deadlines
+  - View LL84, LL95, and benchmarking performance
+- Add a small trust strip under the benefits:
+  - Powered by public NYC DOB data
+  - Built by energy engineers
+  - Designed for owners, managers, and consultants
+
+2. “What you can discover” section
+Create a 4-card grid with simple icons and one short sentence per card:
+- Compliance Risk
+  “See whether a building may be exposed to current or future compliance issues.”
+- Active Violations
+  “View energy-related DOB violations and penalty amounts.”
+- Upcoming Deadlines
+  “Identify filing dates and compliance milestones that may affect the property.”
+- LL97 Exposure
+  “Estimate carbon penalties across current and future compliance periods.”
+
+3. Real report preview section
+Add a section that showcases the actual report/dashboard preview.
+- Use a clean screenshot container rather than a fake device mockup
+- Include a heading like:
+  “See the building report before problems become expensive”
+- Add a short supporting sentence:
+  “Review fines, violations, deadlines, energy grades, and estimated LL97 penalties in one place.”
+- Make the screenshot visually prominent
+
+4. “How it works” section
+Use 4 steps that match the real workflow:
+1. Search a building
+2. Review the instant summary
+3. Unlock the full report
+4. Print or contact an expert
+
+Each step should have a short explanatory line.
+Do not use account-based language like “claim your building” unless the current workflow actually supports it.
+
+5. “Why it matters” section
+Add a concise section explaining the practical value of the platform.
+Suggested copy theme:
+- Public data is valuable but fragmented
+- Building owners and managers often do not see risk clearly until after a violation or missed deadline
+- This tool brings fines, deadlines, violations, and energy performance into one view
+Keep this section concise and practical, not overly salesy.
+
+6. “Built by experts” section
+Add a credibility block with copy similar to:
+“Built by NYC energy compliance professionals with hands-on experience supporting LL84, LL87, LL95, and LL97 reporting, analysis, and compliance strategy.”
+Keep this honest and professional.
+
+7. Lower-page CTA section
+Add a strong CTA band near the bottom:
+Heading:
+“Search any NYC building in seconds”
+Supporting text:
+“Start with an address, BBL, or BIN and instantly review compliance risk, deadlines, and energy-related violations.”
+CTA:
+- Search Now
+or
+- Start Free Compliance Scan
+
+8. Footer
+Keep footer clean and professional.
+Include:
+- NYCenergy.watch
+- Live data from public NYC DOB sources
+- Not for legal use
+- Privacy Policy
+- Terms of Service
+- Powered by Energy Concepts (if already part of current branding)
+
+Visual/UI requirements:
+- Improve spacing, typography, and section separation
+- Make the hero stronger and less empty
+- Reduce unnecessary blank space
+- Use subtle cards, soft borders, and a polished professional look
+- Keep the search box as the most visually important interactive element
+- Ensure strong mobile responsiveness
+- Keep accessibility in mind: good contrast, readable font sizes, proper button sizing
+
+Technical requirements:
+- Keep it compatible with a single-page HTML architecture
+- Use semantic HTML, clean CSS, and lightweight JavaScript
+- Do not introduce a heavy framework unless clearly necessary
+- Modularize sections in a clean way so they can be edited later
+- Preserve existing search functionality and tab behavior
+- Do not break current workflow
+- If possible, separate styles into clear sections and comment the code well
+
+Deliverables:
+1. Updated homepage HTML structure
+2. Updated CSS for the new layout and styling
+3. Any minimal JS needed for section behavior or responsiveness
+4. Clear comments showing where I can swap text, image previews, and CTA copy later
+
+Please redesign the homepage based on this strategy:
+- search-first
+- trust-building
+- conversion-oriented
+- honest to the current product workflow
+- lightweight and compatible with a single-page web app

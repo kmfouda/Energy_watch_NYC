@@ -120,58 +120,289 @@
   .boro-hint{font-size:11px;color:var(--faint);margin-top:5px;padding-left:2px;letter-spacing:.01em}
 
   /* ── Main Layout ── */
-  main{max-width:1200px;margin:0 auto;padding:28px 24px}
+  main{padding:0}
+  /* Report results get their own constrained container */
+  #results{max-width:1200px;margin:0 auto;padding:28px 24px}
 
-  /* ── Empty / Home State ── */
-  .empty{text-align:center;padding:60px 20px}
-  .empty-icon{margin-bottom:20px}
-  .empty h1{
-    font-size:22px;font-weight:700;letter-spacing:-.02em;
-    color:var(--text);margin-bottom:10px;
+  /* ═══════════════════════════════════════════════════════════════
+     Landing Page — Homepage Sections
+     ═══════════════════════════════════════════════════════════════ */
+
+  /* Container reset for #empty when showing landing */
+  #empty{padding:0;text-align:left}
+
+  /* ── Shared section wrapper ── */
+  .lp-section{
+    max-width:1100px;margin:0 auto;
+    padding:64px 24px;
   }
-  .empty p{
-    color:var(--muted);font-size:13px;max-width:460px;
-    margin:0 auto 28px;line-height:1.7;
+  .lp-section.lp-alt{
+    background:var(--surface);
+    max-width:100%;
+    padding:64px 0;
+  }
+  .lp-section.lp-alt > *{max-width:1100px;margin-left:auto;margin-right:auto;padding:0 24px}
+
+  /* ── Section headings ── */
+  .lp-sec-title{
+    font-size:22px;font-weight:700;color:var(--text);
+    letter-spacing:-.02em;margin-bottom:10px;text-align:center;
+  }
+  .lp-sec-sub{
+    font-size:14px;color:var(--muted);text-align:center;
+    max-width:580px;margin:0 auto 36px;line-height:1.7;
+  }
+
+  /* ── HERO ── */
+  .lp-hero{
+    background:linear-gradient(160deg,#0D2E54 0%,#123E6E 55%,#1D5F8C 100%);
+    padding:60px 24px 56px;
+    text-align:center;
+  }
+  .lp-hero-inner{max-width:780px;margin:0 auto}
+  .lp-badge{
+    display:inline-block;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    color:rgba(255,255,255,.85);font-size:11px;font-weight:600;
+    letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 14px;border-radius:20px;margin-bottom:22px;
+  }
+  .lp-h1{
+    font-size:30px;font-weight:700;color:#fff;
+    letter-spacing:-.03em;line-height:1.25;
+    margin-bottom:16px;
+  }
+  @media(max-width:640px){.lp-h1{font-size:22px}}
+  .lp-hero-sub{
+    font-size:15px;color:rgba(255,255,255,.78);
+    line-height:1.7;max-width:640px;margin:0 auto 28px;
+  }
+
+  /* ── Benefit bullets ── */
+  .lp-bullets{
+    list-style:none;display:flex;flex-wrap:wrap;justify-content:center;
+    gap:10px 20px;margin:0 auto 24px;max-width:680px;
+  }
+  .lp-bullets li{
+    font-size:13px;color:rgba(255,255,255,.88);
+    display:flex;align-items:center;gap:7px;
+  }
+  .lp-bullets li::before{
+    content:'✓';
+    display:inline-flex;align-items:center;justify-content:center;
+    width:18px;height:18px;border-radius:50%;
+    background:rgba(255,255,255,.18);color:#fff;
+    font-size:10px;font-weight:700;flex-shrink:0;
+  }
+
+  /* ── Trust strip ── */
+  .lp-trust{
+    display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+    gap:8px 16px;margin:0 auto 32px;max-width:720px;
+  }
+  .lp-trust span{font-size:11px;color:rgba(255,255,255,.58);letter-spacing:.02em}
+  .lp-dot{color:rgba(255,255,255,.3)!important}
+
+  /* ── Quick Buttons in hero ── */
+  .lp-quick-label{
+    font-size:11px;color:rgba(255,255,255,.5);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;
+    text-align:center;
   }
 
   /* ── Quick Search Buttons ── */
   .quick-btns{
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-    gap:10px;max-width:720px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;max-width:680px;margin:0 auto;
   }
   .qb{
     padding:13px 16px;
-    background:var(--surface);
-    border:1px solid var(--border);
+    background:rgba(255,255,255,.1);
+    border:1px solid rgba(255,255,255,.2);
     border-radius:var(--radius);
     cursor:pointer;text-align:left;
     transition:all .18s;
-    box-shadow:var(--shadow-sm);
+    backdrop-filter:blur(4px);
   }
   .qb:hover{
-    border-color:var(--navy);
-    background:var(--navy-lt);
-    box-shadow:0 3px 10px rgba(18,62,110,.1);
+    background:rgba(255,255,255,.18);
+    border-color:rgba(255,255,255,.35);
     transform:translateY(-1px);
   }
   .ql{
-    font-size:10px;color:var(--faint);margin-bottom:4px;
+    font-size:10px;color:rgba(255,255,255,.55);margin-bottom:4px;
     font-weight:600;text-transform:uppercase;letter-spacing:.06em;
   }
-  .qv{font-size:13px;font-weight:600;color:var(--text)}
-  .qb:hover .qv{color:var(--navy)}
+  .qv{font-size:13px;font-weight:600;color:#fff}
+
+  /* ── DISCOVER CARDS ── */
+  .lp-cards4{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+    margin-top:36px;
+  }
+  @media(max-width:900px){.lp-cards4{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:500px){.lp-cards4{grid-template-columns:1fr}}
+  .lp-card4{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:22px 20px;
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow .18s,transform .18s;
+  }
+  .lp-card4:hover{
+    box-shadow:var(--shadow);
+    transform:translateY(-2px);
+  }
+  .lp-card4-icon{font-size:24px;margin-bottom:12px;line-height:1}
+  .lp-card4-name{font-size:14px;font-weight:700;color:var(--text);margin-bottom:7px}
+  .lp-card4-desc{font-size:12px;color:var(--muted);line-height:1.65}
+
+  /* ── REPORT PREVIEW ── */
+  .lp-preview-section{padding-top:72px;padding-bottom:72px}
+  .lp-preview-wrap{margin-top:36px;display:flex;justify-content:center}
+  .lp-preview-card{
+    width:100%;max-width:820px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    box-shadow:0 8px 40px rgba(13,31,51,.10);
+    overflow:hidden;
+  }
+  .lp-preview-row{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-bottom:1px solid var(--border-lt);
+  }
+  @media(max-width:600px){.lp-preview-row{grid-template-columns:repeat(2,1fr)}}
+  .lp-preview-stat{
+    padding:18px 16px;border-right:1px solid var(--border-lt);
+  }
+  .lp-preview-stat:last-child{border-right:none}
+  .lp-ps-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:5px}
+  .lp-ps-val{font-size:20px;font-weight:700}
+  .lp-ps-red .lp-ps-val{color:#991B1B}
+  .lp-ps-amber .lp-ps-val{color:#92400E}
+  .lp-ps-green .lp-ps-val{color:#1A6B41}
+  .lp-ps-blue .lp-ps-val{color:#1D5F8C}
+  .lp-preview-bar{padding:20px 20px 16px}
+  .lp-preview-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);margin-bottom:14px}
+  .lp-preview-bars{display:flex;flex-direction:column;gap:7px}
+  .lp-pbar{
+    display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);
+  }
+  .lp-pbar span{width:72px;flex-shrink:0;font-weight:500}
+  .lp-pbar::after{
+    content:'';display:block;height:18px;border-radius:4px;
+    background:var(--col,#bbf7d0);width:var(--pct,60%);
+    transition:width .3s;
+  }
+  .lp-pbar-over::after{background:var(--col,#fca5a5)}
+  .lp-preview-footer{
+    text-align:center;padding:12px;
+    font-size:11px;color:var(--faint);
+    background:var(--surface2);border-top:1px solid var(--border-lt);
+  }
+
+  /* ── HOW IT WORKS ── */
+  .lp-steps{
+    display:flex;align-items:flex-start;justify-content:center;
+    gap:0;flex-wrap:wrap;max-width:1000px;margin:36px auto 0;padding:0 24px;
+  }
+  .lp-step{
+    text-align:center;flex:1;min-width:160px;max-width:220px;padding:0 12px;
+  }
+  .lp-step-num{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--navy);color:#fff;
+    font-size:15px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 12px;
+  }
+  .lp-step-name{font-size:13px;font-weight:700;color:var(--text);margin-bottom:7px}
+  .lp-step-desc{font-size:12px;color:var(--muted);line-height:1.6}
+  .lp-step-arrow{
+    font-size:18px;color:var(--border);margin-top:18px;padding:0 4px;
+    align-self:flex-start;padding-top:9px;
+  }
+  @media(max-width:700px){.lp-step-arrow{display:none}.lp-steps{gap:24px}}
+
+  /* ── WHY IT MATTERS ── */
+  .lp-why{max-width:1100px;margin:0 auto}
+  .lp-why .lp-sec-title{margin-bottom:32px}
+  .lp-why-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  }
+  @media(max-width:800px){.lp-why-grid{grid-template-columns:1fr}}
+  .lp-why-item{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:22px 20px;
+    box-shadow:var(--shadow-sm);
+  }
+  .lp-why-label{
+    font-size:12px;font-weight:700;color:var(--navy);
+    text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;
+  }
+  .lp-why-item p{font-size:13px;color:var(--muted);line-height:1.7}
+
+  /* ── BUILT BY EXPERTS ── */
+  .lp-experts{
+    background:var(--navy-lt);
+    border-top:1px solid var(--border-lt);
+    border-bottom:1px solid var(--border-lt);
+    padding:56px 24px;
+    text-align:center;
+  }
+  .lp-experts-inner{max-width:600px;margin:0 auto}
+  .lp-experts-icon{font-size:32px;margin-bottom:14px}
+  .lp-experts-title{font-size:20px;font-weight:700;color:var(--text);margin-bottom:14px;letter-spacing:-.02em}
+  .lp-experts-text{font-size:13px;color:var(--muted);line-height:1.75;margin-bottom:18px}
+  .lp-experts-link{
+    font-size:13px;font-weight:600;color:var(--blue);
+    text-decoration:none;border-bottom:1px solid var(--blue);
+    padding-bottom:1px;transition:color .15s,border-color .15s;
+  }
+  .lp-experts-link:hover{color:var(--navy);border-color:var(--navy)}
+
+  /* ── CTA BAND ── */
+  .lp-cta{
+    background:linear-gradient(135deg,#0D2E54 0%,#1D5F8C 100%);
+    text-align:center;padding:64px 24px;
+  }
+  .lp-cta-title{
+    font-size:26px;font-weight:700;color:#fff;
+    letter-spacing:-.025em;margin-bottom:12px;
+  }
+  @media(max-width:640px){.lp-cta-title{font-size:20px}}
+  .lp-cta-sub{
+    font-size:14px;color:rgba(255,255,255,.72);
+    max-width:520px;margin:0 auto 28px;line-height:1.7;
+  }
+  .lp-cta-btn{
+    display:inline-block;padding:13px 32px;
+    background:#fff;color:var(--navy);
+    font-size:14px;font-weight:700;font-family:inherit;
+    border:none;border-radius:var(--radius);cursor:pointer;
+    letter-spacing:.01em;transition:transform .15s,box-shadow .15s;
+    box-shadow:0 4px 16px rgba(0,0,0,.18);
+  }
+  .lp-cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.22)}
 
   /* ── Tips Box ── */
   .how{
-    margin:28px auto 0;
+    margin:0 auto;
     background:var(--surface);
     border:1px solid var(--border);
     border-radius:var(--radius);
-    padding:14px 20px;max-width:520px;text-align:left;
+    padding:14px 20px;max-width:560px;text-align:left;
     box-shadow:var(--shadow-sm);
   }
   .how b{font-size:12px;font-weight:700;color:var(--text);display:block;margin-bottom:6px}
   .how p{font-size:12px;color:var(--muted);line-height:1.7}
+
+  /* ── Tips wrapper ── */
+  .lp-tips-wrap{padding:32px 24px 48px;max-width:1100px;margin:0 auto}
 
   /* ── Stats Grid ── */
   .stats-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:16px}
@@ -526,30 +757,198 @@
   </header>
 
   <main>
-    <div id="empty" class="empty">
-      <div class="empty-icon"><img src="/logo.png?v=7" style="height:160px;width:auto" alt="EnergyWatch.NYC"/></div>
-      <h1>NYC Energy Watch — Building Energy Compliance Dashboard</h1>
-      <p>Search by address, BBL, or BIN to view DOB violations, LL84 energy benchmarking, LL95 energy grades, and LL97 carbon emissions from NYC DOB.</p>
-      <div class="quick-btns">
-        <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
-          <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
-        </button>
-        <button class="qb" onclick="quickSearch('1012657501','bbl')">
-          <div class="ql">BBL</div><div class="qv">1012657501</div>
-        </button>
-        <button class="qb" onclick="quickSearch('1001026','bin')">
-          <div class="ql">BIN</div><div class="qv">1001026</div>
-        </button>
+    <div id="empty">
+
+      <!-- ═══ SECTION 1: HERO ═══ -->
+      <section class="lp-hero">
+        <div class="lp-hero-inner">
+          <div class="lp-badge">NYC Energy Compliance &nbsp;·&nbsp; Free Instant Search</div>
+          <h1 class="lp-h1">Check Any NYC Building for Energy Fines, Violations, and Compliance Risk</h1>
+          <p class="lp-hero-sub">Search by address, BBL, or BIN to instantly view Local Law deadlines, DOB energy violations, ENERGY STAR performance, and estimated LL97 carbon penalties.</p>
+
+          <!-- Benefit bullets -->
+          <ul class="lp-bullets">
+            <li>See estimated LL97 penalties by compliance period</li>
+            <li>Check open energy violations and filing deadlines</li>
+            <li>View LL84, LL95, and benchmarking performance</li>
+          </ul>
+
+          <!-- Trust strip -->
+          <div class="lp-trust">
+            <span>Powered by public NYC DOB data</span>
+            <span class="lp-dot">·</span>
+            <span>Built by energy engineers</span>
+            <span class="lp-dot">·</span>
+            <span>Designed for owners, managers &amp; consultants</span>
+          </div>
+
+          <!-- Quick-search example buttons -->
+          <p class="lp-quick-label">Try a sample search</p>
+          <div class="quick-btns">
+            <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
+              <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
+            </button>
+            <button class="qb" onclick="quickSearch('1012657501','bbl')">
+              <div class="ql">BBL</div><div class="qv">1012657501</div>
+            </button>
+            <button class="qb" onclick="quickSearch('1001026','bin')">
+              <div class="ql">BIN</div><div class="qv">1001026</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SECTION 2: WHAT YOU CAN DISCOVER ═══ -->
+      <section class="lp-section">
+        <h2 class="lp-sec-title">What you can discover</h2>
+        <p class="lp-sec-sub">One search surfaces data that's normally scattered across multiple NYC agency systems.</p>
+        <div class="lp-cards4">
+          <div class="lp-card4">
+            <div class="lp-card4-icon">⚠️</div>
+            <div class="lp-card4-name">Compliance Risk</div>
+            <div class="lp-card4-desc">See whether a building may be exposed to current or future energy compliance issues under LL97 and related laws.</div>
+          </div>
+          <div class="lp-card4">
+            <div class="lp-card4-icon">📋</div>
+            <div class="lp-card4-name">Active Violations</div>
+            <div class="lp-card4-desc">View energy-related DOB violations and open penalty amounts that may affect the property's standing.</div>
+          </div>
+          <div class="lp-card4">
+            <div class="lp-card4-icon">📅</div>
+            <div class="lp-card4-name">Upcoming Deadlines</div>
+            <div class="lp-card4-desc">Identify filing dates and compliance milestones — LL84, LL87, LL95, LL97 — that may affect the property.</div>
+          </div>
+          <div class="lp-card4">
+            <div class="lp-card4-icon">💰</div>
+            <div class="lp-card4-name">LL97 Exposure</div>
+            <div class="lp-card4-desc">Estimate carbon penalties across current and future LL97 compliance periods from 2024 through 2050.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SECTION 3: REPORT PREVIEW ═══ -->
+      <!-- SWAP: Replace .lp-preview-card with <img src="your-screenshot.jpg" class="lp-preview-img" alt="Report preview"> -->
+      <div style="background:var(--surface);border-top:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt)">
+        <section class="lp-section lp-preview-section">
+          <h2 class="lp-sec-title">See the building report before problems become expensive</h2>
+          <p class="lp-sec-sub">Review fines, violations, deadlines, energy grades, and estimated LL97 penalties — all in one place.</p>
+          <div class="lp-preview-wrap">
+            <div class="lp-preview-card">
+              <div class="lp-preview-row">
+                <div class="lp-preview-stat lp-ps-red">
+                  <div class="lp-ps-label">LL97 Penalty Est.</div>
+                  <div class="lp-ps-val">$184,500/yr</div>
+                </div>
+                <div class="lp-preview-stat lp-ps-amber">
+                  <div class="lp-ps-label">Open Violations</div>
+                  <div class="lp-ps-val">3 Active</div>
+                </div>
+                <div class="lp-preview-stat lp-ps-green">
+                  <div class="lp-ps-label">Energy Grade</div>
+                  <div class="lp-ps-val">B</div>
+                </div>
+                <div class="lp-preview-stat lp-ps-blue">
+                  <div class="lp-ps-label">ENERGY STAR</div>
+                  <div class="lp-ps-val">Score 71</div>
+                </div>
+              </div>
+              <div class="lp-preview-bar">
+                <div class="lp-preview-label">LL97 Carbon Emissions vs. Threshold by Period</div>
+                <div class="lp-preview-bars">
+                  <div class="lp-pbar" style="--pct:78%;--col:#bbf7d0"><span>2024–2029</span></div>
+                  <div class="lp-pbar lp-pbar-over" style="--pct:88%;--col:#fca5a5"><span>2030–2034</span></div>
+                  <div class="lp-pbar lp-pbar-over" style="--pct:95%;--col:#f87171"><span>2035–2039</span></div>
+                  <div class="lp-pbar lp-pbar-over" style="--pct:100%;--col:#ef4444"><span>2040–2049</span></div>
+                  <div class="lp-pbar lp-pbar-over" style="--pct:100%;--col:#dc2626"><span>2050+</span></div>
+                </div>
+              </div>
+              <div class="lp-preview-footer">Sample data only — search any NYC building to see its actual report</div>
+            </div>
+          </div>
+        </section>
       </div>
-      <div class="how">
-        <b>Tips for address search</b>
-        <p>
-          Always include the borough name: <strong>285 Fulton St, Manhattan</strong><br>
-          Works with full or partial street names.<br>
-          For BBL/BIN, find yours at <a href="https://zola.planning.nyc.gov" target="_blank" style="color:#6a8e4e">zola.planning.nyc.gov</a>.
-        </p>
+
+      <!-- ═══ SECTION 4: HOW IT WORKS ═══ -->
+      <section class="lp-section lp-alt">
+        <h2 class="lp-sec-title">How it works</h2>
+        <div class="lp-steps">
+          <div class="lp-step">
+            <div class="lp-step-num">1</div>
+            <div class="lp-step-name">Search a building</div>
+            <div class="lp-step-desc">Enter an address, BBL, or BIN above. No account or login required.</div>
+          </div>
+          <div class="lp-step-arrow">→</div>
+          <div class="lp-step">
+            <div class="lp-step-num">2</div>
+            <div class="lp-step-name">Review the instant summary</div>
+            <div class="lp-step-desc">See open violations, energy grades, and key deadlines immediately.</div>
+          </div>
+          <div class="lp-step-arrow">→</div>
+          <div class="lp-step">
+            <div class="lp-step-num">3</div>
+            <div class="lp-step-name">Unlock the full report</div>
+            <div class="lp-step-desc">Enter your email to access benchmarking history, LL97 calculators, and more.</div>
+          </div>
+          <div class="lp-step-arrow">→</div>
+          <div class="lp-step">
+            <div class="lp-step-num">4</div>
+            <div class="lp-step-name">Print or contact an expert</div>
+            <div class="lp-step-desc">Download a clean report or connect with an energy compliance professional.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SECTION 5: WHY IT MATTERS ═══ -->
+      <section class="lp-section">
+        <div class="lp-why">
+          <h2 class="lp-sec-title">Why it matters</h2>
+          <div class="lp-why-grid">
+            <div class="lp-why-item">
+              <div class="lp-why-label">Fragmented data</div>
+              <p>NYC energy compliance data is public but scattered across DOB, DCAS, and LL84/LL97 datasets. Most building owners and managers never see the full picture in one place.</p>
+            </div>
+            <div class="lp-why-item">
+              <div class="lp-why-label">Penalties arrive without warning</div>
+              <p>Building owners often learn about violations, missed filing deadlines, or LL97 exposure only after fines have already been issued — making remediation more expensive.</p>
+            </div>
+            <div class="lp-why-item">
+              <div class="lp-why-label">One consolidated view</div>
+              <p>This tool brings fines, deadlines, violations, and energy performance into a single actionable report — so you can identify and act on risk before it becomes a problem.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ SECTION 6: BUILT BY EXPERTS ═══ -->
+      <section class="lp-experts">
+        <div class="lp-experts-inner">
+          <div class="lp-experts-icon">🏢</div>
+          <h2 class="lp-experts-title">Built by NYC energy compliance professionals</h2>
+          <p class="lp-experts-text">Built with hands-on experience supporting LL84, LL87, LL95, and LL97 reporting, analysis, and compliance strategy across NYC's building portfolio. The data and tools reflect real-world compliance workflows — not generic templates.</p>
+          <a href="https://nrg-concepts.com/" target="_blank" rel="noopener" class="lp-experts-link">Energy Concepts — NYC Energy Consultants &rarr;</a>
+        </div>
+      </section>
+
+      <!-- ═══ SECTION 7: CTA BAND ═══ -->
+      <section class="lp-cta">
+        <h2 class="lp-cta-title">Search any NYC building in seconds</h2>
+        <p class="lp-cta-sub">Start with an address, BBL, or BIN and instantly review compliance risk, deadlines, and energy-related violations.</p>
+        <button class="lp-cta-btn" onclick="document.getElementById('q').focus();window.scrollTo({top:0,behavior:'smooth'})">Start Free Compliance Scan</button>
+      </section>
+
+      <!-- ═══ SEARCH TIPS ═══ -->
+      <div class="lp-tips-wrap">
+        <div class="how">
+          <b>Tips for address search</b>
+          <p>
+            Always include the borough name: <strong>285 Fulton St, Manhattan</strong><br>
+            Works with full or partial street names.<br>
+            For BBL/BIN, find yours at <a href="https://zola.planning.nyc.gov" target="_blank" style="color:#1D5F8C">zola.planning.nyc.gov</a>.
+          </p>
+        </div>
       </div>
-    </div>
+
+    </div><!-- /#empty -->
     <div id="results" style="display:none"></div>
   </main>
 
