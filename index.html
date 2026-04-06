@@ -172,11 +172,11 @@
     padding:5px 14px;border-radius:20px;margin-bottom:22px;
   }
   .lp-h1{
-    font-size:30px;font-weight:700;color:#fff;
+    font-size:26px;font-weight:700;color:#fff;
     letter-spacing:-.03em;line-height:1.25;
     margin-bottom:16px;
   }
-  @media(max-width:640px){.lp-h1{font-size:22px}}
+  @media(max-width:640px){.lp-h1{font-size:20px}}
   .lp-hero-sub{
     font-size:15px;color:rgba(255,255,255,.78);
     line-height:1.7;max-width:640px;margin:0 auto 28px;
@@ -204,7 +204,7 @@
     display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
     gap:8px 16px;margin:0 auto 32px;max-width:720px;
   }
-  .lp-trust span{font-size:11px;color:rgba(255,255,255,.58);letter-spacing:.02em}
+  .lp-trust span{font-size:13px;color:rgba(255,255,255,.68);letter-spacing:.01em}
   .lp-dot{color:rgba(255,255,255,.3)!important}
 
   /* ── Quick Buttons in hero ── */
@@ -791,13 +791,19 @@
           <p class="lp-quick-label">Try a sample search</p>
           <div class="quick-btns">
             <button class="qb" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
-              <div class="ql">Address</div><div class="qv">350 Fifth Avenue, Manhattan</div>
+              <div class="ql">Address</div>
+              <div class="qv">Empire State Building</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">350 Fifth Avenue, Manhattan</div>
             </button>
             <button class="qb" onclick="quickSearch('1012657501','bbl')">
-              <div class="ql">BBL</div><div class="qv">1012657501</div>
+              <div class="ql">BBL</div>
+              <div class="qv">Rockefeller Center</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BBL 1012657501</div>
             </button>
-            <button class="qb" onclick="quickSearch('1001026','bin')">
-              <div class="ql">BIN</div><div class="qv">1001026</div>
+            <button class="qb" onclick="quickSearch('1087268','bin')">
+              <div class="ql">BIN</div>
+              <div class="qv">One Bryant Park</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BIN 1087268</div>
             </button>
           </div>
         </div>
@@ -1252,12 +1258,12 @@
   const HINTS = {
     address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
     bbl:'10-digit BBL e.g. 1012657501 (no dashes needed)',
-    bin:'7-digit BIN e.g. 1001026'
+    bin:'7-digit BIN e.g. 1087268'
   }
   const PLACEHOLDERS = {
     address:'e.g. 285 Fulton St, Manhattan',
     bbl:'e.g. 1012657501',
-    bin:'e.g. 1001026'
+    bin:'e.g. 1087268'
   }
 
   function setMode(m){
