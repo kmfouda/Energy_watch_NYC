@@ -648,6 +648,20 @@
   .ac-sub{font-size:11px;color:var(--faint)}
   .ac-item:hover .ac-main,.ac-item.ac-active .ac-main{color:var(--navy)}
 
+  /* ── Summary blocks (exec summary, risk warning, recommended actions) ── */
+  .exec-summary{background:#EBF1F8;border:1px solid #c3d4e6;border-radius:12px;padding:16px 20px;margin-bottom:14px;break-inside:avoid;page-break-inside:avoid}
+  .exec-summary-title{font-size:11px;font-weight:700;color:#123E6E;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+  .risk-warn{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:12px 16px;margin-top:10px;display:flex;gap:10px;align-items:flex-start;break-inside:avoid;page-break-inside:avoid}
+  .risk-warn-text{font-size:12.5px;color:#92400e;line-height:1.55}
+  .rec-actions{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:16px 20px;margin-bottom:14px;break-inside:avoid;page-break-inside:avoid}
+  .rec-actions-title{font-size:11px;font-weight:700;color:#123E6E;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .rec-item{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;font-size:13px;color:#374151;line-height:1.45}
+  .rec-badge{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;flex-shrink:0;margin-top:2px;white-space:nowrap}
+  .rec-badge--red{background:#fee2e2;color:#991b1b}
+  .rec-badge--amber{background:#fef3c7;color:#92400e}
+  .rec-badge--blue{background:#dbeafe;color:#1e40af}
+  @media print{.exec-summary{background:#EBF1F8!important;border:1px solid #c3d4e6!important}.risk-warn{background:#fffbeb!important;border:1px solid #fde68a!important}.rec-actions{background:#f9fafb!important}}
+
   /* ── Gate / Access Bar ── */
   .gate-bar{
     background:var(--surface);
@@ -958,6 +972,92 @@
     btn.classList.toggle('enabled',!!valid)
   }
 
+  // ── LL97 Summary Helpers ─────────────────────────────────────────────────
+  // Reads from window._ll97SummaryData set by rLL97() — single source of truth
+
+  function getExistingLL97SummaryData(){
+    return window._ll97SummaryData||null
+  }
+
+  // Build future risk warning comparing existing period penalties only
+  function buildFutureRiskWarning(d){
+    if(!d) return''
+    const p0=d.penalties[0],p1=d.penalties[1],p2=d.penalties[2]
+    const fmtD=n=>'$'+Math.round(n).toLocaleString()
+    if(p1<=0&&p2<=0) return''
+    let warnTxt=''
+    if(p0===0&&p1>0){
+      warnTxt=`Although this building is within current LL97 limits, projected penalties rise to approximately <strong>${fmtD(p1)}/year</strong> in the ${d.periods[1]} period as thresholds tighten. Proactive planning is recommended.`
+    } else if(p0>0&&p1>p0*1.5){
+      warnTxt=`Projected LL97 penalties increase significantly starting in 2030 — rising from <strong>${fmtD(p0)}/yr</strong> (current period) to approximately <strong>${fmtD(p1)}/yr</strong> in the ${d.periods[1]} period.`
+    } else if(p1>0&&p2>p1*1.5){
+      warnTxt=`Future LL97 exposure rises sharply in the ${d.periods[2]} period as emission limits tighten further.`
+    } else if(p1>0){
+      warnTxt=`Projected LL97 penalties continue into future compliance periods (${d.periods[1]}: <strong>${fmtD(p1)}/yr</strong>). Review the LL97 chart below for the full long-term forecast.`
+    }
+    if(!warnTxt) return''
+    return`<div class="risk-warn"><div style="font-size:15px;flex-shrink:0;margin-top:2px">⚠</div><div class="risk-warn-text"><strong>Future Exposure:</strong> ${warnTxt}</div></div>`
+  }
+
+  // Build executive summary using existing LL97 values
+  function buildExecutiveSummary(openV,civilPenaltyTotal){
+    const d=getExistingLL97SummaryData()
+    if(!d) return''
+    const p0=d.penalties[0]
+    const hasPenalty=p0>0,hasViolations=openV>0
+    let statusTxt=''
+    if(hasPenalty&&hasViolations){
+      statusTxt=`This building appears non-compliant with LL97 and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period. It also has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''}.`
+    } else if(hasPenalty){
+      statusTxt=`This building appears non-compliant with LL97 and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period.`
+    } else if(hasViolations){
+      statusTxt=`This building is within current LL97 carbon limits. It has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} that require attention.`
+    } else {
+      statusTxt='This building appears compliant with current LL97 carbon limits and has no active energy-related violations on record.'
+    }
+    const riskHtml=buildFutureRiskWarning(d)
+    return`<div class="exec-summary">
+      <div class="exec-summary-title">Executive Summary</div>
+      <p style="font-size:13px;color:#374151;line-height:1.65;margin:0">${statusTxt}</p>
+      ${riskHtml}
+    </div>`
+  }
+
+  // Build recommended actions using existing LL97 period values
+  function buildRecommendedActions(openV,civilPenaltyTotal){
+    const d=getExistingLL97SummaryData()
+    if(!d) return''
+    const p0=d.penalties[0],p1=d.penalties[1]
+    const fmtD=n=>'$'+Math.round(n).toLocaleString()
+    const actions=[]
+    if(p0>0)
+      actions.push({b:'Immediate',c:'rec-badge--red',t:`Review near-term LL97 compliance strategy — estimated penalty exposure is <strong>${fmtD(p0)}/year</strong> in the current ${d.periods[0]} period.`})
+    if(openV>0)
+      actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` ($${civilPenaltyTotal.toLocaleString()} civil penalty)`:''} with NYC DOB.`})
+    if(p0===0&&p1>0)
+      actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan for tighter 2030 LL97 thresholds — projected penalty rises to approximately <strong>${fmtD(p1)}/year</strong> in ${d.periods[1]}.`})
+    else if(p1>p0*1.5&&p1>0)
+      actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan ahead for tighter 2030 LL97 thresholds — projected penalties increase to <strong>${fmtD(p1)}/year</strong>.`})
+    const maxFuture=Math.max(...d.penalties.slice(2))
+    if(maxFuture>0)
+      actions.push({b:'Planning',c:'rec-badge--blue',t:'Evaluate longer-term emissions reduction measures — LL97 limits tighten further in 2035 and beyond. Consider an energy audit or retrofit analysis.'})
+    if(actions.length===0)
+      actions.push({b:'Planning',c:'rec-badge--blue',t:'Continue monitoring annual LL84 benchmarking submissions and maintain ENERGY STAR performance to stay within LL97 thresholds.'})
+    const items=actions.map(a=>`<div class="rec-item"><span class="rec-badge ${a.c}">${a.b}</span><span>${a.t}</span></div>`).join('')
+    return`<div class="rec-actions"><div class="rec-actions-title">Recommended Actions</div>${items}</div>`
+  }
+
+  // Populate both blocks from globally stored values — called by unlockReport()
+  function _populateSummaryBlocks(){
+    const openV=window._reportOpenViolations||0
+    const civil=window._reportCivilPenaltyTotal||0
+    const esEl=document.getElementById('exec-summary-block')
+    const raEl=document.getElementById('rec-actions-block')
+    if(esEl) esEl.innerHTML=buildExecutiveSummary(openV,civil)
+    if(raEl) raEl.innerHTML=buildRecommendedActions(openV,civil)
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
   function unlockReport(){
     const email=document.getElementById('gate-email').value.trim()
     const role=document.getElementById('gate-role').value
@@ -974,6 +1074,7 @@
       address:window._printAddress||document.getElementById('q').value.trim()
     })}).catch(()=>{})}catch(e){}
     document.getElementById('full-report').style.display='block'
+    _populateSummaryBlocks()  // ← fill exec summary & recommended actions using existing LL97 values
     document.body.classList.add('report-unlocked')
     // Populate print footer with building info
     const q=document.getElementById('q').value.trim()
@@ -1812,6 +1913,9 @@
       const code=(v.violation_type_code||'').toUpperCase()
       return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:0)
     },0)
+    // Store globally so summary blocks can read them after unlock
+    window._reportOpenViolations=openV
+    window._reportCivilPenaltyTotal=civilPenaltyTotal
     const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
     window._printPropertyName=L84?.property_name||null
 
@@ -1998,6 +2102,9 @@
       </div>
 
       <div id="full-report" style="display:none">
+
+        <div id="exec-summary-block"></div>
+        <div id="rec-actions-block"></div>
 
         <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
         <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
@@ -2653,6 +2760,8 @@
 
     const penalties=thresholds.map((t,i)=>Math.max(0,buildingEmissions[i]-t)*268)
     window._ll97Penalty2024=penalties[0]  // expose for stat bar
+    // ── SOURCE OF TRUTH: store all period values for summary/warning/actions blocks ──
+    window._ll97SummaryData={periods:PERIODS,penalties,thresholds,emissions:buildingEmissions}
     // Rebuild stat bar card with authoritative values from the full LL97 card (period 0)
     setTimeout(()=>{
       const el=document.getElementById('ll97-penalty-stat')
