@@ -2232,11 +2232,11 @@
   // ── Compliance data from Google Sheet ────────────────────────────────────────
   const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
   const LL97_PATHWAY={
-    0:'Article 320 (beginning 2024)',
-    1:'Article 320 — 2026 Rent Regulated Properties',
-    2:'Article 320 — 2035 Income Restricted Properties',
-    3:'Article 321 — Affordable Housing & Houses of Worship',
-    4:'DCAS-Identified Building'
+    0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due May 1, 2025 · Annual filing required' },
+    1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'May 1, 2027', ext:false, sub:'First report due May 1, 2027 · Annual filing from 2027 · Ext. 6/30/2027' },
+    2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'May 1, 2036', ext:false, sub:'First report due May 1, 2036 · Annual filing from 2036 · Ext. 6/30/2036' },
+    3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:null,          ext:true,  sub:'Initial filing May 1, 2025 · Annual reporting · Final compliance Dec 31, 2029' },
+    4:{ label:'CP4 — City-Owned Portfolio Pathway',                  deadline:null,          ext:true,  sub:'Portfolio-level compliance · Annual May 1 reporting applies' },
   }
 
   function nextMay1(){
@@ -2338,9 +2338,12 @@
     if(compliance?.ll97==='N'){
       lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL97</em></div>`)
     } else {
-      const pw=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||'':''
+      const pInfo=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||null:null
+      const dl=pInfo?.deadline||may1
+      const extStr=pInfo?.ext!==false?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span>`:''
       const ll97Tip=`This information is based on DOB&#39;s LL97 Covered Building List (CBL), which includes preliminary compliance pathways associated with this BBL according to DOB&#39;s current records. For BBLs with multiple buildings, the CBL doesn&#39;t distinguish which building/BIN is subject to a particular compliance pathway. Compliance pathways must be confirmed in LL97 compliance report at the BIN level.`
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span><span class="tip" tabindex="0" style="font-size:20px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${pw?`<br><span style="font-size:10px;color:#6b7280">${pw}</span>`:''}</div>`)
+      const subHtml=pInfo?`<br><span style="font-size:10px;color:#6b7280;font-weight:600">${pInfo.label}</span><br><span style="font-size:10px;color:#6b7280">${pInfo.sub}</span>`:''
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report${extStr}<span class="tip" tabindex="0" style="font-size:20px;vertical-align:middle">⚠<span class="tip-box">${ll97Tip}</span></span>${subHtml}</div>`)
     }
 
     // LL88
