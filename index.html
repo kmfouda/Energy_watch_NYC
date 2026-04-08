@@ -1473,6 +1473,21 @@
     return s.padStart(10,'0')
   }
 
+  // Convert 10-digit BBL → dashed format (e.g. "1012100005" → "1-01210-0005")
+  // Older LL84 filings used this format in the nyc_borough_block_and_lot field
+  function bblToDashed(bbl){
+    if(!bbl||bbl.length!==10)return null
+    return`${bbl[0]}-${bbl.slice(1,6)}-${bbl.slice(6)}`
+  }
+
+  // Build BBL WHERE clause covering both plain and dashed formats
+  function _bblQL(field,bbl){
+    const dashed=bblToDashed(bbl)
+    return dashed
+      ?`(${field}='${bbl}' OR ${field}='${dashed}')`
+      :`${field}='${bbl}'`
+  }
+
   // Build BBL from boro/block/lot fields
   // violations returns: block="04289" (5 digits), lot="00001" (5 digits)
   // BBL format:         boro(1) + block(5) + lot(4) = 10 digits total
@@ -1627,7 +1642,7 @@
     try{
       const bq=_binQL(ds,bin)
       let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30):[]
-      if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',30)
+      if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',30)
       return _dedupeLL84(rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
     }catch(e){return[]}
   }
@@ -1639,7 +1654,7 @@
         try{
           const bq=_binQL(ds,bin)
           let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
-          if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',`${ds.bblField}='${bbl}'`,ds.schema.year+' DESC',10)
+          if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',10)
           return rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField))
         }catch(e){return[]}
       }))).flat()
