@@ -1005,50 +1005,95 @@
     return`<div class="risk-warn"><div style="font-size:15px;flex-shrink:0;margin-top:2px">⚠</div><div class="risk-warn-text"><strong>Future Exposure:</strong> ${warnTxt}</div></div>`
   }
 
-  // Build executive summary using existing LL97 values
+  // Build executive summary using existing LL97 values + compliance pathway
   function buildExecutiveSummary(openV,civilPenaltyTotal){
     const d=getExistingLL97SummaryData()
     if(!d) return''
     const p0=d.penalties[0]
     const hasPenalty=p0>0,hasViolations=openV>0
+    const comp=window._reportCompliance||null
+    const pInfo=comp?.ll97Pathway!=null?LL97_PATHWAY[comp.ll97Pathway]||null:null
+    const notSubject=comp?.ll97==='N'
+
+    // ── Status sentence ──────────────────────────────────────────────────────
     let statusTxt=''
-    if(hasPenalty&&hasViolations){
-      statusTxt=`This building appears non-compliant with LL97 and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period. It also has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''}.`
+    if(notSubject){
+      statusTxt='This building is <strong>not subject to LL97</strong> carbon reporting requirements.'
+      if(hasViolations)
+        statusTxt+=` It does have <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} on record.`
+    } else if(hasPenalty&&hasViolations){
+      statusTxt=`This building appears <strong>non-compliant with LL97</strong> and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period. It also has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''}.`
     } else if(hasPenalty){
-      statusTxt=`This building appears non-compliant with LL97 and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period.`
+      statusTxt=`This building appears <strong>non-compliant with LL97</strong> and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period.`
     } else if(hasViolations){
-      statusTxt=`This building is within current LL97 carbon limits. It has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} that require attention.`
+      statusTxt=`This building is <strong>within current LL97 carbon limits</strong>. It has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} that require attention.`
     } else {
-      statusTxt='This building appears compliant with current LL97 carbon limits and has no active energy-related violations on record.'
+      statusTxt='This building appears <strong>compliant</strong> with current LL97 carbon limits and has no active energy-related violations on record.'
     }
+
+    // ── Pathway context block ────────────────────────────────────────────────
+    let pathwayHtml=''
+    if(pInfo&&!notSubject){
+      pathwayHtml=`<div style="margin-top:10px;padding:8px 10px;background:#f0f4f8;border-left:3px solid #1D5F8C;border-radius:0 6px 6px 0;font-size:12px;color:#374151;line-height:1.6">
+        <span style="font-weight:700;color:#123E6E">${pInfo.label}</span><br>${pInfo.sub}
+      </div>`
+    }
+
     const riskHtml=buildFutureRiskWarning(d)
     return`<div class="exec-summary">
       <div class="exec-summary-title">Executive Summary</div>
       <p style="font-size:13px;color:#374151;line-height:1.65;margin:0">${statusTxt}</p>
+      ${pathwayHtml}
       ${riskHtml}
     </div>`
   }
 
-  // Build recommended actions using existing LL97 period values
+  // Build recommended actions using existing LL97 period values + compliance pathway
   function buildRecommendedActions(openV,civilPenaltyTotal){
     const d=getExistingLL97SummaryData()
     if(!d) return''
     const p0=d.penalties[0],p1=d.penalties[1]
     const fmtD=n=>'$'+Math.round(n).toLocaleString()
+    const comp=window._reportCompliance||null
+    const pw=comp?.ll97Pathway!=null?Number(comp.ll97Pathway):null
+    const notSubject=comp?.ll97==='N'
     const actions=[]
-    if(p0>0)
+
+    // ── Current penalty ──────────────────────────────────────────────────────
+    if(!notSubject&&p0>0)
       actions.push({b:'Immediate',c:'rec-badge--red',t:`Review near-term LL97 compliance strategy — estimated penalty exposure is <strong>${fmtD(p0)}/year</strong> in the current ${d.periods[0]} period.`})
+
+    // ── Active violations ────────────────────────────────────────────────────
     if(openV>0)
       actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` ($${civilPenaltyTotal.toLocaleString()} civil penalty)`:''} with NYC DOB.`})
-    if(p0===0&&p1>0)
-      actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan for tighter 2030 LL97 thresholds — projected penalty rises to approximately <strong>${fmtD(p1)}/year</strong> in ${d.periods[1]}.`})
-    else if(p1>p0*1.5&&p1>0)
-      actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan ahead for tighter 2030 LL97 thresholds — projected penalties increase to <strong>${fmtD(p1)}/year</strong>.`})
-    const maxFuture=Math.max(...d.penalties.slice(2))
-    if(maxFuture>0)
-      actions.push({b:'Planning',c:'rec-badge--blue',t:'Evaluate longer-term emissions reduction measures — LL97 limits tighten further in 2035 and beyond. Consider an energy audit or retrofit analysis.'})
+
+    // ── Pathway-specific deadline actions ────────────────────────────────────
+    if(!notSubject){
+      if(pw===1)
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building is on the <strong>CP1 delayed-start pathway</strong> — compliance begins in 2026 and the <strong>first LL97 carbon report is due May 1, 2027</strong>. Begin emissions tracking and benchmarking now.'})
+      else if(pw===2)
+        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building qualifies for the <strong>CP2 long-deferral pathway</strong> — compliance begins in 2035. Use this window to evaluate cost-effective retrofit options well ahead of the <strong>May 1, 2036</strong> first report.'})
+      else if(pw===3)
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — annual LL97 reporting applies through 2029. Ensure annual filings are current and plan for the <strong>December 31, 2029 final compliance deadline</strong>.'})
+      else if(pw===4)
+        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building is part of the <strong>City-Owned Portfolio Pathway (CP4)</strong> — compliance is tracked at the portfolio level. Coordinate with your agency\'s LL97 compliance lead and ensure annual May 1 filings are submitted.'})
+    }
+
+    // ── Future-period escalation (CP0 / no pathway) ──────────────────────────
+    if(!notSubject&&pw!==1&&pw!==2){
+      if(p0===0&&p1>0)
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan for tighter 2030 LL97 thresholds — projected penalty rises to approximately <strong>${fmtD(p1)}/year</strong> in ${d.periods[1]}.`})
+      else if(p1>p0*1.5&&p1>0)
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan ahead for tighter 2030 LL97 thresholds — projected penalties increase to <strong>${fmtD(p1)}/year</strong>.`})
+      const maxFuture=Math.max(...d.penalties.slice(2))
+      if(maxFuture>0)
+        actions.push({b:'Planning',c:'rec-badge--blue',t:'Evaluate longer-term emissions reduction measures — LL97 limits tighten further in 2035 and beyond. Consider an energy audit or retrofit analysis.'})
+    }
+
+    // ── Fallback when building is clean across the board ────────────────────
     if(actions.length===0)
       actions.push({b:'Planning',c:'rec-badge--blue',t:'Continue monitoring annual LL84 benchmarking submissions and maintain ENERGY STAR performance to stay within LL97 thresholds.'})
+
     const items=actions.map(a=>`<div class="rec-item"><span class="rec-badge ${a.c}">${a.b}</span><span>${a.t}</span></div>`).join('')
     return`<div class="rec-actions"><div class="rec-actions-title">Recommended Actions</div>${items}</div>`
   }
@@ -1922,6 +1967,7 @@
     // Store globally so summary blocks can read them after unlock
     window._reportOpenViolations=openV
     window._reportCivilPenaltyTotal=civilPenaltyTotal
+    window._reportCompliance=compliance||null
     const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
     window._printPropertyName=L84?.property_name||null
 
