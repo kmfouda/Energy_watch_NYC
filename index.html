@@ -1060,7 +1060,7 @@
         :`Failure to submit is penalized at <strong>$0.50/sq.ft. per month</strong> until filed.`
       missedFilingHtml=`<div class="risk-warn" style="margin-top:10px">
         <div style="font-size:15px;flex-shrink:0;margin-top:2px">⚠</div>
-        <div class="risk-warn-text"><strong>Possible Missed Filings:</strong> The latest LL84 benchmarking data on record is <strong>${latestYear}</strong>, suggesting this building may not have submitted its <strong>2024 LL84 benchmarking report</strong>. If so, it has very likely also missed its <strong>LL97 annual carbon report</strong> — which was first due <strong>May 1, 2025</strong>. ${penaltyStr}</div>
+        <div class="risk-warn-text"><strong>Possible Missed Filings:</strong> The latest LL84 benchmarking data on record is <strong>${latestYear}</strong>, suggesting this building may not have submitted its <strong>2024 LL84 benchmarking report</strong>. If so, it has very likely also missed its <strong>LL97 annual carbon report</strong> — which was first due <strong>5/1/2025</strong>. ${penaltyStr}</div>
       </div>`
     }
 
@@ -1100,7 +1100,7 @@
       const penaltyStr=gfa>0
         ?` Estimated accrued penalty: <strong>$${totalEst.toLocaleString()}</strong> (${monthsMissed} months × $${monthlyPenalty.toLocaleString()}/month for ${Math.round(gfa).toLocaleString()} sq.ft.) — growing at $${monthlyPenalty.toLocaleString()}/month until filed.`
         :` Failure to submit LL97 is penalized at <strong>$0.50/sq.ft. per month</strong> until the report is filed.`
-      actions.push({b:'Immediate',c:'rec-badge--red',t:`File outstanding LL84 and LL97 reports immediately. The latest LL84 benchmarking on record is <strong>${latestYear}</strong> — the building appears to have missed its <strong>2024 LL84 submission</strong> and, critically, the <strong>LL97 annual carbon report due May 1, 2025</strong>.${penaltyStr}`})
+      actions.push({b:'Immediate',c:'rec-badge--red',t:`File outstanding LL84 and LL97 reports immediately. The latest LL84 benchmarking on record is <strong>${latestYear}</strong> — the building appears to have missed its <strong>2024 LL84 submission</strong> and, critically, the <strong>LL97 annual carbon report due 5/1/2025</strong>.${penaltyStr}`})
     }
 
     // ── Current penalty ──────────────────────────────────────────────────────
@@ -1114,13 +1114,13 @@
     // ── Pathway-specific deadline actions ────────────────────────────────────
     if(!notSubject){
       if(pw===1)
-        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building is on the <strong>CP1 delayed-start pathway</strong> — compliance begins in 2026 and the <strong>first LL97 carbon report is due May 1, 2027</strong>. Begin emissions tracking and benchmarking now.'})
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building is on the <strong>CP1 delayed-start pathway</strong> — compliance begins in 2026 and the <strong>first LL97 carbon report is due 5/1/2027</strong>. Begin emissions tracking and benchmarking now.'})
       else if(pw===2)
-        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building qualifies for the <strong>CP2 long-deferral pathway</strong> — compliance begins in 2035. Use this window to evaluate cost-effective retrofit options well ahead of the <strong>May 1, 2036</strong> first report.'})
+        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building qualifies for the <strong>CP2 long-deferral pathway</strong> — compliance begins in 2035. Use this window to evaluate cost-effective retrofit options well ahead of the <strong>5/1/2036</strong> first report.'})
       else if(pw===3)
-        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — a <strong>one-time compliance report</strong> is required by <strong>December 31, 2029</strong> via either the Performance Pathway or Prescriptive Pathway (PECMs). Confirm your pathway selection and begin the compliance process now.'})
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — a <strong>one-time compliance report</strong> is required by <strong>12/31/2029</strong> via either the Performance Pathway or Prescriptive Pathway (PECMs). Confirm your pathway selection and begin the compliance process now.'})
       else if(pw===4)
-        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building is part of the <strong>City-Owned Portfolio Pathway (CP4)</strong> — compliance is tracked at the portfolio level. Coordinate with your agency\'s LL97 compliance lead and ensure annual May 1 filings are submitted.'})
+        actions.push({b:'Planning',c:'rec-badge--blue',t:'This building is part of the <strong>City-Owned Portfolio Pathway (CP4)</strong> — compliance is tracked at the portfolio level. Coordinate with your agency\'s LL97 compliance lead and ensure annual 5/1 filings are submitted.'})
     }
 
     // ── Future-period escalation (CP0 / no pathway) ──────────────────────────
@@ -2322,11 +2322,11 @@
   // ── Compliance data from Google Sheet ────────────────────────────────────────
   const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
   const LL97_PATHWAY={
-    0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due May 1, 2025 · Annual filing required' },
-    1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'May 1, 2027', ext:false, sub:'First report due May 1, 2027 · Annual filing from 2027 · Ext. 6/30/2027' },
-    2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'May 1, 2036', ext:false, sub:'First report due May 1, 2036 · Annual filing from 2036 · Ext. 6/30/2036' },
-    3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:null,          ext:true,  sub:'One-time compliance report · Performance Pathway or Prescriptive Pathway (PECMs) · Final deadline: Dec 31, 2029' },
-    4:{ label:'CP4 — City-Owned Portfolio Pathway',                  deadline:null,          ext:true,  sub:'Portfolio-level compliance · Annual May 1 reporting applies' },
+    0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due 5/1/2025 · Annual filing required' },
+    1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'5/1/2027', ext:false, sub:'First report due 5/1/2027 · Annual filing from 2027 · Ext. 6/30/2027' },
+    2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'5/1/2036', ext:false, sub:'First report due 5/1/2036 · Annual filing from 2036 · Ext. 6/30/2036' },
+    3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:null,          ext:true,  sub:'One-time compliance report · Performance Pathway or Prescriptive Pathway (PECMs) · Final deadline: 12/31/2029' },
+    4:{ label:'CP4 — City-Owned Portfolio Pathway',                  deadline:null,          ext:true,  sub:'Portfolio-level compliance · Annual 5/1 reporting applies' },
   }
 
   function nextMay1(){
