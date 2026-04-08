@@ -1855,6 +1855,7 @@
         if(!compliance) return
         const el=document.getElementById('deadlines-stat')
         if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+        window._reportCompliance=compliance  // keep global in sync for summary blocks
         const cached=_getCached(_ck2)
         if(cached) _setCached(_ck2,{...cached,compliance})
       }).catch(()=>{})
@@ -1960,6 +1961,7 @@
         if(!compliance) return
         const el=document.getElementById('deadlines-stat')
         if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+        window._reportCompliance=compliance  // keep global in sync for summary blocks
         const cached=_getCached(_ck2)
         if(cached) _setCached(_ck2,{...cached,compliance})
       }).catch(()=>{})
