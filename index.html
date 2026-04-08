@@ -1029,7 +1029,8 @@
     } else if(hasViolations){
       statusTxt=`This building is <strong>within current LL97 carbon limits</strong>. It has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} that require attention.`
     } else {
-      statusTxt='This building appears <strong>compliant</strong> with current LL97 carbon limits and has no active energy-related violations on record.'
+      const dl=pInfo?.deadline||nextMay1()
+      statusTxt=`This building appears <strong>compliant</strong> with current LL97 carbon limits and has no active energy-related violations on record. It remains the <strong>building ownership's responsibility</strong> to submit the LL97 compliance report via the <strong>NYC DOB BEAM portal</strong>, attested by a <strong>Registered Design Professional (RDP)</strong>, before the deadline of <strong>${dl}</strong>.`
     }
 
     // ── Pathway context block ────────────────────────────────────────────────
