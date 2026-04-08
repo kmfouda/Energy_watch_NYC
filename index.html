@@ -2326,8 +2326,8 @@
   const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
   const LL97_PATHWAY={
     0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due 5/1/2025 · Annual filing required' },
-    1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'5/1/2027', ext:false, sub:'First report due 5/1/2027 · Annual filing from 2027 · Ext. 6/30/2027' },
-    2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'5/1/2036', ext:false, sub:'First report due 5/1/2036 · Annual filing from 2036 · Ext. 6/30/2036' },
+    1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'5/1/2027', ext:false, sub:'First report due 5/1/2027 · Annual filing from 2027' },
+    2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'5/1/2036', ext:false, sub:'First report due 5/1/2036 · Annual filing from 2036' },
     3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:null,          ext:true,  sub:'One-time compliance report · Performance Pathway or Prescriptive Pathway (PECMs)' },
     4:{ label:'CP4 — City-Owned Portfolio Pathway',                  deadline:null,          ext:true,  sub:'Portfolio-level compliance · Annual 5/1 reporting applies' },
   }
@@ -2433,7 +2433,7 @@
     } else {
       const pInfo=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||null:null
       const dl=pInfo?.deadline||may1
-      const extStr=pInfo?.ext!==false?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span>`:''
+      const extStr=(pInfo?.ext!==false&&mayYear==='2026')?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span>`:''
       const subHtml=pInfo?`<br><span style="font-size:10px;color:#6b7280;font-weight:600">${pInfo.label}</span><br><span style="font-size:10px;color:#6b7280">${pInfo.sub}</span>`:''
       lines.push(`<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report${extStr}${subHtml}</div>`)
     }
@@ -2442,7 +2442,7 @@
     if(compliance?.ll88==='N'){
       lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL88</em></div>`)
     } else {
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(Ext. 6/30/${mayYear})</span></div>`)
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering${mayYear==='2026'?' <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span>':''}</div>`)
     }
 
     // LL95 — always shown
