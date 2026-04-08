@@ -1012,7 +1012,8 @@
     const p0=d.penalties[0]
     const hasPenalty=p0>0,hasViolations=openV>0
     const comp=window._reportCompliance||null
-    const pInfo=comp?.ll97Pathway!=null?LL97_PATHWAY[comp.ll97Pathway]||null:null
+    const pw=comp?.ll97Pathway!=null?Number(comp.ll97Pathway):null
+    const pInfo=pw!=null?LL97_PATHWAY[pw]||null:null
     const notSubject=comp?.ll97==='N'
 
     // ── Status sentence ──────────────────────────────────────────────────────
