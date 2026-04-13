@@ -1862,12 +1862,14 @@
 
       renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       const _ck2=bbl||('bin:'+bin)
+      const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
       // Compliance loads in background — patches deadlines card when ready
       const _bbl2=bbl
       fetchComplianceData(_bbl2).then(compliance=>{
         if(!compliance) return
+        if(window._printSearchToken!==_addrTok1)return
         const el=document.getElementById('deadlines-stat')
         if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
         window._reportCompliance=compliance  // keep global in sync for summary blocks
@@ -1969,12 +1971,14 @@
 
       renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       const _ck2=bbl||('bin:'+bin)
+      const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
       // Compliance loads in background — patches deadlines card when ready
       const _bbl2=bbl
       fetchComplianceData(_bbl2).then(compliance=>{
         if(!compliance) return
+        if(window._printSearchToken!==_addrTok1)return
         const el=document.getElementById('deadlines-stat')
         if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
         window._reportCompliance=compliance  // keep global in sync for summary blocks
@@ -2023,6 +2027,8 @@
     window._printBIN=bin||''
     window._printLat=lat||null
     window._printLng=lng||null
+    window._printMapSrc=null   // clear stale map from any previous search
+    window._printSearchToken=(window._printSearchToken||0)+1  // increment per-search token
     logSearch(mode, document.getElementById('q').value.trim(), address, borough)
     const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
     const openV=violations.length
@@ -2295,6 +2301,7 @@
   }
 
   function buildPrintCanvas(container, lat, lng){
+    const _tok=window._printSearchToken||0   // capture token for this search
     function toTile(la,lo,z){
       const n=Math.pow(2,z),x=Math.floor((lo+180)/360*n)
       const lr=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n)
@@ -2317,6 +2324,8 @@
       }))
     }
     Promise.all(loads).then(()=>{
+      // Abort if the user has already started a newer search
+      if(window._printSearchToken!==_tok)return
       // Draw red pin at center
       ctx.beginPath(); ctx.arc(cx,cy,11,0,2*Math.PI)
       ctx.fillStyle='#dc2626'; ctx.fill()
@@ -3284,7 +3293,7 @@
     }
     const pc=window._spChart
     const origPDPR=pc?pc.options.devicePixelRatio||window.devicePixelRatio||1:1
-    if(pc){pc.options.devicePixelRatio=3;pc.resize()}
+    if(pc){pc.options.devicePixelRatio=4;pc.resize()}
     const penaltyImg=penaltyCanvas.toDataURL('image/png')
     if(pc){pc.options.devicePixelRatio=origPDPR;pc.resize()}
     if(wasInCostView){const pv=document.getElementById('sp-view-penalty');if(pv)pv.style.display='none'}
@@ -3301,7 +3310,7 @@
     let costImg=null
     const cc=window._spCostChart
     const origCDPR=cc?cc.options.devicePixelRatio||window.devicePixelRatio||1:1
-    if(cc){cc.options.devicePixelRatio=3;cc.resize()}
+    if(cc){cc.options.devicePixelRatio=4;cc.resize()}
     if(costCanvas)costImg=costCanvas.toDataURL('image/png')
     if(cc){cc.options.devicePixelRatio=origCDPR;cc.resize()}
     // Restore the original view
@@ -3384,7 +3393,7 @@
     const footer=()=>`<div class="footer"><div class="fb"><img src="/logo.png?v=7" alt="EnergyWatch.NYC"><div>
       <div style="font-size:12px;font-weight:700;color:#1e3a5f;line-height:1.2">By NYCenergy.watch</div>
       <div style="font-size:9px;color:#6b7280;font-style:italic">Bringing NYC Energy into Focus</div>
-    </div></div><div class="fc">LL97 Penalties vs Energy Cost</div>
+    </div></div><div class="fc">LL97 Penalties vs Energy Cost<br><span style="font-size:8px;font-weight:400;color:#b45309">⚠ User input — may not match official LL84 data or utility rates</span></div>
     <div class="fr">${addr?`<div style="font-weight:600;color:#374151">${addr}</div>`:''}${metaParts.length?`<div style="font-size:9px;color:#9ca3af">${metaParts.join(' · ')}</div>`:''}<div>${dateStr}</div></div></div>`
     const w=window.open('','_blank','width=1000,height=750')
     w.document.write(`<!DOCTYPE html>
@@ -3400,7 +3409,7 @@
   .bldg-sub{font-size:11px;color:#9ca3af;margin-bottom:14px}
   .stat-grid{display:grid;grid-template-columns:1fr 2.5fr 1fr 1.5fr;gap:10px;margin-bottom:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .chart-wrap img{width:100%;display:block;max-height:270px;object-fit:contain}
+  .chart-wrap img{width:100%;display:block;height:auto}
   .map-img{width:100%;max-height:180px;object-fit:cover;border-radius:10px;display:block}
   .map-info-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
   .info-card{border:1px solid #e5e7eb;border-radius:10px;overflow:hidden}
@@ -3426,7 +3435,6 @@
   <div class="page">
     <div class="bldg-title">${pn?pn:addr}</div>
     <div class="bldg-sub">${pn&&addr?addr+' &nbsp;·&nbsp; ':''} ${metaParts.join(' &nbsp;·&nbsp; ')}${d&&d.year?' &nbsp;·&nbsp; '+d.year+' LL84 Data':''}</div>
-    <div style="font-size:9px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:5px 10px;margin-bottom:10px;line-height:1.5">⚠ User Input — values may not match official LL84 Benchmarking Energy Data or actual Utility Rates on file with the City</div>
     <h2>Building Compliance Snapshot</h2>
     <div class="stat-grid">${sc1}${sc2}${sc3}${sc4}</div>
     <div class="map-info-row">
