@@ -3198,6 +3198,19 @@
   function openScenarioPlanner(){
     const d=window._ll97ScenarioData
     if(!d){alert('Please search for a building first.');return}
+    // Populate year dropdown from _ll84Cache (up to 3 most recent years)
+    const sel=document.getElementById('sp-year-select')
+    if(sel){
+      sel.innerHTML=''
+      const cache=window._ll84Cache||[]
+      const years=[...new Set(cache.map(r=>r.report_year).filter(Boolean))].sort((a,b)=>b-a).slice(0,3)
+      if(years.length){
+        years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent='LL84-'+y;sel.appendChild(o)})
+        sel.value=String(years[0])  // default to most recent
+      } else if(d.year){
+        const o=document.createElement('option');o.value=d.year;o.textContent='LL84-'+d.year;sel.appendChild(o)
+      }
+    }
     document.getElementById('sp-elec').value=Math.round(d.elec)||0
     document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
     document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
@@ -3221,17 +3234,33 @@
     if(window._spCostChart){window._spCostChart.destroy();window._spCostChart=null}
   }
   function resetScenario(){
-    const d=window._ll97ScenarioData;if(!d)return
-    document.getElementById('sp-elec').value=Math.round(d.elec)||0
-    document.getElementById('sp-gas').value=Math.round((d.gas||0)/100)||0
-    document.getElementById('sp-oil2').value=Math.round(d.oil2)||0
-    document.getElementById('sp-oil4').value=Math.round(d.oil4)||0
-    document.getElementById('sp-steam').value=Math.round(d.steam)||0
+    const sel=document.getElementById('sp-year-select')
+    if(sel&&sel.value)loadYearFromDropdown(sel.value)
+  }
+  function loadYearFromDropdown(year){
+    if(!year)return
+    function parseUses(str){
+      if(!str||str==='Not Available')return[]
+      return str.split(',').map(s=>{
+        const m=s.trim().match(/^(.+?)\s*\(([\d.]+)\)$/)
+        return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null
+      }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa).slice(0,3)
+    }
+    const cache=window._ll84Cache||[]
+    const rec=cache.find(r=>String(r.report_year)===String(year))
+    if(!rec)return
+    document.getElementById('sp-elec').value=Math.round(parseFloat(rec.electricity_use_grid_purchase_1)||0)
+    document.getElementById('sp-gas').value=Math.round((parseFloat(rec.natural_gas_use_kbtu)||0)/100)
+    document.getElementById('sp-oil2').value=Math.round(parseFloat(rec.fuel_oil_2_use_kbtu)||0)
+    document.getElementById('sp-oil4').value=Math.round(parseFloat(rec.fuel_oil_4_use_kbtu)||0)
+    document.getElementById('sp-steam').value=Math.round(parseFloat(rec.district_steam_use_kbtu)||0)
+    const uses=parseUses(rec.list_of_all_property_use)
     for(let i=1;i<=3;i++){
-      const u=d.uses[i-1]
+      const u=uses[i-1]
       document.getElementById(`sp-use${i}-type`).value=u?u.type:''
       document.getElementById(`sp-use${i}-gfa`).value=u?u.gfa:''
     }
+    document.getElementById('sp-data-year').textContent=`(${year} LL84 data)`
     updateScenario()
   }
   function updateScenario(){
@@ -3588,7 +3617,7 @@
           <div style="font-size:11px;color:rgba(255,255,255,.65);margin-top:2px">Edit any input — the chart and penalty estimates update instantly</div>
         </div>
         <div style="display:flex;gap:8px">
-          <button onclick="resetScenario()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">↺ Reset to Actuals</button>
+          <select id="sp-year-select" onchange="loadYearFromDropdown(this.value)" style="padding:7px 10px;background:#fff;color:#123E6E;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;min-width:110px"><option value="">— Year —</option></select>
           <button onclick="printScenarioChart()" style="padding:7px 14px;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit">🖨 Print Custom Cost Report</button>
           <button onclick="closeScenarioPlanner()" style="padding:7px 14px;background:#fff;color:#123E6E;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✕ Close</button>
         </div>
