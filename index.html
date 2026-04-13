@@ -800,10 +800,10 @@
               <div class="qv">Rockefeller Center</div>
               <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BBL 1012657501</div>
             </button>
-            <button class="qb" onclick="quickSearch('1087268','bin')">
+            <button class="qb" onclick="quickSearch('1813351','bin')">
               <div class="ql">BIN</div>
               <div class="qv">One Bryant Park</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BIN 1087268</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BIN 1813351</div>
             </button>
           </div>
         </div>
@@ -1348,12 +1348,12 @@
   const HINTS = {
     address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
     bbl:'10-digit BBL e.g. 1012657501 (no dashes needed)',
-    bin:'7-digit BIN e.g. 1087268'
+    bin:'7-digit BIN e.g. 1813351'
   }
   const PLACEHOLDERS = {
     address:'e.g. 285 Fulton St, Manhattan',
     bbl:'e.g. 1012657501',
-    bin:'e.g. 1087268'
+    bin:'e.g. 1813351'
   }
 
   function setMode(m){
@@ -3178,12 +3178,14 @@
     document.getElementById('sp-data-year').textContent=d.year?`(${d.year} LL84 data)`:''
     document.getElementById('scenario-modal').style.display='flex'
     document.body.style.overflow='hidden'
+    setSpView('penalty')
     setTimeout(updateScenario,60)
   }
   function closeScenarioPlanner(){
     document.getElementById('scenario-modal').style.display='none'
     document.body.style.overflow=''
     if(window._spChart){window._spChart.destroy();window._spChart=null}
+    if(window._spCostChart){window._spCostChart.destroy();window._spCostChart=null}
   }
   function resetScenario(){
     const d=window._ll97ScenarioData;if(!d)return
@@ -3229,6 +3231,13 @@
       </div>`
     }).join('')
     _drawSpChart(below,over,thresholds,emissions)
+    // Energy cost computation
+    const _RATES={elec:0.26,gas:1.00,oil2:0.01188,oil4:0.01188,steam:0.03367}
+    const cb={elec:elec*_RATES.elec,gas:gas*_RATES.gas,oil2:oil2*_RATES.oil2,oil4:oil4*_RATES.oil4,steam:steam*_RATES.steam}
+    const totalCost=Object.values(cb).reduce((a,v)=>a+v,0)
+    window._spLatestCostBreakdown=cb
+    _updateCostCards(cb,totalCost)
+    if(window._spCurrentView==='cost')_drawSpCostChart(cb)
   }
   function printScenarioChart(){
     const canvas=document.getElementById('sp-chart')
@@ -3322,6 +3331,63 @@
   </body></html>`)
     w.document.close()
   }
+  function setSpView(v){
+    window._spCurrentView=v
+    const pv=document.getElementById('sp-view-penalty')
+    const cv=document.getElementById('sp-view-cost')
+    const tp=document.getElementById('sp-tab-penalty')
+    const tc=document.getElementById('sp-tab-cost')
+    if(v==='penalty'){
+      if(pv)pv.style.display='flex'
+      if(cv)cv.style.display='none'
+      if(tp){tp.style.background='#fff';tp.style.color='#123E6E';tp.style.fontWeight='600';tp.style.boxShadow='0 1px 3px rgba(0,0,0,.12)'}
+      if(tc){tc.style.background='transparent';tc.style.color='#6b7280';tc.style.fontWeight='500';tc.style.boxShadow='none'}
+    } else {
+      if(pv)pv.style.display='none'
+      if(cv)cv.style.display='flex'
+      if(tp){tp.style.background='transparent';tp.style.color='#6b7280';tp.style.fontWeight='500';tp.style.boxShadow='none'}
+      if(tc){tc.style.background='#fff';tc.style.color='#123E6E';tc.style.fontWeight='600';tc.style.boxShadow='0 1px 3px rgba(0,0,0,.12)'}
+      setTimeout(()=>{if(window._spLatestCostBreakdown)_drawSpCostChart(window._spLatestCostBreakdown)},60)
+    }
+  }
+  function _updateCostCards(cb,total){
+    const el=document.getElementById('sp-cost-cards');if(!el)return
+    const fmt=n=>'$'+Math.round(n).toLocaleString()
+    const pct=n=>total>0?Math.round(n/total*100)+'%':'—'
+    const cards=[
+      {label:'Total Annual',val:total,color:'#123E6E',bg:'#EFF6FF',border:'#BFDBFE',pct:false},
+      {label:'Electricity',val:cb.elec,color:'#92400E',bg:'#FFFBEB',border:'#FDE68A',pct:true},
+      {label:'Natural Gas',val:cb.gas,color:'#1A6B41',bg:'#EDFAF3',border:'#A3D9BC',pct:true},
+      {label:'Fuel Oil #2/#4',val:cb.oil2+cb.oil4,color:'#991B1B',bg:'#FEF2F2',border:'#FECACA',pct:true},
+      {label:'Steam',val:cb.steam,color:'#5B21B6',bg:'#F5F3FF',border:'#DDD6FE',pct:true},
+    ]
+    el.innerHTML=cards.map(c=>`<div style="background:${c.bg};border-radius:10px;padding:11px;text-align:center;border:1px solid ${c.border}">
+      <div style="font-size:10px;font-weight:700;color:#9ca3af;margin-bottom:5px">${c.label}</div>
+      <div style="font-size:13px;font-weight:700;color:${c.color}">${fmt(c.val)}/yr</div>
+      ${c.pct?`<div style="font-size:10px;color:#9ca3af;margin-top:2px">${pct(c.val)}</div>`:''}
+    </div>`).join('')
+  }
+  function _drawSpCostChart(cb){
+    const ctx=document.getElementById('sp-cost-chart');if(!ctx)return
+    if(window._spCostChart){window._spCostChart.destroy();window._spCostChart=null}
+    const oilCost=(cb.oil2||0)+(cb.oil4||0)
+    const labels=['Electricity','Natural Gas','Fuel Oil #2/#4','District Steam']
+    const data=[cb.elec||0,cb.gas||0,oilCost,cb.steam||0]
+    const colors=['#F59E0B','#10B981','#EF4444','#8B5CF6']
+    const total=data.reduce((a,b)=>a+b,0)
+    window._spCostChart=new Chart(ctx,{
+      type:'doughnut',
+      data:{labels,datasets:[{data,backgroundColor:colors,borderWidth:2,borderColor:'#fff',hoverBorderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+        plugins:{
+          legend:{display:true,position:'right',labels:{font:{size:11},boxWidth:12,boxHeight:12,padding:14,color:'#6b7280',
+            generateLabels:chart=>chart.data.labels.map((l,i)=>({text:`${l}: $${Math.round(chart.data.datasets[0].data[i]).toLocaleString()}/yr`,fillStyle:colors[i],strokeStyle:'#fff',lineWidth:2,index:i}))}},
+          tooltip:{backgroundColor:'#fff',titleColor:'#111',bodyColor:'#6b7280',borderColor:'#e5e7eb',borderWidth:1,cornerRadius:8,padding:10,
+            callbacks:{label:v=>` $${Math.round(v.raw).toLocaleString()}/yr — ${total>0?Math.round(v.raw/total*100):0}% of total`}}
+        }
+      }
+    })
+  }
   function _drawSpChart(below,over,thresholds,emissions){
     const ctx=document.getElementById('sp-chart');if(!ctx)return
     if(window._spChart){window._spChart.destroy();window._spChart=null}
@@ -3357,7 +3423,7 @@
   </script>
 
   <!-- LL97 Scenario Planner Modal -->
-  <div id="scenario-modal" onclick="if(event.target===this)closeScenarioPlanner()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div id="scenario-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px">
     <div style="background:#fff;border-radius:16px;width:min(1120px,97vw);max-height:93vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,.35)">
       <!-- Header -->
       <div style="padding:16px 22px;background:#123E6E;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
@@ -3430,14 +3496,36 @@
           </div>
         </div>
         <!-- Right: outputs -->
-        <div style="padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px">
-          <div>
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
-            <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+        <div style="padding:18px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px">
+          <!-- View toggle tabs -->
+          <div style="display:flex;gap:0;background:#f3f4f6;border-radius:10px;padding:3px;flex-shrink:0">
+            <button id="sp-tab-penalty" onclick="setSpView('penalty')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;background:#fff;color:#123E6E;box-shadow:0 1px 3px rgba(0,0,0,.12)">📊 LL97 Penalties</button>
+            <button id="sp-tab-cost" onclick="setSpView('cost')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;background:transparent;color:#6b7280;box-shadow:none">💡 Energy Costs</button>
           </div>
-          <div style="flex:1;min-height:260px">
-            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
-            <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
+          <!-- Penalty view -->
+          <div id="sp-view-penalty" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
+              <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+            </div>
+            <div style="min-height:260px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
+              <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
+            </div>
+          </div>
+          <!-- Energy Cost view -->
+          <div id="sp-view-cost" style="display:none;flex-direction:column;gap:16px">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Annual Energy Cost by Fuel Type</div>
+              <div id="sp-cost-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+            </div>
+            <div style="min-height:260px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Cost Breakdown by Fuel Type</div>
+              <div style="position:relative;height:270px"><canvas id="sp-cost-chart"></canvas></div>
+            </div>
+            <div style="font-size:10px;color:#9ca3af;line-height:1.65;border-top:1px solid #e5e7eb;padding-top:12px">
+              Rates applied: Electricity $0.26/kWh &nbsp;·&nbsp; Natural Gas $1.00/therm &nbsp;·&nbsp; Fuel Oil #2 &amp; #4 $1.65/gal (100 kBtu ≈ 0.72 gal) &nbsp;·&nbsp; Steam $35/Mlb (1 MMBtu ≈ 0.962 Mlb)
+            </div>
           </div>
         </div>
       </div>
