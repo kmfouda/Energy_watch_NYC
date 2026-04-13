@@ -800,10 +800,10 @@
               <div class="qv">Rockefeller Center</div>
               <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BBL 1012657501</div>
             </button>
-            <button class="qb" onclick="quickSearch('1813351','bin')">
+            <button class="qb" onclick="quickSearch('1087268','bin')">
               <div class="ql">BIN</div>
               <div class="qv">One Bryant Park</div>
-              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BIN 1813351</div>
+              <div style="font-size:11px;color:rgba(255,255,255,.6);margin-top:2px">BIN 1087268</div>
             </button>
           </div>
         </div>
@@ -857,10 +857,14 @@
             </div>
             <div class="lp-ss-wrap">
               <div class="lp-ss-label">LL97 — Carbon Emissions Calculator &amp; LL95 Energy Grade</div>
-              <img src="/preview-ll97.png" alt="LL97 Carbon Emissions Calculator showing penalty periods and emissions vs threshold chart, plus LL95 Energy Grade" class="lp-ss-img"/>
-              <div class="lp-ss-calc-note">
+              <img src="/preview-ll97-v2.png" alt="LL97 Carbon Emissions Calculator showing penalty periods and emissions vs threshold chart, plus LL95 Energy Grade" class="lp-ss-img"/>
+            </div>
+            <div class="lp-ss-wrap">
+              <div class="lp-ss-label">📊 LL97 Scenario Planner — Interactive Carbon Penalty Calculator</div>
+              <img src="/preview-sp.png" alt="LL97 Scenario Planner — edit energy inputs to model penalties across compliance periods" class="lp-ss-img"/>
+              <div style="padding:12px 14px;font-size:12px;color:var(--blue);background:var(--blue-lt);border-top:1px solid var(--border-lt);line-height:1.55;display:flex;align-items:flex-start;gap:8px">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                The full report includes an interactive <strong>LL97 Scenario Planner</strong> — edit your building's actual energy inputs (electricity, gas, steam) to recalculate penalties and test compliance strategies.
+                Switch between up to 3 years of LL84 data, edit energy inputs, and watch penalties and costs recalculate instantly across all five LL97 compliance periods — then print a full custom cost report.
               </div>
             </div>
           </div>
@@ -1348,7 +1352,7 @@
   const HINTS = {
     address:'Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island',
     bbl:'10-digit BBL e.g. 1012657501 (no dashes needed)',
-    bin:'7-digit BIN e.g. 1813351'
+    bin:'7-digit BIN e.g. 1087268'
   }
   const PLACEHOLDERS = {
     address:'e.g. 285 Fulton St, Manhattan',
@@ -1648,13 +1652,23 @@
   }
 
   // Background: fetch 2019-2021 datasets after render, merge into cache silently
+  // Special-case BIN aliases: when searching the "primary" BIN, also pull historical
+  // LL84 records filed under a legacy BIN for the same building.
+  const _BIN_ALIASES={'1087268':'1813351'}
+
   async function _loadHistLL84(bin,bbl,cacheKey){
+    const aliasBin=bin?_BIN_ALIASES[bin]:null
     try{
       const hist=(await Promise.all(LL84_DATASETS.slice(0,-1).map(async ds=>{
         try{
           const bq=_binQL(ds,bin)
           let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
           if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',10)
+          // Special case: also fetch from alias BIN (e.g. legacy BIN for same building)
+          if(aliasBin){
+            const bq2=_binQL(ds,aliasBin)
+            if(bq2){const r2=await nycFetch(ds.id+'.json',bq2,ds.schema.year+' DESC',10);rows=[...rows,...r2]}
+          }
           return rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField))
         }catch(e){return[]}
       }))).flat()
