@@ -734,6 +734,71 @@
     .quick-btns{grid-template-columns:1fr}
     .stats-grid{grid-template-columns:1fr 1fr!important}
   }
+
+  /* ──────────── RESOURCES PAGE ──────────── */
+  .res-section{padding:48px 24px;max-width:1100px;margin:0 auto}
+  .res-back{display:inline-flex;align-items:center;gap:6px;color:#123E6E;font-size:13px;font-weight:600;text-decoration:none;margin-bottom:20px;cursor:pointer;background:transparent;border:none;padding:0;font-family:inherit}
+  .res-back:hover{text-decoration:underline}
+  .res-hero{text-align:center;margin-bottom:32px}
+  .res-hero h1{font-size:32px;font-weight:700;color:#123E6E;margin:0 0 10px;letter-spacing:-.02em}
+  .res-hero p{font-size:15px;color:#475569;max-width:620px;margin:0 auto;line-height:1.6}
+  .res-filters{display:flex;justify-content:center;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+  .res-chip{padding:8px 16px;border-radius:20px;border:1px solid #cbd5e0;background:#fff;color:#475569;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;font-family:inherit}
+  .res-chip:hover{border-color:#123E6E;color:#123E6E}
+  .res-chip.active{background:#123E6E;border-color:#123E6E;color:#fff}
+  .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .res-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+  .res-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(18,62,110,.12)}
+  .res-thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;position:relative;overflow:hidden}
+  .res-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .res-tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;width:fit-content}
+  .res-tag.blog{background:#dbeafe;color:#1e40af}
+  .res-tag.case{background:#dcfce7;color:#166534}
+  .res-tag.whitepaper{background:#fef3c7;color:#92400e}
+  .res-body{padding:18px;display:flex;flex-direction:column;flex:1}
+  .res-title{font-size:16px;font-weight:600;color:#0D1F33;margin:0 0 8px;line-height:1.35}
+  .res-desc{font-size:13px;color:#475569;line-height:1.55;margin:0 0 14px;flex:1}
+  .res-meta{font-size:11px;color:#94a3b8;margin-bottom:12px}
+  .res-dl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 14px;background:#123E6E;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
+  .res-dl:hover{background:#0d2e54}
+  .res-empty{text-align:center;padding:60px 20px;color:#64748b;font-size:14px;grid-column:1/-1}
+
+  /* Homepage Resources teaser */
+  .lp-resources-cta{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
+  .lp-resources-cta-text h3{margin:0 0 6px;font-size:20px;font-weight:700;color:#123E6E}
+  .lp-resources-cta-text p{margin:0;font-size:14px;color:#475569;line-height:1.5}
+  .lp-resources-cta-btn{padding:12px 22px;background:#123E6E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap}
+  .lp-resources-cta-btn:hover{background:#0d2e54}
+
+  /* Modal */
+  .res-modal-bg{position:fixed;inset:0;background:rgba(13,31,51,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;animation:resFadeIn .15s}
+  .res-modal-bg.show{display:flex}
+  .res-modal{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
+  .res-modal h3{margin:0 0 6px;font-size:20px;color:#123E6E;font-weight:700;line-height:1.3}
+  .res-modal-sub{margin:0 0 20px;font-size:13px;color:#64748b;line-height:1.5}
+  .res-modal label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;margin-top:14px}
+  #res-modal-form form > label:first-of-type{margin-top:0}
+  .res-modal input{width:100%;padding:10px 12px;border:1px solid #cbd5e0;border-radius:8px;font-size:14px;font-family:inherit;color:#0D1F33;outline:none;box-sizing:border-box;background:#fff}
+  .res-modal input:focus{border-color:#123E6E;box-shadow:0 0 0 3px rgba(18,62,110,.1)}
+  .res-modal-opt{font-size:11px;color:#94a3b8;font-weight:400;margin-left:4px}
+  .res-modal-actions{display:flex;gap:10px;margin-top:22px}
+  .res-modal-cancel{flex:1;padding:11px;background:#f1f5f9;color:#475569;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .res-modal-cancel:hover{background:#e2e8f0}
+  .res-modal-submit{flex:2;padding:11px;background:#123E6E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+  .res-modal-submit:hover{background:#0d2e54}
+  .res-modal-submit:disabled{opacity:.6;cursor:not-allowed}
+  .res-modal-thanks{text-align:center;padding:8px 0}
+  .res-modal-thanks .check{width:54px;height:54px;border-radius:50%;background:#dcfce7;color:#166534;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:28px;font-weight:700}
+  .res-modal-thanks p{font-size:13px;color:#64748b;line-height:1.55;margin:8px 0 18px}
+  .res-modal-close{position:absolute;top:14px;right:14px;background:transparent;border:none;color:#94a3b8;cursor:pointer;font-size:22px;line-height:1;padding:4px 10px;font-family:inherit}
+  .res-modal-close:hover{color:#0D1F33}
+  @keyframes resFadeIn{from{opacity:0}to{opacity:1}}
+  @media(max-width:640px){
+    .res-section{padding:32px 16px}
+    .res-hero h1{font-size:24px}
+    .res-grid{grid-template-columns:1fr}
+    .lp-resources-cta{padding:22px;flex-direction:column;text-align:center}
+  }
   </style>
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"/>
@@ -902,6 +967,17 @@
         </div>
       </section>
 
+      <!-- ═══ RESOURCES TEASER ═══ -->
+      <section class="lp-section">
+        <div class="lp-resources-cta">
+          <div class="lp-resources-cta-text">
+            <h3>Free Resources & Case Studies</h3>
+            <p>Practical guides, real-world case studies, and whitepapers on LL97 strategy, benchmarking, and NYC compliance — written by working energy professionals.</p>
+          </div>
+          <a href="#resources" class="lp-resources-cta-btn">Browse Resources →</a>
+        </div>
+      </section>
+
       <!-- ═══ SECTION 5: WHY IT MATTERS ═══ -->
       <section class="lp-section">
         <div class="lp-why">
@@ -942,13 +1018,61 @@
 
     </div><!-- /#empty -->
     <div id="results" style="display:none"></div>
+
+    <!-- ═══ RESOURCES VIEW ═══ -->
+    <div id="resources-view" style="display:none">
+      <div class="res-section">
+        <button class="res-back" onclick="goHome()">← Back to Home</button>
+        <div class="res-hero">
+          <h1>Resources & Insights</h1>
+          <p>Free guides, case studies, and whitepapers on NYC energy compliance, LL97 strategy, and benchmarking best practices.</p>
+        </div>
+        <div class="res-filters" id="res-filters">
+          <button class="res-chip active" onclick="filterResources('all',this)">All</button>
+          <button class="res-chip" onclick="filterResources('Blog',this)">Blogs</button>
+          <button class="res-chip" onclick="filterResources('Case Study',this)">Case Studies</button>
+          <button class="res-chip" onclick="filterResources('Whitepaper',this)">Whitepapers</button>
+        </div>
+        <div id="resources-grid" class="res-grid"></div>
+      </div>
+    </div>
   </main>
 
   <div class="footer" id="site-footer">
     &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
     Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener" style="color:#1D5F8C;text-decoration:underline">Energy Concepts</a>
+    &nbsp;|&nbsp;<a href="#resources" style="color:#1D5F8C;text-decoration:underline">Resources</a>
     &nbsp;|&nbsp;<a href="/privacy.html" style="color:#1D5F8C;text-decoration:underline">Privacy Policy</a>
     &nbsp;|&nbsp;<a href="/terms.html" style="color:#1D5F8C;text-decoration:underline">Terms of Service</a>
+  </div>
+
+  <!-- ═══ RESOURCES DOWNLOAD MODAL ═══ -->
+  <div id="res-modal" class="res-modal-bg" onclick="if(event.target===this)closeResModal()">
+    <div class="res-modal">
+      <button class="res-modal-close" onclick="closeResModal()" aria-label="Close">×</button>
+      <div id="res-modal-form">
+        <h3 id="res-modal-title">Download Resource</h3>
+        <p class="res-modal-sub">Tell us a bit about yourself and we'll open the PDF in a new tab. We never share your information.</p>
+        <form onsubmit="submitResource(event)">
+          <label>Name</label>
+          <input type="text" id="res-name" required placeholder="Your name" autocomplete="name">
+          <label>Email</label>
+          <input type="email" id="res-email" required placeholder="you@company.com" autocomplete="email">
+          <label>Role / Company <span class="res-modal-opt">(optional)</span></label>
+          <input type="text" id="res-role" placeholder="e.g. Property Manager at ABC Realty" autocomplete="organization">
+          <div class="res-modal-actions">
+            <button type="button" class="res-modal-cancel" onclick="closeResModal()">Cancel</button>
+            <button type="submit" class="res-modal-submit" id="res-modal-submit">Download PDF</button>
+          </div>
+        </form>
+      </div>
+      <div id="res-modal-thanks" class="res-modal-thanks" style="display:none">
+        <div class="check">✓</div>
+        <h3>Thank you!</h3>
+        <p>Your download should open in a new tab.<br>If it didn't, <a id="res-thanks-link" href="#" target="_blank" rel="noopener" style="color:#123E6E;font-weight:600">click here</a>.</p>
+        <button class="res-modal-submit" onclick="closeResModal()" style="width:100%">Close</button>
+      </div>
+    </div>
   </div>
 
   <div id="print-footer" style="display:none;padding:12px 0 0;margin-top:24px;border-top:2px solid #e5e7eb;background:#fff;flex-direction:row;justify-content:space-between;align-items:center;gap:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact">
@@ -3784,6 +3908,235 @@
     const el=document.getElementById('sp-use-rows')
     if(el)el.innerHTML=rows
   })()
+
+  // ════════════════════════════════════════════════════════════════
+  // RESOURCES PAGE — Blogs, Case Studies, Whitepapers (email-gated)
+  // ════════════════════════════════════════════════════════════════
+  // To add a new resource, append to RESOURCES below. The pdfUrl should be
+  // a Google Drive shareable link (set sharing to "Anyone with the link").
+  // type: "Blog" | "Case Study" | "Whitepaper"
+  const RESOURCES = [
+    {
+      id:'ll97-overview-2026',
+      type:'Blog',
+      title:'LL97 Compliance Strategies for 2026',
+      description:'A practical overview of how to prepare for the first LL97 compliance period — what your building needs to do now to avoid penalties.',
+      pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_1/view?usp=sharing',
+      date:'Jan 2026',
+      readTime:'5 min read',
+      accent:'#123E6E'
+    },
+    {
+      id:'midtown-office-case',
+      type:'Case Study',
+      title:'How a 500K sqft Midtown Office Cut LL97 Penalties by $180K',
+      description:"A step-by-step look at the energy audit, capital plan, and operational changes that brought a Class A office into LL97 compliance ahead of 2030.",
+      pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_2/view?usp=sharing',
+      date:'Feb 2026',
+      readTime:'8 min read',
+      accent:'#166534'
+    },
+    {
+      id:'benchmarking-guide',
+      type:'Whitepaper',
+      title:'NYC Energy Benchmarking — A Complete Guide',
+      description:'Everything property managers need to know about LL84, LL87, and LL95: filing requirements, deadlines, common errors, and how to read your ENERGY STAR score.',
+      pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_3/view?usp=sharing',
+      date:'Mar 2026',
+      readTime:'12 min read',
+      accent:'#92400e'
+    }
+  ]
+
+  let _resCurrentFilter='all'
+  let _resPendingItem=null
+
+  function _resEsc(s){return String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))}
+  function _resLighten(hex,pct){
+    try{const n=parseInt(hex.slice(1),16);const r=(n>>16)+pct,g=((n>>8)&0xff)+pct,b=(n&0xff)+pct
+      return '#'+[r,g,b].map(x=>Math.min(255,Math.max(0,x)).toString(16).padStart(2,'0')).join('')}catch(e){return hex}
+  }
+
+  function renderResources(){
+    const grid=document.getElementById('resources-grid');if(!grid)return
+    const items=_resCurrentFilter==='all'?RESOURCES:RESOURCES.filter(r=>r.type===_resCurrentFilter)
+    if(!items.length){grid.innerHTML='<div class="res-empty">No resources in this category yet — check back soon.</div>';return}
+    grid.innerHTML=items.map(r=>{
+      const tagClass=r.type==='Blog'?'blog':r.type==='Case Study'?'case':'whitepaper'
+      const accent=r.accent||'#123E6E'
+      const initials=r.title.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+      const thumb=r.thumbnail
+        ?`<img src="${_resEsc(r.thumbnail)}" alt="${_resEsc(r.title)}">`
+        :`<span style="font-size:46px;font-weight:700;opacity:.85;letter-spacing:-.02em">${initials}</span>`
+      return `<div class="res-card">
+        <div class="res-thumb" style="background:linear-gradient(135deg,${accent},${_resLighten(accent,30)})">${thumb}</div>
+        <div class="res-body">
+          <span class="res-tag ${tagClass}">${_resEsc(r.type)}</span>
+          <h3 class="res-title">${_resEsc(r.title)}</h3>
+          <p class="res-desc">${_resEsc(r.description)}</p>
+          <div class="res-meta">${_resEsc(r.date||'')}${r.date&&r.readTime?' · ':''}${_resEsc(r.readTime||'')}</div>
+          <button class="res-dl" onclick="openResModal('${_resEsc(r.id)}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PDF
+          </button>
+        </div>
+      </div>`
+    }).join('')
+  }
+
+  function filterResources(type,btn){
+    _resCurrentFilter=type
+    document.querySelectorAll('#res-filters .res-chip').forEach(c=>c.classList.remove('active'))
+    if(btn)btn.classList.add('active')
+    renderResources()
+  }
+
+  function openResModal(resId){
+    const item=RESOURCES.find(r=>r.id===resId);if(!item)return
+    _resPendingItem=item
+    document.getElementById('res-modal-title').textContent='Download: '+item.title
+    document.getElementById('res-modal-form').style.display='block'
+    document.getElementById('res-modal-thanks').style.display='none'
+    document.getElementById('res-modal').classList.add('show')
+    const btn=document.getElementById('res-modal-submit')
+    if(btn){btn.disabled=false;btn.textContent='Download PDF'}
+    const emailEl=document.getElementById('res-email')
+    if(emailEl&&!emailEl.value&&typeof userEmail==='string'&&userEmail)emailEl.value=userEmail
+    setTimeout(()=>{const ne=document.getElementById('res-name');if(ne&&!ne.value)ne.focus()},80)
+  }
+
+  function closeResModal(){
+    document.getElementById('res-modal').classList.remove('show')
+    _resPendingItem=null
+  }
+
+  function submitResource(e){
+    e.preventDefault()
+    if(!_resPendingItem)return
+    const name=document.getElementById('res-name').value.trim()
+    const email=document.getElementById('res-email').value.trim()
+    const role=document.getElementById('res-role').value.trim()
+    if(!name||!email)return
+    const btn=document.getElementById('res-modal-submit')
+    btn.disabled=true;btn.textContent='Submitting…'
+    // Log to Google Sheets
+    try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      action:'Resource Download',
+      email:email,
+      role:role||'',
+      name:name,
+      resourceId:_resPendingItem.id,
+      resourceTitle:_resPendingItem.title,
+      resourceType:_resPendingItem.type
+    })}).catch(()=>{})}catch(err){}
+    // Persist email for future use (matches existing report-unlock pattern)
+    try{userEmail=email;sessionStorage.setItem('nycdb_email',email)}catch(err){}
+    // Open the PDF in a new tab
+    const pdfUrl=_resPendingItem.pdfUrl
+    try{window.open(pdfUrl,'_blank','noopener')}catch(err){}
+    // Show thank-you state
+    document.getElementById('res-modal-form').style.display='none'
+    document.getElementById('res-modal-thanks').style.display='block'
+    const tl=document.getElementById('res-thanks-link');if(tl)tl.href=pdfUrl
+  }
+
+  // ── Hash routing — show resources view when #resources is in URL ──
+  // Track which view was active before navigating to resources, so we can restore it.
+  // 'report' = unlocked report view; 'results' = search results card; 'empty' = landing
+  let _resPrevView=null
+
+  function _detectCurrentView(){
+    const fr=document.getElementById('full-report')
+    if(fr&&fr.style.display!=='none'&&fr.style.display!=='')return 'report'
+    if(fr&&getComputedStyle(fr).display!=='none')return 'report'
+    const results=document.getElementById('results')
+    if(results&&results.style.display!=='none'&&results.children.length)return 'results'
+    return 'empty'
+  }
+
+  function showResourcesView(){
+    const view=document.getElementById('resources-view');if(!view)return
+    if(view.style.display==='block')return // already open
+    _resPrevView=_detectCurrentView()
+    const empty=document.getElementById('empty');if(empty)empty.style.display='none'
+    const results=document.getElementById('results');if(results)results.style.display='none'
+    const fr=document.getElementById('full-report');if(fr)fr.style.display='none'
+    const gb=document.getElementById('gate-bar');if(gb)gb.style.display='none'
+    const ab=document.getElementById('action-btns');if(ab)ab.style.display='none'
+    view.style.display='block'
+    renderResources()
+    try{window.scrollTo({top:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}
+  }
+
+  function hideResourcesView(){
+    const view=document.getElementById('resources-view')
+    if(!view||view.style.display!=='block')return
+    view.style.display='none'
+    // Restore the view that was active before resources was opened
+    const prev=_resPrevView||'empty'
+    _resPrevView=null
+    if(prev==='report'){
+      const fr=document.getElementById('full-report');if(fr)fr.style.display='block'
+      const ab=document.getElementById('action-btns');if(ab)ab.style.display='flex'
+    } else if(prev==='results'){
+      const results=document.getElementById('results');if(results)results.style.display=''
+      const gb=document.getElementById('gate-bar');if(gb)gb.style.display=''
+    } else {
+      const empty=document.getElementById('empty');if(empty)empty.style.display=''
+    }
+  }
+
+  function goHome(){
+    // Explicit "Back to Home" — always return to landing, clear any prior dashboard state.
+    _resPrevView='empty'
+    if(window.location.hash){
+      // Removing the hash will trigger _resHandleHash, which calls hideResourcesView.
+      history.replaceState(null,'',window.location.pathname)
+      hideResourcesView()
+    } else {
+      hideResourcesView()
+    }
+    const empty=document.getElementById('empty');if(empty)empty.style.display=''
+    try{window.scrollTo({top:0,behavior:'auto'})}catch(e){window.scrollTo(0,0)}
+  }
+
+  function _resHandleHash(){
+    if(window.location.hash==='#resources')showResourcesView()
+    else hideResourcesView()
+  }
+  window.addEventListener('hashchange',_resHandleHash)
+  window.addEventListener('DOMContentLoaded',_resHandleHash)
+
+  // Centralized "exit resources" — call from any search path so the user always
+  // lands on the dashboard cleanly when initiating a search from the resources view.
+  function _exitResourcesForSearch(){
+    if(window.location.hash==='#resources'){
+      history.replaceState(null,'',window.location.pathname)
+    }
+    const view=document.getElementById('resources-view')
+    if(view&&view.style.display==='block'){
+      // Force a fresh landing/results state — don't restore old report if any
+      _resPrevView='empty'
+      hideResourcesView()
+    }
+  }
+
+  // Wrap every search entry point: doSearch (button/Enter), runBuildingSearch
+  // (autocomplete pickAC / pickBBLAC / quickSearch all funnel through this).
+  ;['doSearch','runBuildingSearch'].forEach(fnName=>{
+    const _orig=window[fnName]
+    if(typeof _orig==='function'){
+      window[fnName]=function(){
+        _exitResourcesForSearch()
+        return _orig.apply(this,arguments)
+      }
+    }
+  })
+
+  // Close modal on Escape
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&document.getElementById('res-modal').classList.contains('show'))closeResModal()
+  })
   </script>
   </body>
   </html>
