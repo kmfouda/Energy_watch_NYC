@@ -2996,9 +2996,10 @@
     }
 
     const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
-    // Fuel emission coefficients per period (tCO2e per kWh / kBtu)
-    const ELEC_COEFF=[0.000288962,0.000145,0.000145,0.000145,0.000145]
-    const GAS_COEFF =0.00005311  // constant across all periods
+    // Fuel emission coefficients per period — updated per latest LL97 GHG coefficient table
+    // Electricity: tCO2e per kWh.  Other fuels: tCO2e per kBtu.
+    const ELEC_COEFF =[0.000288962,0.000145,0.0000866886,0,0]
+    const GAS_COEFF  =0.00005311  // constant across all periods
 
     function getFactors(type){
       if(!type||type==='Not Available') return[0.00758,0.002690852,0.00165234,0.000581893,0]
@@ -3022,17 +3023,18 @@
     const oil2   = parseFloat(L.fuel_oil_2_use_kbtu)||0
     const oil4   = parseFloat(L.fuel_oil_4_use_kbtu)||0
     const steam  = parseFloat(L.district_steam_use_kbtu)||0
-    // Other fuel coefficients — constant across all periods (tCO2e per kBtu)
+    // Other fuel coefficients (tCO2e per kBtu)
+    // Oils stay constant across periods; District Steam decreases per period.
     const OIL2_COEFF  = 0.00007421
     const OIL4_COEFF  = 0.00007529
-    const STEAM_COEFF = 0.00004493
+    const STEAM_COEFF = [0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
 
     // Store actuals for the Scenario Planner modal
     window._ll97ScenarioData = {elec, gas, oil2, oil4, steam, uses, year: L.report_year}
 
-    // Building emissions varies per period (electricity coefficient changes after 2029)
+    // Building emissions varies per period (electricity & steam coefficients change over time)
     const buildingEmissions=PERIODS.map((_,i)=>
-      (elec*ELEC_COEFF[i]) + (gas*GAS_COEFF) + (oil2*OIL2_COEFF) + (oil4*OIL4_COEFF) + (steam*STEAM_COEFF)
+      (elec*ELEC_COEFF[i]) + (gas*GAS_COEFF) + (oil2*OIL2_COEFF) + (oil4*OIL4_COEFF) + (steam*STEAM_COEFF[i])
     )
 
     // Calculate threshold for each period
@@ -3151,11 +3153,12 @@
     const oil2  = parseFloat(L.fuel_oil_2_use_kbtu)||0
     const oil4  = parseFloat(L.fuel_oil_4_use_kbtu)||0
     const steam = parseFloat(L.district_steam_use_kbtu)||0
-    const ELEC_C=[0.000288962,0.000145,0.000145,0.000145,0.000145]
-    const GAS_C=0.00005311, OIL2_C=0.00007421, OIL4_C=0.00007529, STEAM_C=0.00004493
+    const ELEC_C =[0.000288962,0.000145,0.0000866886,0,0]
+    const STEAM_C=[0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
+    const GAS_C=0.00005311, OIL2_C=0.00007421, OIL4_C=0.00007529
     const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
     const emissions=PERIODS.map((_,i)=>
-      (elec*ELEC_C[i]) + (gas*GAS_C) + (oil2*OIL2_C) + (oil4*OIL4_C) + (steam*STEAM_C)
+      (elec*ELEC_C[i]) + (gas*GAS_C) + (oil2*OIL2_C) + (oil4*OIL4_C) + (steam*STEAM_C[i])
     )
     const thresholds=PERIODS.map((_,pi)=>uses.reduce((sum,u)=>{const f=getF(u.type)[pi];return sum+(f>0?(u.gfa*f):0)},0))
     const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
@@ -3325,8 +3328,9 @@
     'Worship Facility':[0.00574,0.001230602,0.000866921,0.000549306,0],
   }
   const _SP_PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
-  const _SP_ELEC_C=[0.000288962,0.000145,0.000145,0.000145,0.000145]
-  const _SP_GAS_C=0.00005311,_SP_OIL2_C=0.00007421,_SP_OIL4_C=0.00007529,_SP_STEAM_C=0.00004493
+  const _SP_ELEC_C =[0.000288962,0.000145,0.0000866886,0,0]
+  const _SP_STEAM_C=[0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
+  const _SP_GAS_C=0.00005311,_SP_OIL2_C=0.00007421,_SP_OIL4_C=0.00007529
 
   function _spGetF(type){
     if(!type)return[0.00758,0.002690852,0.00165234,0.000581893,0]
@@ -3413,7 +3417,7 @@
       const gfa=parseFloat(document.getElementById(`sp-use${i}-gfa`).value)||0
       if(type&&gfa>0)uses.push({type,gfa})
     }
-    const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*100*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C))
+    const emissions=_SP_PERIODS.map((_,i)=>(elec*_SP_ELEC_C[i])+(gas*100*_SP_GAS_C)+(oil2*_SP_OIL2_C)+(oil4*_SP_OIL4_C)+(steam*_SP_STEAM_C[i]))
     const thresholds=_SP_PERIODS.map((_,pi)=>uses.reduce((s,u)=>{const f=_spGetF(u.type)[pi];return s+(f>0?u.gfa*f:0)},0))
     const penalties=thresholds.map((t,i)=>Math.max(0,emissions[i]-t)*268)
     const below=emissions.map((e,i)=>Math.max(0,Math.min(e,thresholds[i])))
