@@ -93,7 +93,7 @@
 
   /* ── Search ── */
   .search-wrap{flex:1;min-width:260px;max-width:640px}
-  .mode-tabs{display:flex;gap:2px;margin-top:6px;align-items:center}
+  .mode-tabs{display:flex;gap:2px;margin-top:6px}
   .mode-btn{
     padding:4px 14px;border-radius:var(--radius-sm);border:1px solid transparent;
     cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
@@ -101,13 +101,14 @@
   }
   .mode-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
   .mode-btn:not(.active):hover{background:var(--navy-lt);color:var(--navy)}
-  .nav-resources-link{
-    margin-left:auto;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:.03em;
-    text-transform:uppercase;color:var(--navy);text-decoration:none;border-radius:var(--radius-sm);
-    border:1px solid var(--border);background:transparent;transition:all .15s;
-    display:inline-flex;align-items:center;gap:4px;font-family:inherit;cursor:pointer;
-  }
-  .nav-resources-link:hover{background:var(--navy-lt);border-color:var(--navy-lt)}
+  /* Utility row above search: email, LinkedIn, Case Studies — right-aligned to Search btn */
+  .top-utility-row{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-bottom:6px;font-size:12px}
+  .util-item{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-weight:500;transition:color .15s;font-family:inherit;line-height:1}
+  .util-item:hover{color:var(--navy)}
+  .util-item svg{display:block;flex-shrink:0}
+  .util-divider{width:1px;height:14px;background:var(--border)}
+  .util-linkedin{color:#0A66C2}
+  .util-linkedin:hover{color:#004182}
   .search-row{display:flex;gap:8px;position:relative}
   .search-input{
     flex:1;padding:9px 14px;
@@ -720,9 +721,9 @@
     .logo img{height:44px!important}
     .search-wrap{min-width:0;width:100%}
     .search-btn{padding:9px 14px;font-size:12px}
-    .mode-tabs{flex-wrap:wrap;row-gap:4px}
     .mode-btn{padding:3px 10px;font-size:10px}
-    .nav-resources-link{padding:3px 10px;font-size:10px}
+    .top-utility-row{gap:10px;font-size:11px;flex-wrap:wrap;justify-content:flex-end}
+    .top-utility-row .util-item-email .util-email-text{display:none}
     main{padding:14px}
     .card{padding:14px}
     .stats-grid{grid-template-columns:repeat(2,1fr)!important}
@@ -817,6 +818,21 @@
     <div class="header-inner">
       <div class="logo"><a href="/" style="display:flex;align-items:center"><img src="/logo.png?v=7" style="height:60px;width:auto" alt="EnergyWatch.NYC"/></a></div>
       <div class="search-wrap">
+        <div class="top-utility-row">
+          <a href="mailto:compliance@nycenergy.watch" class="util-item util-item-email" title="Email us">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span class="util-email-text">compliance@nycenergy.watch</span>
+          </a>
+          <span class="util-divider" aria-hidden="true"></span>
+          <a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener noreferrer" class="util-item util-linkedin" title="Follow us on LinkedIn" aria-label="LinkedIn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+          </a>
+          <span class="util-divider" aria-hidden="true"></span>
+          <a href="#resources" class="util-item" title="Browse insights and case studies">
+            Case Studies
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><polyline points="7 7 17 7 17 17"/></svg>
+          </a>
+        </div>
         <div class="search-row">
           <div class="ac-wrap" style="flex:1">
             <input id="q" class="search-input" style="width:100%" placeholder="e.g. 285 Fulton St, Manhattan"
@@ -829,7 +845,6 @@
           <button class="mode-btn active" onclick="setMode('address')">Address</button>
           <button class="mode-btn" onclick="setMode('bbl')">BBL</button>
           <button class="mode-btn" onclick="setMode('bin')">BIN</button>
-          <a href="#resources" class="nav-resources-link" title="Browse insights and case studies">Case Studies</a>
         </div>
         <div class="boro-hint" id="hint">Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island</div>
       </div>
