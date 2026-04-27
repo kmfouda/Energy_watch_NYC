@@ -93,7 +93,7 @@
 
   /* ── Search ── */
   .search-wrap{flex:1;min-width:260px;max-width:640px}
-  .mode-tabs{display:flex;gap:2px;margin-top:6px}
+  .mode-tabs{display:flex;gap:2px;margin-top:6px;align-items:center}
   .mode-btn{
     padding:4px 14px;border-radius:var(--radius-sm);border:1px solid transparent;
     cursor:pointer;font-size:11px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
@@ -101,6 +101,13 @@
   }
   .mode-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
   .mode-btn:not(.active):hover{background:var(--navy-lt);color:var(--navy)}
+  .nav-resources-link{
+    margin-left:auto;padding:4px 12px;font-size:11px;font-weight:600;letter-spacing:.03em;
+    text-transform:uppercase;color:var(--navy);text-decoration:none;border-radius:var(--radius-sm);
+    border:1px solid var(--border);background:transparent;transition:all .15s;
+    display:inline-flex;align-items:center;gap:4px;font-family:inherit;cursor:pointer;
+  }
+  .nav-resources-link:hover{background:var(--navy-lt);border-color:var(--navy-lt)}
   .search-row{display:flex;gap:8px;position:relative}
   .search-input{
     flex:1;padding:9px 14px;
@@ -713,7 +720,9 @@
     .logo img{height:44px!important}
     .search-wrap{min-width:0;width:100%}
     .search-btn{padding:9px 14px;font-size:12px}
+    .mode-tabs{flex-wrap:wrap;row-gap:4px}
     .mode-btn{padding:3px 10px;font-size:10px}
+    .nav-resources-link{padding:3px 10px;font-size:10px}
     main{padding:14px}
     .card{padding:14px}
     .stats-grid{grid-template-columns:repeat(2,1fr)!important}
@@ -763,11 +772,11 @@
   .res-dl:hover{background:#0d2e54}
   .res-empty{text-align:center;padding:60px 20px;color:#64748b;font-size:14px;grid-column:1/-1}
 
-  /* Homepage Resources teaser */
-  .lp-resources-cta{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:28px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;max-width:1100px;margin:0 auto}
-  .lp-resources-cta-text h3{margin:0 0 6px;font-size:20px;font-weight:700;color:#123E6E}
-  .lp-resources-cta-text p{margin:0;font-size:14px;color:#475569;line-height:1.5}
-  .lp-resources-cta-btn{padding:12px 22px;background:#123E6E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap}
+  /* Homepage Resources teaser — centered card */
+  .lp-resources-cta{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:32px 36px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;max-width:760px;margin:0 auto}
+  .lp-resources-cta-text h3{margin:0 0 8px;font-size:22px;font-weight:700;color:#123E6E}
+  .lp-resources-cta-text p{margin:0;font-size:14px;color:#475569;line-height:1.55;max-width:560px}
+  .lp-resources-cta-btn{padding:12px 26px;background:#123E6E;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;font-family:inherit;white-space:nowrap;margin-top:4px}
   .lp-resources-cta-btn:hover{background:#0d2e54}
 
   /* Modal */
@@ -820,6 +829,7 @@
           <button class="mode-btn active" onclick="setMode('address')">Address</button>
           <button class="mode-btn" onclick="setMode('bbl')">BBL</button>
           <button class="mode-btn" onclick="setMode('bin')">BIN</button>
+          <a href="#resources" class="nav-resources-link" title="Browse insights and case studies">Case Studies</a>
         </div>
         <div class="boro-hint" id="hint">Include the borough: Manhattan, Brooklyn, Bronx, Queens, or Staten Island</div>
       </div>
@@ -967,17 +977,6 @@
         </div>
       </section>
 
-      <!-- ═══ RESOURCES TEASER ═══ -->
-      <section class="lp-section">
-        <div class="lp-resources-cta">
-          <div class="lp-resources-cta-text">
-            <h3>Free Resources & Case Studies</h3>
-            <p>Practical guides, real-world case studies, and whitepapers on LL97 strategy, benchmarking, and NYC compliance — written by working energy professionals.</p>
-          </div>
-          <a href="#resources" class="lp-resources-cta-btn">Browse Resources →</a>
-        </div>
-      </section>
-
       <!-- ═══ SECTION 5: WHY IT MATTERS ═══ -->
       <section class="lp-section">
         <div class="lp-why">
@@ -996,6 +995,17 @@
               <p>This tool brings fines, deadlines, violations, and energy performance into a single actionable report — so you can identify and act on risk before it becomes a problem.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- ═══ INSIGHTS & CASE STUDIES TEASER ═══ -->
+      <section class="lp-section">
+        <div class="lp-resources-cta">
+          <div class="lp-resources-cta-text">
+            <h3>Insights &amp; Case Studies</h3>
+            <p>Practical insights and real-world case studies on LL97 strategy, benchmarking, and NYC compliance — written by working energy professionals.</p>
+          </div>
+          <a href="#resources" class="lp-resources-cta-btn">Browse Insights →</a>
         </div>
       </section>
 
@@ -1024,14 +1034,13 @@
       <div class="res-section">
         <button class="res-back" onclick="goHome()">← Back to Home</button>
         <div class="res-hero">
-          <h1>Resources & Insights</h1>
-          <p>Free guides, case studies, and whitepapers on NYC energy compliance, LL97 strategy, and benchmarking best practices.</p>
+          <h1>Insights &amp; Case Studies</h1>
+          <p>Practical insights and real-world case studies on NYC energy compliance, LL97 strategy, and benchmarking best practices — written by working energy professionals.</p>
         </div>
         <div class="res-filters" id="res-filters">
           <button class="res-chip active" onclick="filterResources('all',this)">All</button>
-          <button class="res-chip" onclick="filterResources('Blog',this)">Blogs</button>
+          <button class="res-chip" onclick="filterResources('Blog',this)">Insights</button>
           <button class="res-chip" onclick="filterResources('Case Study',this)">Case Studies</button>
-          <button class="res-chip" onclick="filterResources('Whitepaper',this)">Whitepapers</button>
         </div>
         <div id="resources-grid" class="res-grid"></div>
       </div>
@@ -1041,7 +1050,7 @@
   <div class="footer" id="site-footer">
     &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
     Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener" style="color:#1D5F8C;text-decoration:underline">Energy Concepts</a>
-    &nbsp;|&nbsp;<a href="#resources" style="color:#1D5F8C;text-decoration:underline">Resources</a>
+    &nbsp;|&nbsp;<a href="#resources" style="color:#1D5F8C;text-decoration:underline">Insights &amp; Case Studies</a>
     &nbsp;|&nbsp;<a href="/privacy.html" style="color:#1D5F8C;text-decoration:underline">Privacy Policy</a>
     &nbsp;|&nbsp;<a href="/terms.html" style="color:#1D5F8C;text-decoration:underline">Terms of Service</a>
   </div>
@@ -3914,11 +3923,11 @@
   })()
 
   // ════════════════════════════════════════════════════════════════
-  // RESOURCES PAGE — Blogs, Case Studies, Whitepapers (email-gated)
+  // INSIGHTS & CASE STUDIES PAGE (email-gated downloads)
   // ════════════════════════════════════════════════════════════════
-  // To add a new resource, append to RESOURCES below. The pdfUrl should be
+  // To add a new entry, append to RESOURCES below. The pdfUrl should be
   // a Google Drive shareable link (set sharing to "Anyone with the link").
-  // type: "Blog" | "Case Study" | "Whitepaper"
+  // type: "Blog" (Insights) | "Case Study"
   const RESOURCES = [
     {
       id:'ll97-overview-2026',
@@ -3942,13 +3951,13 @@
     },
     {
       id:'benchmarking-guide',
-      type:'Whitepaper',
+      type:'Blog',
       title:'NYC Energy Benchmarking — A Complete Guide',
       description:'Everything property managers need to know about LL84, LL87, and LL95: filing requirements, deadlines, common errors, and how to read your ENERGY STAR score.',
       pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_3/view?usp=sharing',
       date:'Mar 2026',
       readTime:'12 min read',
-      accent:'#92400e'
+      accent:'#1D5F8C'
     }
   ]
 
@@ -3966,7 +3975,8 @@
     const items=_resCurrentFilter==='all'?RESOURCES:RESOURCES.filter(r=>r.type===_resCurrentFilter)
     if(!items.length){grid.innerHTML='<div class="res-empty">No resources in this category yet — check back soon.</div>';return}
     grid.innerHTML=items.map(r=>{
-      const tagClass=r.type==='Blog'?'blog':r.type==='Case Study'?'case':'whitepaper'
+      const tagClass=r.type==='Case Study'?'case':'blog'
+      const tagLabel=r.type==='Blog'?'Insight':r.type
       const accent=r.accent||'#123E6E'
       const initials=r.title.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()
       const thumb=r.thumbnail
@@ -3975,7 +3985,7 @@
       return `<div class="res-card">
         <div class="res-thumb" style="background:linear-gradient(135deg,${accent},${_resLighten(accent,30)})">${thumb}</div>
         <div class="res-body">
-          <span class="res-tag ${tagClass}">${_resEsc(r.type)}</span>
+          <span class="res-tag ${tagClass}">${_resEsc(tagLabel)}</span>
           <h3 class="res-title">${_resEsc(r.title)}</h3>
           <p class="res-desc">${_resEsc(r.description)}</p>
           <div class="res-meta">${_resEsc(r.date||'')}${r.date&&r.readTime?' · ':''}${_resEsc(r.readTime||'')}</div>
@@ -4080,6 +4090,8 @@
     const prev=_resPrevView||'empty'
     _resPrevView=null
     if(prev==='report'){
+      // #full-report lives inside #results, so #results must be visible too.
+      const results=document.getElementById('results');if(results)results.style.display=''
       const fr=document.getElementById('full-report');if(fr)fr.style.display='block'
       const ab=document.getElementById('action-btns');if(ab)ab.style.display='flex'
     } else if(prev==='results'){
