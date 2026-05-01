@@ -1,0 +1,219 @@
+You are updating an existing SaaS-style landing page for a NYC energy compliance tool (nycenergy.watch).
+
+Your task is to redesign the homepage UI/UX to match a high-end SaaS product, based EXACTLY on the attached image reference.
+
+IMPORTANT:
+- Do NOT change core functionality
+- Do NOT break existing search logic
+- Focus ONLY on layout, styling, hierarchy, and UX improvements
+- Keep everything responsive (desktop + mobile)
+
+-----------------------------------
+GLOBAL STYLE
+-----------------------------------
+- Modern SaaS aesthetic (Stripe / Vercel style)
+- Clean spacing, large padding between sections
+- Rounded corners (12px–16px)
+- Subtle shadows (soft, not heavy)
+- Font: clean sans-serif (Inter or similar)
+- Increase whitespace and readability
+- Use a dark blue gradient hero background
+- Add subtle background texture or overlay (not flat color)
+
+-----------------------------------
+HEADER (TOP NAV)
+-----------------------------------
+- Left: Logo (Energy Watch NYC)
+- Center/right navigation:
+  - How It Works
+  - Features
+  - Case Studies
+  - Resources
+- Right side:
+  - Email (small, subtle)
+  - LinkedIn icon
+  - Primary button: "Case Studies"
+
+Make header sticky and slightly translucent on scroll.
+
+-----------------------------------
+HERO SECTION (MOST IMPORTANT)
+-----------------------------------
+Split layout:
+
+LEFT SIDE:
+- Headline (large, bold):
+  "Check Any NYC Building’s LL97 Risk in Seconds"
+
+- Subheadline:
+  "Instantly see carbon penalties, violations, and compliance status using NYC DOB & ENERGY STAR data."
+
+- Trust badges (horizontal, with icons):
+  - Built by Licensed Engineers
+  - Powered by NYC DOB Data
+  - Covers 50,000+ Buildings
+
+RIGHT SIDE:
+- Large card container with:
+  - Tabs: Address | BBL | BIN
+  - Input field (large)
+  - CTA button: "Run Free Compliance Check"
+  - Small helper text below
+
+Make this card visually elevated (shadow, rounded corners).
+
+-----------------------------------
+SAMPLE BUILDINGS (UNDER HERO)
+-----------------------------------
+- 3 horizontal cards:
+  - Empire State Building (HIGH RISK)
+  - Rockefeller Center (MEDIUM RISK)
+  - Chrysler Building (LOW RISK)
+
+Each card includes:
+- Small image thumbnail
+- Address
+- Risk label (colored badge: red/orange/green)
+
+Add hover effect (slight lift + shadow).
+
+-----------------------------------
+FEATURES SECTION ("WHAT YOU GET INSTANTLY")
+-----------------------------------
+4 cards in a row:
+- LL97 Penalty Forecast
+- Violations & Deadlines
+- Benchmarking & Grades
+- Emissions Trends
+
+Each card:
+- Icon (colored circle)
+- Title
+- 1-line description
+
+-----------------------------------
+PAIN / URGENCY SECTION
+-----------------------------------
+Full-width light background section:
+
+Left:
+- Headline:
+  "Most NYC Buildings Are Unprepared for LL97"
+
+- Supporting text:
+  - Penalties can exceed $100K–$1M+ annually
+  - Deadlines are approaching
+  - Data is fragmented
+
+- Button:
+  "Check Your Building Now"
+
+Right:
+- 3 stat blocks:
+  - $100K–$1M+ penalties
+  - Critical deadlines (2024, 2030, 2035)
+  - 50,000+ buildings
+
+-----------------------------------
+PRODUCT PREVIEW SECTION
+-----------------------------------
+Left:
+- UI mock of building report (use existing data structure if available)
+
+Show:
+- Estimated penalty
+- Emissions chart
+- Violations
+- Risk label (HIGH RISK)
+
+Right:
+- "How It Works" steps:
+  1. Run a Free Scan
+  2. See Summary Instantly
+  3. Unlock Full Report (email)
+
+-----------------------------------
+SERVICES SECTION (VERY IMPORTANT)
+-----------------------------------
+Split into two cards:
+
+LEFT:
+"For Property Owners & Managers"
+- LL97 Filing & Attestation
+- Penalty Reduction Strategy
+- Energy Studies
+
+CTA: "Request a Consultation"
+
+RIGHT:
+"For Consultants & Engineers"
+- Data validation
+- Compliance modeling
+- LL88 / submetering support
+
+CTA: "Partner With Us"
+
+-----------------------------------
+CASE STUDY SECTION
+-----------------------------------
+- Highlight a real case:
+  "$1.6M LL97 Penalty Reduction"
+
+Include:
+- Short description
+- Metrics:
+  - $1.6M savings
+  - Emissions reduction
+  - % below limit
+
+CTA: "Read Full Case Study"
+
+-----------------------------------
+FINAL CTA SECTION
+-----------------------------------
+Dark background strip:
+
+Headline:
+"Know Your LL97 Risk Before It Costs You"
+
+Button:
+"Run Your Free Compliance Check"
+
+Subtext:
+"No credit card. 100% free."
+
+-----------------------------------
+FOOTER
+-----------------------------------
+- Logo + short description
+- Links:
+  - Product
+  - Resources
+  - Company
+- Contact email
+- LinkedIn
+
+-----------------------------------
+UX REQUIREMENTS
+-----------------------------------
+- Strong visual hierarchy (search bar must be dominant)
+- Clear CTA buttons throughout
+- Smooth hover effects
+- Consistent spacing system
+- Mobile responsive (stack sections vertically)
+
+-----------------------------------
+DO NOT:
+-----------------------------------
+- Do not clutter the design
+- Do not use small fonts
+- Do not make it look like a government site
+- Do not remove the search-first experience
+
+-----------------------------------
+GOAL:
+-----------------------------------
+Make the page feel like a premium SaaS product that:
+1) Encourages users to search immediately
+2) Builds trust
+3) Converts users into leads via email unlock
