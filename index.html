@@ -280,20 +280,22 @@
     transform:translateY(-2px);
   }
   .sample-thumb{
-    width:46px;height:46px;border-radius:6px;
-    background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
-    flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;
+    width:48px;height:48px;border-radius:6px;
+    flex-shrink:0;overflow:hidden;
+    background:rgba(255,255,255,.08);
+  }
+  .sample-thumb img{
+    width:100%;height:100%;object-fit:cover;display:block;
   }
   .sample-info{flex:1;min-width:0}
-  .sample-name{font-size:12.5px;font-weight:600;color:#fff;line-height:1.25;margin-bottom:2px}
-  .sample-addr{font-size:11px;color:rgba(255,255,255,.65);line-height:1.3;margin-bottom:3px}
-  .risk-badge{
+  .sample-pill{
     display:inline-block;font-size:9.5px;font-weight:700;
-    padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.06em;
+    padding:2px 7px;border-radius:10px;
+    background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);
+    text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;
   }
-  .risk-badge.high{background:rgba(239,68,68,.22);color:#FCA5A5}
-  .risk-badge.medium{background:rgba(245,158,11,.22);color:#FCD34D}
-  .risk-badge.low{background:rgba(34,197,94,.22);color:#86EFAC}
+  .sample-name{font-size:12.5px;font-weight:600;color:#fff;line-height:1.25;margin-bottom:2px}
+  .sample-addr{font-size:11px;color:rgba(255,255,255,.65);line-height:1.3}
 
   /* ── Section utilities ── */
   .section-pad{padding:56px 24px}
@@ -985,27 +987,27 @@
           <span class="samples-label">Try a sample search:</span>
           <div class="samples-grid">
             <button class="sample-card" onclick="quickSearch('350 Fifth Avenue, Manhattan','address')">
-              <div class="sample-thumb">🏙️</div>
+              <div class="sample-thumb"><img src="/building-empire.jpg" alt="" loading="lazy"/></div>
               <div class="sample-info">
+                <span class="sample-pill">Address</span>
                 <div class="sample-name">Empire State Building</div>
                 <div class="sample-addr">350 Fifth Avenue, Manhattan</div>
-                <span class="risk-badge high">High Risk</span>
               </div>
             </button>
             <button class="sample-card" onclick="quickSearch('1012657501','bbl')">
-              <div class="sample-thumb">🏛️</div>
+              <div class="sample-thumb"><img src="/building-rockefeller.jpg" alt="" loading="lazy"/></div>
               <div class="sample-info">
+                <span class="sample-pill">BBL</span>
                 <div class="sample-name">Rockefeller Center</div>
-                <div class="sample-addr">45 Rockefeller Plaza, Manhattan</div>
-                <span class="risk-badge medium">Medium Risk</span>
+                <div class="sample-addr">BBL 1012657501</div>
               </div>
             </button>
             <button class="sample-card" onclick="quickSearch('1036156','bin')">
-              <div class="sample-thumb">🗽</div>
+              <div class="sample-thumb"><img src="/building-chrysler.jpg" alt="" loading="lazy"/></div>
               <div class="sample-info">
+                <span class="sample-pill">BIN</span>
                 <div class="sample-name">Chrysler Building</div>
-                <div class="sample-addr">405 Lexington Ave, Manhattan</div>
-                <span class="risk-badge low">Low Risk</span>
+                <div class="sample-addr">BIN 1036156</div>
               </div>
             </button>
           </div>
