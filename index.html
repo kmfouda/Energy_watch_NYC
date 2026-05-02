@@ -909,7 +909,7 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#how" class="nav-link">How It Works</a>
         <a href="#features" class="nav-link">Features</a>
-        <a href="#" class="nav-link" onclick="event.preventDefault();sampleReportFromHeader()">Sample Report</a>
+        <a href="#about" class="nav-link" onclick="event.preventDefault();goToSection('about')">Get Help</a>
       </nav>
       <div class="header-search" role="search" aria-label="Search a building">
         <div class="hdr-search-modes" id="hdr-search-modes">
@@ -1658,6 +1658,20 @@
     if(document.body.classList.contains('has-results')){goHome();return}
     const q=document.getElementById('q')
     if(q){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>q.focus(),300)}
+  }
+
+  // ── Header section nav: returns to landing if on report, then scrolls to section ──
+  function goToSection(id){
+    const scroll=()=>{
+      const el=document.getElementById(id)
+      if(el)el.scrollIntoView({behavior:'smooth',block:'start'})
+    }
+    if(document.body.classList.contains('has-results')){
+      goHome()
+      setTimeout(scroll, 350)
+    } else {
+      scroll()
+    }
   }
 
   // ── Header inline search (visible on results page) ──
