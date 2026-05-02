@@ -508,17 +508,26 @@
   }
   .cta-final-sub{font-size:12.5px;color:rgba(255,255,255,.65);margin-top:14px}
 
-  /* ── Results-page back bar (only visible on results view) ── */
-  .results-back-bar{display:none;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto 16px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 3px rgba(15,23,42,.04)}
-  body.has-results .results-back-bar{display:flex}
+  /* ── Results-page back bar — fully hidden (replaced by header search) ── */
+  .results-back-bar{display:none !important}
   body.has-results #site-footer{display:none}
-  .results-back-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;background:#1D5F8C;color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
-  .results-back-btn:hover{background:#0F4C7A}
-  .results-back-meta{font-size:13px;color:#64748b;font-weight:500}
-  .results-back-meta strong{color:#0F172A;font-weight:600}
-  @media(max-width:600px){
-    .results-back-bar{flex-direction:column;align-items:stretch;gap:8px;text-align:center}
-    .results-back-meta{font-size:12px}
+
+  /* ── Header inline search (only visible on results view) ── */
+  .header-search{display:none;flex:1;justify-content:center;align-items:center;gap:8px;max-width:620px;margin:0 auto}
+  body.has-results .nav-links{display:none}
+  body.has-results .header-search{display:flex}
+  .hdr-search-modes{display:flex;background:#F1F5F9;border-radius:8px;padding:2px;flex-shrink:0}
+  .hdr-search-mode{padding:6px 11px;font-size:11.5px;font-weight:600;background:transparent;border:0;border-radius:6px;color:#64748B;cursor:pointer;font-family:inherit;transition:all .15s}
+  .hdr-search-mode.active{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(15,23,42,.10)}
+  .hdr-search-input{flex:1;min-width:120px;padding:8px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:var(--text);background:#fff}
+  .hdr-search-input:focus{border-color:var(--navy);box-shadow:0 0 0 2px rgba(13,46,84,.10)}
+  .hdr-search-btn{padding:8px 14px;background:var(--navy);color:#fff;border:0;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;transition:background .15s}
+  .hdr-search-btn:hover{background:var(--navy-dk)}
+  @media(max-width:880px){
+    body.has-results .header-search{flex-wrap:wrap;max-width:100%;margin:8px 0 0}
+    .hdr-search-input{min-width:0;width:100%;flex:1 1 100%;order:2}
+    .hdr-search-modes{order:1}
+    .hdr-search-btn{order:3}
   }
 
   /* ── FOOTER V2 ── */
@@ -928,6 +937,18 @@
         <a href="/insights.html" class="nav-link">Case Studies</a>
         <a href="#about" class="nav-link">About Us</a>
       </nav>
+      <div class="header-search" role="search" aria-label="Search a building">
+        <div class="hdr-search-modes" id="hdr-search-modes">
+          <button type="button" class="hdr-search-mode active" data-mode="address" onclick="setHdrMode('address')">Address</button>
+          <button type="button" class="hdr-search-mode" data-mode="bbl" onclick="setHdrMode('bbl')">BBL</button>
+          <button type="button" class="hdr-search-mode" data-mode="bin" onclick="setHdrMode('bin')">BIN</button>
+        </div>
+        <input id="hdr-q" class="hdr-search-input" placeholder="Enter Address, BBL, or BIN..." onkeydown="if(event.key==='Enter'){event.preventDefault();doHdrSearch()}" autocomplete="off"/>
+        <button type="button" class="hdr-search-btn" onclick="doHdrSearch()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Search
+        </button>
+      </div>
       <div class="nav-right">
         <a href="mailto:compliance@nycenergy.watch" class="util-item util-item-email" title="Email us">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
@@ -1685,6 +1706,29 @@
     document.getElementById('hint').textContent=HINTS[m]
   }
   function quickSearch(q,m){setMode(m);document.getElementById('q').value=q;doSearch()}
+
+  // ── Header inline search (visible on results page) ──
+  let _hdrMode='address'
+  function setHdrMode(m){
+    _hdrMode=m
+    document.querySelectorAll('#hdr-search-modes .hdr-search-mode').forEach(b=>{
+      b.classList.toggle('active', b.dataset.mode===m)
+    })
+    const input=document.getElementById('hdr-q')
+    if(input){
+      input.placeholder = m==='address' ? 'Enter Address, e.g. 350 Fifth Ave, Manhattan'
+        : (m==='bbl' ? 'Enter BBL (10 digits), e.g. 1012657501'
+        : 'Enter BIN (7 digits), e.g. 1036156')
+      input.focus()
+    }
+  }
+  function doHdrSearch(){
+    const v=(document.getElementById('hdr-q').value||'').trim()
+    if(!v) return
+    quickSearch(v, _hdrMode)
+    document.getElementById('hdr-q').value=''
+    window.scrollTo({top:0,behavior:'smooth'})
+  }
   function fd(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch{return d}}
   function fmtIssueDate(raw){
     if(!raw)return'—'
