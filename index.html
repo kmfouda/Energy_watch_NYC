@@ -450,12 +450,22 @@
 
   /* ── FINAL CTA ── */
   .cta-final{
-    background:
-      linear-gradient(135deg,rgba(13,46,84,.96) 0%,rgba(18,62,110,.96) 100%),
-      url('/skyline.png') center/cover no-repeat,
-      #0D2E54;
-    padding:48px 24px;text-align:center;
+    position:relative;overflow:hidden;
+    background:linear-gradient(135deg,#0D2E54 0%,#123E6E 55%,#1F5C9E 100%);
+    padding:64px 24px 72px;text-align:center;
   }
+  .cta-final::before{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:62%;
+    background:url('/skyline.png') bottom center / cover no-repeat;
+    opacity:.22;filter:brightness(.32) contrast(1.15);
+    pointer-events:none;
+  }
+  .cta-final::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(13,46,84,.55) 0%,rgba(13,46,84,.05) 45%,rgba(13,46,84,.10) 100%);
+    pointer-events:none;
+  }
+  .cta-final > *{position:relative;z-index:1}
   .cta-final-title{
     font-size:26px;font-weight:700;color:#fff;
     letter-spacing:-.02em;margin-bottom:20px;line-height:1.25;
