@@ -907,8 +907,8 @@
     <div class="header-inner">
       <div class="logo"><a href="/" onclick="if(document.body.classList.contains('has-results')){event.preventDefault();goHome()}" style="display:flex;align-items:center"><img src="/logo.png?v=7" style="height:54px;width:auto" alt="EnergyWatch.NYC"/></a></div>
       <nav class="nav-links" aria-label="Main navigation">
-        <a href="#how" class="nav-link">How It Works</a>
-        <a href="#features" class="nav-link">Features</a>
+        <a href="#how" class="nav-link" onclick="event.preventDefault();goToSection('how')">How It Works</a>
+        <a href="#features" class="nav-link" onclick="event.preventDefault();goToSection('features')">Features</a>
         <a href="#about" class="nav-link" onclick="event.preventDefault();goToSection('about')">Get Help</a>
       </nav>
       <div class="header-search" role="search" aria-label="Search a building">
