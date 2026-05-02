@@ -542,8 +542,9 @@
   }
   @media(max-width:880px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
   @media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
-  .footer-brand img{height:50px;width:auto;display:block;margin-bottom:10px}
-  .footer-brand p{font-size:12px;color:var(--muted);line-height:1.55;max-width:280px}
+  .footer-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .footer-brand img{height:50px;width:auto;display:block;margin:0 auto 10px}
+  .footer-brand p{font-size:12px;color:var(--muted);line-height:1.55;max-width:280px;margin:0 auto}
   .footer-col-title{
     font-size:11px;font-weight:700;color:var(--navy);
     text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px;
@@ -934,8 +935,6 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#how" class="nav-link">How It Works</a>
         <a href="#features" class="nav-link">Features</a>
-        <a href="/insights.html" class="nav-link">Case Studies</a>
-        <a href="#about" class="nav-link">About Us</a>
       </nav>
       <div class="header-search" role="search" aria-label="Search a building">
         <div class="hdr-search-modes" id="hdr-search-modes">
@@ -950,14 +949,14 @@
         </button>
       </div>
       <div class="nav-right">
-        <a href="mailto:compliance@nycenergy.watch" class="util-item util-item-email" title="Email us">
+        <a href="mailto:compliance@nycenergy.watch?cc=info@nrg-concepts.com" class="util-item util-item-email" title="Email us">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
           <span class="util-email-text">compliance@nycenergy.watch</span>
         </a>
         <a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener noreferrer" class="util-item util-linkedin" title="LinkedIn" aria-label="LinkedIn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
         </a>
-        <a href="/insights.html" class="nav-cta">Case Studies</a>
+        <a href="#" class="nav-cta" onclick="event.preventDefault();sampleReportFromHeader()">Sample Report</a>
       </div>
     </div>
   </header>
@@ -1259,15 +1258,14 @@
         <div class="footer-col-title">Resources</div>
         <ul class="footer-col-list">
           <li><a href="/insights.html">Case Studies</a></li>
-          <li><a href="/insights.html">Guides &amp; Articles</a></li>
-          <li><a href="/insights.html">FAQs</a></li>
+          <li><a href="https://nyc.beam-portal.org/helpdesk/kb/" target="_blank" rel="noopener">Knowledge</a></li>
+          <li><a href="https://www.nyc.gov/assets/buildings/pdf/processing_faqs.pdf" target="_blank" rel="noopener">FAQs</a></li>
         </ul>
       </div>
       <div class="footer-col">
         <div class="footer-col-title">Company</div>
         <ul class="footer-col-list">
-          <li><a href="https://nrg-concepts.com/" target="_blank" rel="noopener">About Us</a></li>
-          <li><a href="mailto:compliance@nycenergy.watch">Contact Us</a></li>
+          <li><a href="mailto:compliance@nycenergy.watch?cc=info@nrg-concepts.com">Contact Us</a></li>
           <li><a href="/privacy.html">Privacy Policy</a></li>
           <li><a href="/terms.html">Terms of Service</a></li>
         </ul>
@@ -1275,7 +1273,7 @@
       <div class="footer-col">
         <div class="footer-col-title">Let's Connect</div>
         <ul class="footer-col-list">
-          <li><a href="mailto:compliance@nycenergy.watch">
+          <li><a href="mailto:compliance@nycenergy.watch?cc=info@nrg-concepts.com">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>compliance@nycenergy.watch
           </a></li>
           <li><a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener">
@@ -1706,6 +1704,13 @@
     document.getElementById('hint').textContent=HINTS[m]
   }
   function quickSearch(q,m){setMode(m);document.getElementById('q').value=q;doSearch()}
+
+  // ── Header "Sample Report" CTA: returns to landing if on report, focuses search ──
+  function sampleReportFromHeader(){
+    if(document.body.classList.contains('has-results')){goHome();return}
+    const q=document.getElementById('q')
+    if(q){window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>q.focus(),300)}
+  }
 
   // ── Header inline search (visible on results page) ──
   let _hdrMode='address'
