@@ -426,6 +426,8 @@
   }
   .solution-card.blue .solution-icon{background:#DCE9F7;color:var(--navy);border:1px solid #BFD4EC}
   .solution-card.green .solution-icon{background:#D6EFE0;color:#0F7A4D;border:1px solid #BCE0CB}
+  .solution-icon.img-only{background:transparent;border:0;padding:0;overflow:hidden}
+  .solution-icon.img-only img{width:100%;height:100%;object-fit:contain;display:block}
   .solution-card-title{font-size:16px;font-weight:700;color:var(--text)}
   .solution-list{list-style:none;padding:0;margin:0 0 22px;flex:1}
   .solution-list li{
@@ -1151,7 +1153,7 @@
           </div>
           <div class="solution-card green">
             <div class="solution-card-head">
-              <div class="solution-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 22a8 8 0 0 1 16 0"/></svg></div>
+              <div class="solution-icon img-only"><img src="/icon-consultant.png" alt="Consultants &amp; Engineers" loading="lazy"/></div>
               <div class="solution-card-title">For Consultants &amp; Engineers</div>
             </div>
             <ul class="solution-list">
