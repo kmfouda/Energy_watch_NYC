@@ -23,50 +23,30 @@ function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    // The Netlify function sends `sheet: "Resource Downloads"` for
-    // gated PDF downloads. Anything else falls back to the default tab.
-    const tabName = data.sheet || 'Sheet1';
-    let sheet = ss.getSheetByName(tabName);
-
-    // Auto-create the tab the first time we see it, with headers.
+    let sheet = ss.getSheetByName('Resource Downloads')
     if (!sheet) {
-      sheet = ss.insertSheet(tabName);
-      if (tabName === 'Resource Downloads') {
-        sheet.appendRow([
-          'Timestamp', 'Name', 'Email', 'Role',
-          'Resource Title', 'Resource Type', 'Resource ID',
-          'Drive URL', 'IP', 'User Agent', 'Referer'
-        ]);
-        sheet.setFrozenRows(1);
-      }
+      sheet = ss.insertSheet('Resource Downloads')
+      sheet.appendRow([
+        'Timestamp', 'Name', 'Email', 'Role',
+        'Resource Title', 'Resource Type', 'Resource ID',
+        'Drive URL', 'IP', 'User Agent', 'Referer'
+      ])
+      sheet.setFrozenRows(1)
     }
 
-    if (tabName === 'Resource Downloads') {
-      sheet.appendRow([
-        data.timestamp     || new Date().toISOString(),
-        data.name          || '',
-        data.email         || '',
-        data.role          || '',
-        data.resourceTitle || '',
-        data.resourceType  || '',
-        data.resourceId    || '',
-        data.driveUrl      || '',
-        data.ip            || '',
-        data.userAgent     || '',
-        data.referer       || ''
-      ]);
-    } else {
-      // Legacy / catch-all logging — keeps the original tab working.
-      sheet.appendRow([
-        data.timestamp  || new Date().toISOString(),
-        data.action     || '',
-        data.email      || '',
-        data.name       || '',
-        data.role       || '',
-        data.resourceId || ''
-      ]);
-    }
+    sheet.appendRow([
+      data.timestamp || new Date().toISOString(),
+      data.name || '',
+      data.email || '',
+      data.role || '',
+      data.resourceTitle || '',
+      data.resourceType || '',
+      data.resourceId || '',
+      data.driveUrl || '',
+      data.ip || '',
+      data.userAgent || '',
+      data.referer || ''
+    ])
 
     return ContentService
       .createTextOutput(JSON.stringify({ ok: true }))
