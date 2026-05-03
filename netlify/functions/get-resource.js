@@ -45,7 +45,7 @@ exports.handler = async function(event) {
     return { statusCode: 400, body: JSON.stringify({ error: 'Invalid request' }) }
   }
 
-  const { resourceId, name, email, role } = body
+  const { resourceId, resourceTitle, resourceType, name, email, role } = body
 
   // Validate required fields
   if (!resourceId || !email || !name) {
@@ -77,16 +77,28 @@ exports.handler = async function(event) {
   const driveUrl = `https://drive.google.com/file/d/${fileId}/view?usp=sharing`
 
   // Log the download to your Google Sheet (fire and forget — don't block the response)
+  // The `sheet` field tells the Apps Script which tab to write to.
   try {
+    const ip = (event.headers['x-forwarded-for'] || '').split(',')[0].trim() || ''
+    const userAgent = event.headers['user-agent'] || ''
+    const referer   = event.headers['referer'] || ''
+
     fetch(SHEET_URL, {
       method: 'POST',
       body: JSON.stringify({
-        action: 'Resource Download',
-        email,
+        action:        'Resource Download',
+        sheet:         'Resource Downloads',  // 2nd tab in your spreadsheet
+        timestamp:     new Date().toISOString(),
         name,
-        role: role || '',
+        email,
+        role:          role || '',
         resourceId,
-        timestamp: new Date().toISOString()
+        resourceTitle: resourceTitle || '',
+        resourceType:  resourceType  || '',
+        driveUrl,
+        ip,
+        userAgent,
+        referer
       })
     }).catch(() => {}) // silently ignore Sheet errors
   } catch (e) {}

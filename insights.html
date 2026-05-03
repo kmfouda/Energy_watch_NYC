@@ -357,7 +357,9 @@ async function submitResource(e){
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        resourceId: _resPendingItem.id,
+        resourceId:    _resPendingItem.id,
+        resourceTitle: _resPendingItem.title,
+        resourceType:  _resPendingItem.type,
         name,
         email,
         role
