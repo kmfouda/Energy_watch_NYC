@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+
+<!-- ═══ SEO — CHANGE THESE FOR EVERY NEW POST ═══ -->
+<title>YOUR POST TITLE HERE — NYCenergy.watch</title>
+<meta name="description" content="YOUR 1-2 SENTENCE DESCRIPTION HERE. Keep it under 160 characters."/>
+<meta name="author" content="Energy Concepts"/>
+<meta property="og:title" content="YOUR POST TITLE HERE"/>
+<meta property="og:description" content="YOUR 1-2 SENTENCE DESCRIPTION HERE."/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="https://nycenergy.watch/insights/YOUR-SLUG-HERE.html"/>
+<meta property="article:published_time" content="2026-05-01"/>
+<link rel="canonical" href="https://nycenergy.watch/insights/YOUR-SLUG-HERE.html"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+
+<!-- Structured data for Google — helps with rich search results -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "YOUR POST TITLE HERE",
+  "description": "YOUR 1-2 SENTENCE DESCRIPTION HERE.",
+  "author": { "@type": "Organization", "name": "Energy Concepts" },
+  "publisher": {
+    "@type": "Organization",
+    "name": "NYCenergy.watch",
+    "url": "https://nycenergy.watch"
+  },
+  "datePublished": "2026-05-01",
+  "url": "https://nycenergy.watch/insights/YOUR-SLUG-HERE.html"
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#123E6E;--navy-dk:#0d2e54;--navy-lt:#e8eef6;
+  --text:#0D1F33;--muted:#475569;--faint:#94a3b8;
+  --border:#e2e8f0;--bg:#F0F4F8;
+  --radius:8px;
+}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
+
+/* ── Header ── */
+header{background:#fff;padding:14px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
+.header-inner{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto}
+.logo img{height:60px;width:auto;display:block}
+.header-utility{display:flex;align-items:center;justify-content:flex-end;gap:14px;flex:1;font-size:12px}
+.util-back{padding:7px 14px;border:1px solid var(--border);border-radius:6px;color:var(--navy);font-weight:600;text-decoration:none;font-size:12px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+.util-back:hover{background:var(--navy-lt);border-color:var(--navy-lt)}
+
+/* ── Article layout ── */
+main{flex:1;padding:48px 24px}
+.post-wrap{max-width:740px;margin:0 auto}
+
+/* ── Post header ── */
+.post-tag{display:inline-block;padding:3px 12px;border-radius:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;background:#dbeafe;color:#1e40af;margin-bottom:16px}
+.post-title{font-size:32px;font-weight:700;color:var(--navy);line-height:1.25;letter-spacing:-.02em;margin-bottom:14px}
+.post-meta{font-size:13px;color:var(--faint);margin-bottom:32px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.post-meta span{display:flex;align-items:center;gap:5px}
+.post-divider{width:3px;height:3px;border-radius:50%;background:var(--border)}
+
+/* ── Article body ── */
+.post-body{background:#fff;border:1px solid var(--border);border-radius:12px;padding:40px;line-height:1.8;font-size:15px;color:#1e293b}
+.post-body h2{font-size:22px;font-weight:700;color:var(--navy);margin:36px 0 14px;letter-spacing:-.01em;padding-top:8px;border-top:1px solid var(--border)}
+.post-body h2:first-child{border-top:none;margin-top:0;padding-top:0}
+.post-body h3{font-size:17px;font-weight:700;color:var(--text);margin:24px 0 10px}
+.post-body p{margin-bottom:16px;color:#334155}
+.post-body ul,.post-body ol{margin:0 0 16px 20px}
+.post-body li{margin-bottom:8px;color:#334155}
+.post-body strong{font-weight:700;color:var(--text)}
+.post-body a{color:var(--navy);text-decoration:underline}
+.post-body a:hover{color:var(--navy-dk)}
+
+/* ── Callout box — use for important notes ── */
+.callout{background:#EBF1F8;border-left:4px solid var(--navy);border-radius:0 8px 8px 0;padding:14px 18px;margin:24px 0;font-size:14px;color:#1e3a5f;line-height:1.65}
+.callout strong{display:block;margin-bottom:4px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── Warning box ── */
+.warn-box{background:#fffbeb;border-left:4px solid #f59e0b;border-radius:0 8px 8px 0;padding:14px 18px;margin:24px 0;font-size:14px;color:#92400e;line-height:1.65}
+.warn-box strong{display:block;margin-bottom:4px}
+
+/* ── Data table ── */
+.post-table{width:100%;border-collapse:collapse;margin:24px 0;font-size:13px}
+.post-table th{background:#f8fafc;padding:10px 14px;text-align:left;font-weight:700;color:#374151;border-bottom:2px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+.post-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:#334155}
+.post-table tr:last-child td{border-bottom:none}
+.post-table tr:hover td{background:#f8fafc}
+
+/* ── CTA at bottom ── */
+.post-cta{background:linear-gradient(135deg,#1A4A80,#2670B0);border-radius:12px;padding:32px;text-align:center;margin-top:40px}
+.post-cta h3{font-size:20px;font-weight:700;color:#fff;margin-bottom:10px}
+.post-cta p{font-size:14px;color:rgba(255,255,255,.75);margin-bottom:20px;line-height:1.6}
+.post-cta a{display:inline-block;padding:12px 28px;background:#fff;color:var(--navy);font-weight:700;font-size:14px;border-radius:8px;text-decoration:none;transition:transform .15s}
+.post-cta a:hover{transform:translateY(-1px)}
+
+/* ── Back to insights ── */
+.post-back{margin-top:32px;text-align:center}
+.post-back a{font-size:13px;color:var(--navy);text-decoration:none;font-weight:600}
+.post-back a:hover{text-decoration:underline}
+
+/* ── Footer ── */
+.footer{background:#fff;border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.7;margin-top:48px}
+.footer a{color:#1D5F8C;text-decoration:underline}
+
+@media(max-width:640px){
+  header{padding:10px 16px}
+  .logo img{height:44px}
+  .post-title{font-size:24px}
+  .post-body{padding:24px 18px}
+  main{padding:28px 16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><a href="/"><img src="/logo.png?v=7" alt="EnergyWatch.NYC"/></a></div>
+    <div class="header-utility">
+      <a href="/insights.html" class="util-back">← All Insights</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="post-wrap">
+
+    <!-- ═══ POST HEADER — CHANGE THESE ═══ -->
+    <div class="post-tag">Insight</div>  <!-- Change to "Case Study" if needed -->
+    <h1 class="post-title">YOUR POST TITLE HERE</h1>
+    <div class="post-meta">
+      <span>By Energy Concepts</span>
+      <span class="post-divider"></span>
+      <span>May 1, 2026</span>       <!-- Change the date -->
+      <span class="post-divider"></span>
+      <span>6 min read</span>        <!-- Change the read time -->
+    </div>
+
+    <!-- ═══ POST BODY — WRITE YOUR ARTICLE HERE ═══ -->
+    <div class="post-body">
+
+      <h2>Your First Section Heading</h2>
+      <p>Start writing your article here. Each paragraph is wrapped in &lt;p&gt; tags. Keep paragraphs short — 3 to 4 sentences maximum for easy reading on mobile.</p>
+
+      <p>This is a second paragraph. You can bold important terms like <strong>Local Law 97</strong> or <strong>LL84 benchmarking</strong> to help readers scan the article quickly.</p>
+
+      <!-- CALLOUT BOX — use for key facts or important notes -->
+      <div class="callout">
+        <strong>Key Takeaway</strong>
+        Buildings over 25,000 sq.ft. must file their LL84 benchmarking report by May 1st each year. Missing this deadline carries a $500/month penalty.
+      </div>
+
+      <h2>Your Second Section Heading</h2>
+      <p>Continue your article here. Use h2 for main sections and h3 for sub-sections within those sections.</p>
+
+      <h3>A Sub-Section If Needed</h3>
+      <p>Sub-section content here.</p>
+
+      <!-- BULLET LIST EXAMPLE -->
+      <ul>
+        <li>First important point about this topic</li>
+        <li>Second point with more detail</li>
+        <li>Third point — keep each item concise</li>
+      </ul>
+
+      <!-- WARNING BOX — use for deadline warnings or penalty notices -->
+      <div class="warn-box">
+        <strong>⚠ Deadline Alert</strong>
+        The first LL97 annual carbon report was due May 1, 2025. Buildings that missed this filing are accruing penalties at $0.50/sq.ft. per month.
+      </div>
+
+      <!-- DATA TABLE EXAMPLE — delete if not needed -->
+      <h2>Data or Comparison Table</h2>
+      <table class="post-table">
+        <thead>
+          <tr>
+            <th>Compliance Period</th>
+            <th>Carbon Limit</th>
+            <th>Penalty Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2024–2029</td>
+            <td>Varies by use type</td>
+            <td>$268 / tCO₂e over limit</td>
+          </tr>
+          <tr>
+            <td>2030–2034</td>
+            <td>Tighter thresholds</td>
+            <td>$268 / tCO₂e over limit</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>Conclusion</h2>
+      <p>Wrap up your article with a clear takeaway and next steps for the reader.</p>
+
+    </div>
+    <!-- ═══ END POST BODY ═══ -->
+
+    <!-- CTA — links back to the dashboard -->
+    <div class="post-cta">
+      <h3>Check your building's compliance status</h3>
+      <p>Search any NYC address to instantly view LL97 penalties, energy violations, benchmarking history, and upcoming deadlines.</p>
+      <a href="/">Search Your Building →</a>
+    </div>
+
+    <div class="post-back">
+      <a href="/insights.html">← Back to all Insights &amp; Case Studies</a>
+    </div>
+
+  </div>
+</main>
+
+<footer class="footer">
+  &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
+  Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener">Energy Concepts</a>
+  &nbsp;|&nbsp;<a href="/">Dashboard</a>
+  &nbsp;|&nbsp;<a href="/privacy.html">Privacy Policy</a>
+  &nbsp;|&nbsp;<a href="/terms.html">Terms of Service</a>
+</footer>
+
+</body>
+</html>

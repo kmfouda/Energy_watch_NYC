@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -60,8 +61,14 @@ main{flex:1;padding:0}
 .res-title{font-size:16px;font-weight:600;color:var(--text);margin:0 0 8px;line-height:1.35}
 .res-desc{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 14px;flex:1}
 .res-meta{font-size:11px;color:var(--faint);margin-bottom:12px}
-.res-dl{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 14px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit}
-.res-dl:hover{background:var(--navy-dk)}
+
+/* Two button styles — blog (read) vs case study (download) */
+.res-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit;text-decoration:none}
+.res-btn-read{background:var(--navy-lt);color:var(--navy)}
+.res-btn-read:hover{background:#d1dff0}
+.res-btn-dl{background:var(--navy);color:#fff}
+.res-btn-dl:hover{background:var(--navy-dk)}
+
 .res-empty{text-align:center;padding:60px 20px;color:#64748b;font-size:14px;grid-column:1/-1}
 
 /* ── Modal ── */
@@ -71,7 +78,6 @@ main{flex:1;padding:0}
 .res-modal h3{margin:0 0 6px;font-size:20px;color:var(--navy);font-weight:700;line-height:1.3}
 .res-modal-sub{margin:0 0 20px;font-size:13px;color:#64748b;line-height:1.5}
 .res-modal label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:5px;margin-top:14px}
-#res-modal-form form > label:first-of-type{margin-top:0}
 .res-modal input{width:100%;padding:10px 12px;border:1px solid #cbd5e0;border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);outline:none;box-sizing:border-box;background:#fff}
 .res-modal input:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(18,62,110,.1)}
 .res-modal-opt{font-size:11px;color:var(--faint);font-weight:400;margin-left:4px}
@@ -113,15 +119,15 @@ main{flex:1;padding:0}
     <div class="logo"><a href="/" aria-label="Back to home"><img src="/logo.png?v=7" alt="EnergyWatch.NYC"/></a></div>
     <div class="header-utility">
       <a href="mailto:compliance@nycenergy.watch" class="util-item util-item-email" title="Email us">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
         <span class="util-email-text">compliance@nycenergy.watch</span>
       </a>
-      <span class="util-divider" aria-hidden="true"></span>
-      <a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener noreferrer" class="util-item util-linkedin" title="Follow us on LinkedIn" aria-label="LinkedIn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
+      <span class="util-divider"></span>
+      <a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener noreferrer" class="util-item util-linkedin" title="Follow us on LinkedIn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
       </a>
-      <span class="util-divider" aria-hidden="true"></span>
-      <a href="/" class="util-back" title="Back to building search">← Back to Dashboard</a>
+      <span class="util-divider"></span>
+      <a href="/" class="util-back">← Back to Dashboard</a>
     </div>
   </div>
 </header>
@@ -141,20 +147,20 @@ main{flex:1;padding:0}
   </div>
 </main>
 
-<!-- ═══ DOWNLOAD MODAL ═══ -->
+<!-- ═══ DOWNLOAD MODAL (Case Studies only) ═══ -->
 <div id="res-modal" class="res-modal-bg" onclick="if(event.target===this)closeResModal()">
   <div class="res-modal">
-    <button class="res-modal-close" onclick="closeResModal()" aria-label="Close">×</button>
+    <button class="res-modal-close" onclick="closeResModal()">×</button>
     <div id="res-modal-form">
-      <h3 id="res-modal-title">Download Resource</h3>
-      <p class="res-modal-sub">Tell us a bit about yourself and we'll open the PDF in a new tab. We never share your information.</p>
+      <h3 id="res-modal-title">Download Case Study</h3>
+      <p class="res-modal-sub">Enter your details and the PDF will open in a new tab. We never share your information.</p>
       <form onsubmit="submitResource(event)">
         <label>Name</label>
         <input type="text" id="res-name" required placeholder="Your name" autocomplete="name">
         <label>Email</label>
         <input type="email" id="res-email" required placeholder="you@company.com" autocomplete="email">
         <label>Role / Company <span class="res-modal-opt">(optional)</span></label>
-        <input type="text" id="res-role" placeholder="e.g. Property Manager at ABC Realty" autocomplete="organization">
+        <input type="text" id="res-role" placeholder="e.g. Property Manager at ABC Realty">
         <div class="res-modal-actions">
           <button type="button" class="res-modal-cancel" onclick="closeResModal()">Cancel</button>
           <button type="submit" class="res-modal-submit" id="res-modal-submit">Download PDF</button>
@@ -180,71 +186,119 @@ main{flex:1;padding:0}
 
 <script>
 // ════════════════════════════════════════════════════════════════
-// INSIGHTS & CASE STUDIES (email-gated downloads)
+// RESOURCE LIST — ADD NEW ENTRIES HERE EVERY WEEK
+//
+// For BLOG POSTS:
+//   - Set type: 'Blog'
+//   - Set slug: the filename without .html, e.g. 'insights/ll97-guide-2026'
+//   - Leave fileId empty ('')
+//
+// For CASE STUDIES (PDF downloads):
+//   - Set type: 'Case Study'
+//   - Set fileId: your Google Drive File ID
+//   - Leave slug empty ('')
+//
 // ════════════════════════════════════════════════════════════════
-// To add a new entry, append to RESOURCES below. The pdfUrl should be a
-// Google Drive shareable link (set sharing to "Anyone with the link").
-// type: "Blog" (Insights) | "Case Study"
-// Optional fields: thumbnail (image URL), accent (hex color for gradient fallback)
-
-const SHEET_URL='https://script.google.com/macros/s/AKfycbzocj0YSU4Fij8eTrcb7zg8Z4He4nqcoxGppOi1x3D-SfeP7KL2o6XvCPy5KY8cyn-R/exec'
-let userEmail=''
-try{userEmail=sessionStorage.getItem('nycdb_email')||''}catch(e){}
-
 const RESOURCES = [
   {
-    id:'ll97-overview-2026',
-    type:'Blog',
-    title:'LL97 Compliance Strategies for 2026',
-    description:'A practical overview of how to prepare for the first LL97 compliance period — what your building needs to do now to avoid penalties.',
-    pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_1/view?usp=sharing',
-    date:'Jan 2026',
-    readTime:'5 min read',
-    accent:'#123E6E'
+    id: 'll97-overview-2026',
+    type: 'Blog',
+    title: 'LL97 Compliance Strategies for 2026',
+    description: 'A practical overview of how to prepare for the first LL97 compliance period — what your building needs to do now to avoid penalties.',
+    date: 'Jan 2026',
+    readTime: '5 min read',
+    accent: '#123E6E',
+    slug: 'insights/ll97-compliance-strategies-2026',  // links to /insights/ll97-compliance-strategies-2026.html
+    fileId: ''
   },
   {
-    id:'midtown-office-case',
-    type:'Case Study',
-    title:'How a 500K sqft Midtown Office Cut LL97 Penalties by $180K',
-    description:"A step-by-step look at the energy audit, capital plan, and operational changes that brought a Class A office into LL97 compliance ahead of 2030.",
-    pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_2/view?usp=sharing',
-    date:'Feb 2026',
-    readTime:'8 min read',
-    accent:'#166534'
+    id: 'midtown-office-case',
+    type: 'Case Study',
+    title: 'How a 500K sqft Midtown Office Cut LL97 Penalties by $180K',
+    description: 'A step-by-step look at the energy audit, capital plan, and operational changes that brought a Class A office into LL97 compliance ahead of 2030.',
+    date: 'Feb 2026',
+    readTime: '8 min read',
+    accent: '#166534',
+    slug: '',
+    fileId: '1DoX7btcSCHslafvlh71r5vtZZqISpfzt'
   },
   {
-    id:'benchmarking-guide',
-    type:'Blog',
-    title:'NYC Energy Benchmarking — A Complete Guide',
-    description:'Everything property managers need to know about LL84, LL87, and LL95: filing requirements, deadlines, common errors, and how to read your ENERGY STAR score.',
-    pdfUrl:'https://drive.google.com/file/d/PLACEHOLDER_FILE_ID_3/view?usp=sharing',
-    date:'Mar 2026',
-    readTime:'12 min read',
-    accent:'#1D5F8C'
-  }
+    id: 'benchmarking-guide',
+    type: 'Blog',
+    title: 'NYC Energy Benchmarking — A Complete Guide',
+    description: 'Everything property managers need to know about LL84, LL87, and LL95: filing requirements, deadlines, common errors, and how to read your ENERGY STAR score.',
+    date: 'Mar 2026',
+    readTime: '12 min read',
+    accent: '#1D5F8C',
+    slug: 'insights/nyc-energy-benchmarking-complete-guide',
+    fileId: ''
+  },
+  // ── ADD YOUR NEXT WEEKLY POST BELOW THIS LINE ──────────────────
+  // {
+  //   id: 'your-unique-id',
+  //   type: 'Blog',               // 'Blog' or 'Case Study'
+  //   title: 'Your Title Here',
+  //   description: 'Short description shown on the card.',
+  //   date: 'May 2026',
+  //   readTime: '6 min read',
+  //   accent: '#123E6E',          // card color — use any hex
+  //   slug: 'insights/your-slug', // for Blog only — filename without .html
+  //   fileId: ''                  // for Case Study only — Drive File ID
+  // },
 ]
 
-let _resCurrentFilter='all'
-let _resPendingItem=null
+// ════════════════════════════════════════════════════════════════
+// NOTHING BELOW THIS LINE NEEDS TO CHANGE
+// ════════════════════════════════════════════════════════════════
 
-function _resEsc(s){return String(s==null?'':s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))}
-function _resLighten(hex,pct){
-  try{const n=parseInt(hex.slice(1),16);const r=(n>>16)+pct,g=((n>>8)&0xff)+pct,b=(n&0xff)+pct
-    return '#'+[r,g,b].map(x=>Math.min(255,Math.max(0,x)).toString(16).padStart(2,'0')).join('')}catch(e){return hex}
+let _resCurrentFilter = 'all'
+let _resPendingItem = null
+let userEmail = ''
+try { userEmail = sessionStorage.getItem('nycdb_email') || '' } catch(e) {}
+
+function _resEsc(s){
+  return String(s == null ? '' : s).replace(/[<>&"']/g, c =>
+    ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
+}
+function _resLighten(hex, pct){
+  try {
+    const n = parseInt(hex.slice(1), 16)
+    const r = (n>>16)+pct, g = ((n>>8)&0xff)+pct, b = (n&0xff)+pct
+    return '#'+[r,g,b].map(x=>Math.min(255,Math.max(0,x)).toString(16).padStart(2,'0')).join('')
+  } catch(e) { return hex }
 }
 
 function renderResources(){
-  const grid=document.getElementById('resources-grid');if(!grid)return
-  const items=_resCurrentFilter==='all'?RESOURCES:RESOURCES.filter(r=>r.type===_resCurrentFilter)
-  if(!items.length){grid.innerHTML='<div class="res-empty">No items in this category yet — check back soon.</div>';return}
-  grid.innerHTML=items.map(r=>{
-    const tagClass=r.type==='Case Study'?'case':'blog'
-    const tagLabel=r.type==='Blog'?'Insight':r.type
-    const accent=r.accent||'#123E6E'
-    const initials=r.title.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()
-    const thumb=r.thumbnail
-      ?`<img src="${_resEsc(r.thumbnail)}" alt="${_resEsc(r.title)}">`
-      :`<span style="font-size:46px;font-weight:700;opacity:.85;letter-spacing:-.02em">${initials}</span>`
+  const grid = document.getElementById('resources-grid')
+  if (!grid) return
+  const items = _resCurrentFilter === 'all'
+    ? RESOURCES
+    : RESOURCES.filter(r => r.type === _resCurrentFilter)
+  if (!items.length){
+    grid.innerHTML = '<div class="res-empty">No items in this category yet — check back soon.</div>'
+    return
+  }
+  grid.innerHTML = items.map(r => {
+    const tagClass = r.type === 'Case Study' ? 'case' : 'blog'
+    const tagLabel = r.type === 'Blog' ? 'Insight' : r.type
+    const accent = r.accent || '#123E6E'
+    const initials = r.title.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+    const thumb = r.thumbnail
+      ? `<img src="${_resEsc(r.thumbnail)}" alt="${_resEsc(r.title)}">`
+      : `<span style="font-size:46px;font-weight:700;opacity:.85;letter-spacing:-.02em">${initials}</span>`
+
+    // Blog posts → "Read Article" button linking to their own page
+    // Case studies → "Download PDF" button opening the modal
+    const actionBtn = r.type === 'Blog'
+      ? `<a href="/${_resEsc(r.slug)}.html" class="res-btn res-btn-read">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+           Read Article
+         </a>`
+      : `<button class="res-btn res-btn-dl" onclick="openResModal('${_resEsc(r.id)}')">
+           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+           Download PDF
+         </button>`
+
     return `<div class="res-card">
       <div class="res-thumb" style="background:linear-gradient(135deg,${accent},${_resLighten(accent,30)})">${thumb}</div>
       <div class="res-body">
@@ -252,69 +306,94 @@ function renderResources(){
         <h3 class="res-title">${_resEsc(r.title)}</h3>
         <p class="res-desc">${_resEsc(r.description)}</p>
         <div class="res-meta">${_resEsc(r.date||'')}${r.date&&r.readTime?' · ':''}${_resEsc(r.readTime||'')}</div>
-        <button class="res-dl" onclick="openResModal('${_resEsc(r.id)}')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          Download PDF
-        </button>
+        ${actionBtn}
       </div>
     </div>`
   }).join('')
 }
 
-function filterResources(type,btn){
-  _resCurrentFilter=type
-  document.querySelectorAll('#res-filters .res-chip').forEach(c=>c.classList.remove('active'))
-  if(btn)btn.classList.add('active')
+function filterResources(type, btn){
+  _resCurrentFilter = type
+  document.querySelectorAll('#res-filters .res-chip').forEach(c => c.classList.remove('active'))
+  if (btn) btn.classList.add('active')
   renderResources()
 }
 
 function openResModal(resId){
-  const item=RESOURCES.find(r=>r.id===resId);if(!item)return
-  _resPendingItem=item
-  document.getElementById('res-modal-title').textContent='Download: '+item.title
-  document.getElementById('res-modal-form').style.display='block'
-  document.getElementById('res-modal-thanks').style.display='none'
+  const item = RESOURCES.find(r => r.id === resId)
+  if (!item) return
+  _resPendingItem = item
+  document.getElementById('res-modal-title').textContent = 'Download: ' + item.title
+  document.getElementById('res-modal-form').style.display = 'block'
+  document.getElementById('res-modal-thanks').style.display = 'none'
   document.getElementById('res-modal').classList.add('show')
-  const btn=document.getElementById('res-modal-submit')
-  if(btn){btn.disabled=false;btn.textContent='Download PDF'}
-  const emailEl=document.getElementById('res-email')
-  if(emailEl&&!emailEl.value&&userEmail)emailEl.value=userEmail
-  setTimeout(()=>{const ne=document.getElementById('res-name');if(ne&&!ne.value)ne.focus()},80)
+  const btn = document.getElementById('res-modal-submit')
+  if (btn) { btn.disabled = false; btn.textContent = 'Download PDF' }
+  const emailEl = document.getElementById('res-email')
+  if (emailEl && !emailEl.value && userEmail) emailEl.value = userEmail
+  setTimeout(() => { const ne = document.getElementById('res-name'); if (ne && !ne.value) ne.focus() }, 80)
 }
 
 function closeResModal(){
   document.getElementById('res-modal').classList.remove('show')
-  _resPendingItem=null
+  _resPendingItem = null
 }
 
-function submitResource(e){
+async function submitResource(e){
   e.preventDefault()
-  if(!_resPendingItem)return
-  const name=document.getElementById('res-name').value.trim()
-  const email=document.getElementById('res-email').value.trim()
-  const role=document.getElementById('res-role').value.trim()
-  if(!name||!email)return
-  const btn=document.getElementById('res-modal-submit')
-  btn.disabled=true;btn.textContent='Submitting…'
-  try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
-    action:'Resource Download',
-    email:email,
-    role:role||'',
-    name:name,
-    resourceId:_resPendingItem.id,
-    resourceTitle:_resPendingItem.title,
-    resourceType:_resPendingItem.type
-  })}).catch(()=>{})}catch(err){}
-  try{userEmail=email;sessionStorage.setItem('nycdb_email',email)}catch(err){}
-  const pdfUrl=_resPendingItem.pdfUrl
-  try{window.open(pdfUrl,'_blank','noopener')}catch(err){}
-  document.getElementById('res-modal-form').style.display='none'
-  document.getElementById('res-modal-thanks').style.display='block'
-  const tl=document.getElementById('res-thanks-link');if(tl)tl.href=pdfUrl
+  if (!_resPendingItem) return
+  const name  = document.getElementById('res-name').value.trim()
+  const email = document.getElementById('res-email').value.trim()
+  const role  = document.getElementById('res-role').value.trim()
+  if (!name || !email) return
+
+  const btn = document.getElementById('res-modal-submit')
+  btn.disabled = true
+  btn.textContent = 'Getting your PDF…'
+
+  try {
+    // Call the Netlify Function — the real Drive URL never touches the browser source
+    const res = await fetch('/api/get-resource', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        resourceId: _resPendingItem.id,
+        name,
+        email,
+        role
+      })
+    })
+
+    const data = await res.json()
+
+    if (!res.ok || !data.url) {
+      btn.disabled = false
+      btn.textContent = 'Download PDF'
+      alert('Something went wrong. Please try again.')
+      return
+    }
+
+    // Save email for convenience on next visit
+    try { userEmail = email; sessionStorage.setItem('nycdb_email', email) } catch(err) {}
+
+    // Open the PDF
+    window.open(data.url, '_blank', 'noopener')
+
+    // Show thank you state
+    document.getElementById('res-modal-form').style.display = 'none'
+    document.getElementById('res-modal-thanks').style.display = 'block'
+    const tl = document.getElementById('res-thanks-link')
+    if (tl) tl.href = data.url
+
+  } catch(err) {
+    btn.disabled = false
+    btn.textContent = 'Download PDF'
+    alert('Connection error. Please try again.')
+  }
 }
 
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&document.getElementById('res-modal').classList.contains('show'))closeResModal()
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('res-modal').classList.contains('show')) closeResModal()
 })
 
 renderResources()
