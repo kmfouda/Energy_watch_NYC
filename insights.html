@@ -353,7 +353,7 @@ async function submitResource(e){
 
   try {
     // Call the Netlify Function — the real Drive URL never touches the browser source
-    const res = await fetch('/api/get-resource', {
+    const res = await fetch('/.netlify/functions/get-resource', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

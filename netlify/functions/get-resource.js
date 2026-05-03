@@ -20,7 +20,7 @@
 // Never put the full Drive URL — just the File ID.
 const RESOURCES = {
   'll97-overview-2026':    'PASTE_DRIVE_FILE_ID_HERE',
-  'midtown-office-case':   'PASTE_DRIVE_FILE_ID_HERE',
+  'midtown-office-case':   '1DoX7btcSCHslafvlh71r5vtZZqISpfzt',
   'benchmarking-guide':    'PASTE_DRIVE_FILE_ID_HERE',
   // ↓ Add new ones below — one line per PDF
   // 'your-new-resource-id': 'PASTE_DRIVE_FILE_ID_HERE',
