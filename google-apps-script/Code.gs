@@ -35,7 +35,7 @@ function doPost(e) {
     }
 
     sheet.appendRow([
-      data.timestamp || new Date().toISOString(),
+      data.timestamp || new Date().toLocaleString('en-US'),
       data.name || '',
       data.email || '',
       data.role || '',

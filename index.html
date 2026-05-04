@@ -1454,10 +1454,13 @@
     // Log report unlock with role
     try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
       action:'Unlocked Report',
+      timestamp:new Date().toLocaleString('en-US'),
       email:userEmail,
       role:userRole,
       searchType:mode,
-      address:window._printAddress||document.getElementById('q').value.trim()
+      address:window._printAddress||document.getElementById('q').value.trim(),
+      bbl:window._printBBL||'',
+      bin:window._printBIN||''
     })}).catch(()=>{})}catch(e){}
     document.getElementById('full-report').style.display='block'
     _populateSummaryBlocks()  // ← fill exec summary & recommended actions using existing LL97 values
@@ -1524,9 +1527,12 @@
     if(userEmail){
       try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
         action:'Print',
+        timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
-        address:window._printAddress||document.getElementById('q').value.trim()
+        address:window._printAddress||document.getElementById('q').value.trim(),
+        bbl:window._printBBL||'',
+        bin:window._printBIN||''
       })}).catch(()=>{})}catch(e){}
     }
     window.print()
@@ -1536,9 +1542,12 @@
     if(userEmail){
       try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
         action:'Export One-Page PDF',
+        timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
-        address:window._printAddress||document.getElementById('q').value.trim()
+        address:window._printAddress||document.getElementById('q').value.trim(),
+        bbl:window._printBBL||'',
+        bin:window._printBIN||''
       })}).catch(()=>{})}catch(e){}
     }
     document.body.classList.add('print-one-page')
@@ -1552,9 +1561,12 @@
     if(userEmail){
       try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
         action:'Contact',
+        timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
-        address:window._printAddress||document.getElementById('q').value.trim()
+        address:window._printAddress||document.getElementById('q').value.trim(),
+        bbl:window._printBBL||'',
+        bin:window._printBIN||''
       })}).catch(()=>{})}catch(e){}
     }
     _openExpertEmail()
@@ -1564,9 +1576,12 @@
     if(userEmail){
       try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
         action:'Contact',
+        timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
-        address:window._printAddress||document.getElementById('q').value.trim()
+        address:window._printAddress||document.getElementById('q').value.trim(),
+        bbl:window._printBBL||'',
+        bin:window._printBIN||''
       })}).catch(()=>{})}catch(e){}
     }
     _openExpertEmail()
