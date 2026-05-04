@@ -1541,7 +1541,7 @@
   function printOnePage(){
     if(userEmail){
       try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
-        action:'Export One-Page PDF',
+        action:'Print',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
