@@ -11,7 +11,7 @@ function doPost(e) {
 
     if (action === 'Resource Download') {
       sheetName = 'Resource Downloads'
-      row = [timestamp, data.name || '', data.email || '', data.role || '', data.resourceTitle || '', data.resourceType || '', data.resourceId || '', data.driveUrl || '', ip, data.userAgent || '', data.referer || '']
+      row = [new Date().toLocaleString('en-US').replace(',', ''), data.name || '', data.email || '', data.role || '', data.resourceTitle || '', data.resourceType || '', data.resourceId || '', data.driveUrl || '', ip, data.userAgent || '', data.referer || '']
     } else {
       row = [timestamp, data.email || '', data.name || '', data.role || '', action || '', data.searchType || '', data.address || '', data.bbl || '', data.bin || '', ip]
     }
