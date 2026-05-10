@@ -2855,8 +2855,8 @@
   }
 
   function rDeadlines(compliance,bbl){
-    const may1=nextMay1()
-    const mayYear=may1.split('/')[2]
+    const may1='5/1/2026'
+    const mayYear='2026'
     const lines=[]
 
     // LL84
@@ -2874,14 +2874,14 @@
       const dl=pInfo?.deadline||may1
       const extStr=(pInfo?.ext!==false&&mayYear==='2026')?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span>`:''
       const subHtml=pInfo?`<br><span style="font-size:10px;color:#6b7280;font-weight:600">${pInfo.label}</span><br><span style="font-size:10px;color:#6b7280">${pInfo.sub}</span>`:''
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report${extStr}${subHtml}</div>`)
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Grace Period through 6/30/2026)</span>${subHtml}</div>`)
     }
 
     // LL88
     if(compliance?.ll88==='N'){
       lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL88</em></div>`)
     } else {
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering${mayYear==='2026'?' <span style="color:#6b7280;font-style:italic">(if full compliance not yet filed)</span>':''}</div>`)
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(If LL88 wasn't filed in 2025)</span></div>`)
     }
 
     // LL95 — always shown
@@ -2896,7 +2896,7 @@
     }
 
     return`<div class="stat" id="deadlines-stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
-      <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">Important Deadlines</div>
+      <div class="stat-label" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px;color:#374151">Next Important Deadlines</div>
       <div style="font-size:11px;line-height:1.8;color:#374151">${lines.join('')}</div>
     </div>`
   }
