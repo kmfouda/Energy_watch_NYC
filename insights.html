@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Insights and Case Studies — NYCenergy.watch</title>
 <meta name="description" content="Practical insights and real world case studies on NYC energy compliance, LL97 strategy, LL84 benchmarking, and best practices — written by working energy professionals."/>
-<meta property="og:title" content="Insights & Case Studies — NYCenergy.watch"/>
-<meta property="og:description" content="Practical insights and real-world case studies on NYC energy compliance, LL97 strategy, and benchmarking."/>
+<meta property="og:title" content="Insights and Case Studies — NYCenergy.watch"/>
+<meta property="og:description" content="Practical insights and real world case studies on NYC energy compliance, LL97 strategy, and benchmarking."/>
 <meta property="og:type" content="website"/>
 <meta property="og:url" content="https://nycenergy.watch/insights.html"/>
 <link rel="canonical" href="https://nycenergy.watch/insights.html"/>
@@ -18,13 +17,12 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --navy:#123E6E;--navy-dk:#0d2e54;--navy-lt:#e8eef6;
+  --green:#0F5132;--green-dk:#0a3d25;
   --text:#0D1F33;--muted:#475569;--faint:#94a3b8;
   --border:#e2e8f0;--surface:#fff;--bg:#F0F4F8;
   --radius:8px;--radius-sm:6px;
 }
 body{font-family:'Inter',-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
-
-/* ── Header ── */
 header{background:#fff;padding:14px 32px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:99}
 .header-inner{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto}
 .logo{flex:0 0 auto}
@@ -38,8 +36,6 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid var(--border);p
 .util-linkedin:hover{color:#004182}
 .util-back{padding:7px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--navy);font-weight:600;text-decoration:none;font-size:12px;transition:all .15s;display:inline-flex;align-items:center;gap:6px}
 .util-back:hover{background:var(--navy-lt);border-color:var(--navy-lt)}
-
-/* ── Main content ── */
 main{flex:1;padding:0}
 .res-section{padding:48px 24px;max-width:1100px;margin:0 auto;width:100%}
 .res-hero{text-align:center;margin-bottom:32px}
@@ -52,8 +48,12 @@ main{flex:1;padding:0}
 .res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
 .res-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .res-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(18,62,110,.12)}
-.res-thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:16px;position:relative;overflow:hidden}
-.res-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.res-thumb{aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;position:relative;overflow:hidden}
+.res-thumb::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.06) 0%,rgba(0,0,0,.08) 100%);pointer-events:none}
+.res-thumb-icon{width:42px;height:42px;border:2px solid rgba(255,255,255,.28);border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);flex-shrink:0}
+.res-thumb-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.82);text-transform:uppercase;letter-spacing:.1em}
+.res-thumb-dots{display:flex;gap:4px;margin-top:2px}
+.res-thumb-dots span{height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
 .res-tag{display:inline-block;padding:3px 10px;border-radius:12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;width:fit-content}
 .res-tag.blog{background:#dbeafe;color:#1e40af}
 .res-tag.case{background:#dcfce7;color:#166534}
@@ -61,17 +61,12 @@ main{flex:1;padding:0}
 .res-title{font-size:16px;font-weight:600;color:var(--text);margin:0 0 8px;line-height:1.35}
 .res-desc{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 14px;flex:1}
 .res-meta{font-size:11px;color:var(--faint);margin-bottom:12px}
-
-/* Two button styles — blog (read) vs case study (download) */
 .res-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px 14px;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s;font-family:inherit;text-decoration:none}
 .res-btn-read{background:var(--navy-lt);color:var(--navy)}
 .res-btn-read:hover{background:#d1dff0}
 .res-btn-dl{background:var(--navy);color:#fff}
 .res-btn-dl:hover{background:var(--navy-dk)}
-
 .res-empty{text-align:center;padding:60px 20px;color:#64748b;font-size:14px;grid-column:1/-1}
-
-/* ── Modal ── */
 .res-modal-bg{position:fixed;inset:0;background:rgba(13,31,51,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;animation:resFadeIn .15s}
 .res-modal-bg.show{display:flex}
 .res-modal{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}
@@ -93,12 +88,8 @@ main{flex:1;padding:0}
 .res-modal-close{position:absolute;top:14px;right:14px;background:transparent;border:none;color:var(--faint);cursor:pointer;font-size:22px;line-height:1;padding:4px 10px;font-family:inherit}
 .res-modal-close:hover{color:var(--text)}
 @keyframes resFadeIn{from{opacity:0}to{opacity:1}}
-
-/* ── Footer ── */
 .footer{background:#fff;border-top:1px solid var(--border);padding:16px 24px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.7}
 .footer a{color:#1D5F8C;text-decoration:underline}
-
-/* ── Mobile ── */
 @media(max-width:640px){
   header{padding:10px 16px}
   .logo img{height:44px}
@@ -113,7 +104,7 @@ main{flex:1;padding:0}
 </style>
 </head>
 <body>
-
+ 
 <header>
   <div class="header-inner">
     <div class="logo"><a href="/" aria-label="Back to home"><img src="/logo.png?v=7" alt="EnergyWatch.NYC"/></a></div>
@@ -131,11 +122,11 @@ main{flex:1;padding:0}
     </div>
   </div>
 </header>
-
+ 
 <main>
   <div class="res-section">
     <div class="res-hero">
-      <h1>Insights &amp; Case Studies</h1>
+      <h1>Insights and Case Studies</h1>
       <p>Practical insights and real world case studies on NYC energy compliance, LL97 strategy, and benchmarking best practices — written by working energy professionals.</p>
     </div>
     <div class="res-filters" id="res-filters">
@@ -146,8 +137,7 @@ main{flex:1;padding:0}
     <div id="resources-grid" class="res-grid"></div>
   </div>
 </main>
-
-<!-- ═══ DOWNLOAD MODAL (Case Studies only) ═══ -->
+ 
 <div id="res-modal" class="res-modal-bg" onclick="if(event.target===this)closeResModal()">
   <div class="res-modal">
     <button class="res-modal-close" onclick="closeResModal()">×</button>
@@ -175,7 +165,7 @@ main{flex:1;padding:0}
     </div>
   </div>
 </div>
-
+ 
 <footer class="footer">
   &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
   Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener">Energy Concepts</a>
@@ -183,21 +173,16 @@ main{flex:1;padding:0}
   &nbsp;|&nbsp;<a href="/privacy.html">Privacy Policy</a>
   &nbsp;|&nbsp;<a href="/terms.html">Terms of Service</a>
 </footer>
-
+ 
 <script>
 // ════════════════════════════════════════════════════════════════
 // RESOURCE LIST — ADD NEW ENTRIES HERE EVERY WEEK
 //
-// For BLOG POSTS:
-//   - Set type: 'Blog'
-//   - Set slug: the filename without .html, e.g. 'insights/ll97-guide-2026'
-//   - Leave fileId empty ('')
-//
-// For CASE STUDIES (PDF downloads):
-//   - Set type: 'Case Study'
-//   - Set fileId: your Google Drive File ID
-//   - Leave slug empty ('')
-//
+// type: 'Blog' or 'Case Study'
+// icon: 'clipboard' | 'chart-bar' | 'file-text' | 'building' |
+//       'calendar' | 'energy' | 'alert' | 'trending-up' | 'dollar' | 'search'
+// Blog  → set slug, leave fileId empty ''
+// Case Study → set fileId (Google Drive File ID), leave slug empty ''
 // ════════════════════════════════════════════════════════════════
 const RESOURCES = [
   {
@@ -207,8 +192,8 @@ const RESOURCES = [
     description: 'A practical overview of how to prepare for the first LL97 compliance period — what your building needs to do now to avoid penalties.',
     date: 'Jan 2026',
     readTime: '5 min read',
-    accent: '#123E6E',
-    slug: 'insights/ll97-compliance-strategies-2026',  // links to /insights/ll97-compliance-strategies-2026.html
+    icon: 'clipboard',
+    slug: 'insights/ll97-compliance-strategies-2026',
     fileId: ''
   },
   {
@@ -218,7 +203,7 @@ const RESOURCES = [
     description: 'A step-by-step look at the energy audit, capital plan, and operational changes that brought a Class A office into LL97 compliance ahead of 2030.',
     date: 'Feb 2026',
     readTime: '8 min read',
-    accent: '#166534',
+    icon: 'trending-up',
     slug: '',
     fileId: '1DoX7btcSCHslafvlh71r5vtZZqISpfzt'
   },
@@ -229,45 +214,71 @@ const RESOURCES = [
     description: 'Everything property managers need to know about LL84, LL87, and LL95: filing requirements, deadlines, common errors, and how to read your ENERGY STAR score.',
     date: 'Mar 2026',
     readTime: '12 min read',
-    accent: '#1D5F8C',
+    icon: 'chart-bar',
     slug: 'insights/nyc-energy-benchmarking-complete-guide',
     fileId: ''
   },
-  // ── ADD YOUR NEXT WEEKLY POST BELOW THIS LINE ──────────────────
+  // ── ADD NEW ENTRIES BELOW ──────────────────────────────────────
   // {
   //   id: 'your-unique-id',
-  //   type: 'Blog',               // 'Blog' or 'Case Study'
+  //   type: 'Blog',
   //   title: 'Your Title Here',
-  //   description: 'Short description shown on the card.',
+  //   description: 'Short description for the card.',
   //   date: 'May 2026',
   //   readTime: '6 min read',
-  //   accent: '#123E6E',          // card color — use any hex
-  //   slug: 'insights/your-slug', // for Blog only — filename without .html
-  //   fileId: ''                  // for Case Study only — Drive File ID
+  //   icon: 'clipboard',
+  //   slug: 'insights/your-slug',
+  //   fileId: ''
   // },
 ]
-
+ 
+// ── Icon library ─────────────────────────────────────────────────
+const ICONS = {
+  'clipboard':   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="14" y2="14"/></svg>`,
+  'chart-bar':   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg>`,
+  'file-text':   `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+  'building':    `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>`,
+  'calendar':    `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  'energy':      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  'alert':       `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  'trending-up': `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>`,
+  'dollar':      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+  'search':      `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+}
+ 
+// ── Color + label by type (automatic) ────────────────────────────
+const TYPE_THEME = {
+  'Blog':       { bg: '#123E6E', label: 'Insight' },
+  'Case Study': { bg: '#0F5132', label: 'Case Study' },
+}
+ 
 // ════════════════════════════════════════════════════════════════
-// NOTHING BELOW THIS LINE NEEDS TO CHANGE
+// ENGINE — nothing below needs to change
 // ════════════════════════════════════════════════════════════════
-
 let _resCurrentFilter = 'all'
 let _resPendingItem = null
 let userEmail = ''
 try { userEmail = sessionStorage.getItem('nycdb_email') || '' } catch(e) {}
-
+ 
 function _resEsc(s){
   return String(s == null ? '' : s).replace(/[<>&"']/g, c =>
     ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
 }
-function _resLighten(hex, pct){
-  try {
-    const n = parseInt(hex.slice(1), 16)
-    const r = (n>>16)+pct, g = ((n>>8)&0xff)+pct, b = (n&0xff)+pct
-    return '#'+[r,g,b].map(x=>Math.min(255,Math.max(0,x)).toString(16).padStart(2,'0')).join('')
-  } catch(e) { return hex }
+ 
+function _buildThumb(r){
+  const theme = TYPE_THEME[r.type] || TYPE_THEME['Blog']
+  const icon  = ICONS[r.icon] || ICONS['file-text']
+  return `<div class="res-thumb" style="background:${theme.bg}">
+    <div class="res-thumb-icon">${icon}</div>
+    <div class="res-thumb-label">${_resEsc(theme.label)}</div>
+    <div class="res-thumb-dots">
+      <span style="width:28px"></span>
+      <span style="width:18px"></span>
+      <span style="width:22px"></span>
+    </div>
+  </div>`
 }
-
+ 
 function renderResources(){
   const grid = document.getElementById('resources-grid')
   if (!grid) return
@@ -281,14 +292,6 @@ function renderResources(){
   grid.innerHTML = items.map(r => {
     const tagClass = r.type === 'Case Study' ? 'case' : 'blog'
     const tagLabel = r.type === 'Blog' ? 'Insight' : r.type
-    const accent = r.accent || '#123E6E'
-    const initials = r.title.split(' ').filter(w=>w.length>2).slice(0,2).map(w=>w[0]).join('').toUpperCase()
-    const thumb = r.thumbnail
-      ? `<img src="${_resEsc(r.thumbnail)}" alt="${_resEsc(r.title)}">`
-      : `<span style="font-size:46px;font-weight:700;opacity:.85;letter-spacing:-.02em">${initials}</span>`
-
-    // Blog posts → "Read Article" button linking to their own page
-    // Case studies → "Download PDF" button opening the modal
     const actionBtn = r.type === 'Blog'
       ? `<a href="/${_resEsc(r.slug)}.html" class="res-btn res-btn-read">
            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -298,9 +301,8 @@ function renderResources(){
            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
            Download PDF
          </button>`
-
     return `<div class="res-card">
-      <div class="res-thumb" style="background:linear-gradient(135deg,${accent},${_resLighten(accent,30)})">${thumb}</div>
+      ${_buildThumb(r)}
       <div class="res-body">
         <span class="res-tag ${tagClass}">${_resEsc(tagLabel)}</span>
         <h3 class="res-title">${_resEsc(r.title)}</h3>
@@ -311,14 +313,14 @@ function renderResources(){
     </div>`
   }).join('')
 }
-
+ 
 function filterResources(type, btn){
   _resCurrentFilter = type
   document.querySelectorAll('#res-filters .res-chip').forEach(c => c.classList.remove('active'))
   if (btn) btn.classList.add('active')
   renderResources()
 }
-
+ 
 function openResModal(resId){
   const item = RESOURCES.find(r => r.id === resId)
   if (!item) return
@@ -333,12 +335,12 @@ function openResModal(resId){
   if (emailEl && !emailEl.value && userEmail) emailEl.value = userEmail
   setTimeout(() => { const ne = document.getElementById('res-name'); if (ne && !ne.value) ne.focus() }, 80)
 }
-
+ 
 function closeResModal(){
   document.getElementById('res-modal').classList.remove('show')
   _resPendingItem = null
 }
-
+ 
 async function submitResource(e){
   e.preventDefault()
   if (!_resPendingItem) return
@@ -346,59 +348,44 @@ async function submitResource(e){
   const email = document.getElementById('res-email').value.trim()
   const role  = document.getElementById('res-role').value.trim()
   if (!name || !email) return
-
   const btn = document.getElementById('res-modal-submit')
   btn.disabled = true
   btn.textContent = 'Getting your PDF…'
-
   try {
-    // Call the Netlify Function — the real Drive URL never touches the browser source
     const res = await fetch('/.netlify/functions/get-resource', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        resourceId:    _resPendingItem.id,
+        resourceId: _resPendingItem.id,
         resourceTitle: _resPendingItem.title,
-        resourceType:  _resPendingItem.type,
-        name,
-        email,
-        role
+        resourceType: _resPendingItem.type,
+        name, email, role
       })
     })
-
     const data = await res.json()
-
     if (!res.ok || !data.url) {
       btn.disabled = false
       btn.textContent = 'Download PDF'
       alert('Something went wrong. Please try again.')
       return
     }
-
-    // Save email for convenience on next visit
     try { userEmail = email; sessionStorage.setItem('nycdb_email', email) } catch(err) {}
-
-    // Open the PDF
     window.open(data.url, '_blank', 'noopener')
-
-    // Show thank you state
     document.getElementById('res-modal-form').style.display = 'none'
     document.getElementById('res-modal-thanks').style.display = 'block'
     const tl = document.getElementById('res-thanks-link')
     if (tl) tl.href = data.url
-
   } catch(err) {
     btn.disabled = false
     btn.textContent = 'Download PDF'
     alert('Connection error. Please try again.')
   }
 }
-
+ 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('res-modal').classList.contains('show')) closeResModal()
 })
-
+ 
 renderResources()
 </script>
 </body>
-</html>
