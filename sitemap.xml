@@ -6,9 +6,27 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nycenergy.watch/insights.html</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://nycenergy.watch/insights</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nycenergy.watch/insights/ll97-article-321-prescriptive-compliance</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-01-14</lastmod>
+  </url>
+  <url>
+    <loc>https://nycenergy.watch/insights/ll97-hidden-risk-incorrect-gfa</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-03-11</lastmod>
+  </url>
+  <url>
+    <loc>https://nycenergy.watch/insights/ll97-chp-combined-heat-power</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-05-19</lastmod>
   </url>
   <url>
     <loc>https://nycenergy.watch/privacy.html</loc>
