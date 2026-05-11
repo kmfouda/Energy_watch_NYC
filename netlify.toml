@@ -17,6 +17,21 @@
   to = "/insights.html"
   status = 200
 
+[[redirects]]
+  from = "/insights/ll97-article-321-prescriptive-compliance"
+  to = "/insights/ll97-article-321-prescriptive-compliance.html"
+  status = 200
+
+[[redirects]]
+  from = "/insights/ll97-hidden-risk-incorrect-gfa"
+  to = "/insights/ll97-hidden-risk-incorrect-gfa.html"
+  status = 200
+
+[[redirects]]
+  from = "/insights/ll97-chp-combined-heat-power"
+  to = "/insights/ll97-chp-combined-heat-power.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
