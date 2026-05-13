@@ -1466,7 +1466,7 @@
     userRole=role
     sessionStorage.setItem('nycdb_email',email)
     // Log report unlock with role
-    try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+    try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
       action:'Unlocked Report',
       timestamp:new Date().toLocaleString('en-US'),
       email:userEmail,
@@ -1539,7 +1539,7 @@
 
   function printAndLog(){
     if(userEmail){
-      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Print',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
@@ -1554,7 +1554,7 @@
 
   function printOnePage(){
     if(userEmail){
-      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Print',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
@@ -1573,7 +1573,7 @@
 
   function seekHelp(){
     if(userEmail){
-      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Contact',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
@@ -1588,7 +1588,7 @@
 
   function contactExpert(){
     if(userEmail){
-      try{fetch(SHEET_URL,{method:'POST',body:JSON.stringify({
+      try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Contact',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
@@ -1752,16 +1752,15 @@
   function fmtBBL(b){return b&&b.length===10?`${b[0]}-${b.slice(1,6)}-${b.slice(6)}`:b||'—'}
   function fmtBIN(b){const s=String(b||'').trim();return s.length===7?`${s[0]}-${s.slice(1)}`:s||'—'}
 
-  const OD='https://data.cityofnewyork.us/resource'
   async function nycFetch(dataset,where,order,limit=50){
-    // Encode where clause but preserve % for LIKE wildcards
-    const whereEnc=encodeURIComponent(where).replace(/%25/g,'%25')
-    const orderEnc=encodeURIComponent(order)
-    const url=`${OD}/${dataset}?$where=${whereEnc}&$order=${orderEnc}&$limit=${limit}`
-    dbLog('info',`→ ${dataset} | ${where}`,url)
+    // Now calls /.netlify/functions/query-nyc-data instead of direct API
+    dbLog('info',`→ ${dataset} | ${where}`)
     try{
-      const _timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error(`Timeout: ${dataset}`)),20000))
-      const r=await Promise.race([fetch(url,{headers:{'Accept':'application/json'}}),_timeout])
+      const r=await fetch('/.netlify/functions/query-nyc-data',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({dataset,where,order,limit})
+      })
       if(!r.ok){
         dbLog('err',`✗ ${dataset} HTTP ${r.status}`)
         console.warn(dataset,r.status)
@@ -2689,16 +2688,15 @@
       return
     }
 
-    // No coords — geocode via Nominatim with a 10s timeout
+    // No coords — geocode via Netlify function (which calls Nominatim)
     try{
-      const addr = address + (borough ? ', ' + borough : '') + ', New York'
-      const _t = new Promise((_,rej)=>setTimeout(()=>rej(new Error('geo timeout')),10000))
-      const r = await Promise.race([
-        fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(addr)}&format=json&limit=1&countrycodes=us`,{headers:{'Accept-Language':'en'}}),
-        _t
-      ])
+      const r = await fetch('/.netlify/functions/geocode-address', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({address, borough})
+      })
       const j = await r.json()
-      if(j[0]) renderMapIframe(container, parseFloat(j[0].lat), parseFloat(j[0].lon), address)
+      if(r.ok && j.lat && j.lon) renderMapIframe(container, j.lat, j.lon, address)
       else container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable — coordinates not found</div>`
     } catch(e){
       container.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#9ca3af;font-size:13px">Map unavailable</div>`
