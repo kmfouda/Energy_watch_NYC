@@ -159,9 +159,14 @@ main{flex:1;padding:0}
     </div>
     <div id="res-modal-thanks" class="res-modal-thanks" style="display:none">
       <div class="check">✓</div>
-      <h3>Thank you!</h3>
-      <p>Your download should open in a new tab.<br>If it didn't, <a id="res-thanks-link" href="#" target="_blank" rel="noopener" style="color:#123E6E;font-weight:600">click here</a>.</p>
-      <button class="res-modal-submit" onclick="closeResModal()" style="width:100%">Close</button>
+      <h3>Your secure download link is ready</h3>
+      <p style="font-size:12px;color:#64748b;margin-bottom:14px">⏱️ This link expires in <strong>15 minutes</strong> and cannot be shared.</p>
+      <div style="background:#f0f4f8;border:1px solid #cbd5e0;border-radius:8px;padding:12px;margin-bottom:14px;word-break:break-all">
+        <a id="res-thanks-link" href="#" target="_blank" rel="noopener" style="color:#123E6E;font-weight:600;font-size:12px;text-decoration:none">Loading link...</a>
+      </div>
+      <button class="res-modal-submit" onclick="window.open(document.getElementById('res-thanks-link').href, '_blank', 'noopener')" style="width:100%;margin-bottom:10px">Open PDF in New Tab</button>
+      <button class="res-modal-submit" style="width:100%;background:#f0f4f8;color:#123E6E" onclick="copyToClipboard(document.getElementById('res-thanks-link').href)">Copy Link</button>
+      <button class="res-modal-submit" style="width:100%;background:#f7f9fc;color:#475569;margin-top:10px" onclick="closeResModal()">Close</button>
     </div>
   </div>
 </div>
@@ -370,11 +375,13 @@ async function submitResource(e){
       return
     }
     try { userEmail = email; sessionStorage.setItem('nycdb_email', email) } catch(err) {}
-    window.open(data.url, '_blank', 'noopener')
     document.getElementById('res-modal-form').style.display = 'none'
     document.getElementById('res-modal-thanks').style.display = 'block'
     const tl = document.getElementById('res-thanks-link')
-    if (tl) tl.href = data.url
+    if (tl) {
+      tl.href = data.url
+      tl.textContent = data.url
+    }
   } catch(err) {
     btn.disabled = false
     btn.textContent = 'Download PDF'
@@ -385,7 +392,15 @@ async function submitResource(e){
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.getElementById('res-modal').classList.contains('show')) closeResModal()
 })
- 
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Link copied to clipboard!')
+  }).catch(() => {
+    alert('Could not copy link')
+  })
+}
+
 renderResources()
 </script>
 </body>
