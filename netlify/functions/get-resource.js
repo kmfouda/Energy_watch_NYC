@@ -7,7 +7,7 @@
 // ── YOUR PDF LIBRARY ─────────────────────────────────────────────
 // Maps resource ID → filename in /pdfs/ folder
 const RESOURCES = {
-  'midtown-office-case': 'chp-vs-grid-transition.pdf',
+  'midtown-office-case': 'BofA_Tower-One_Bryant_Park-Case_Study-CHP_vs_Grid_Transition.pdf',
   // Add new ones below — one line per PDF
   // 'your-new-resource-id': 'filename.pdf',
 }
