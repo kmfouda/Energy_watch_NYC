@@ -4,7 +4,7 @@
 // Called from index.html instead of direct fetch to SHEET_URL
 // ─────────────────────────────────────────────────────────────────
 
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzocj0YSU4Fij8eTrcb7zg8Z4He4nqcoxGppOi1x3D-SfeP7KL2o6XvCPy5KY8cyn-R/exec'
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyR5HwnicNr5aFeeHNmNJas2KQGHHMLtwenYYzS7yS6ia-JXrd5r9VRLx4pILZ_UICt/exec'
 
 exports.handler = async function(event) {
   if (event.httpMethod !== 'POST') {
