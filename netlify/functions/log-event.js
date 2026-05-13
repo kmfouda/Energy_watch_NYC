@@ -28,6 +28,9 @@ exports.handler = async function(event) {
     }
   }
 
+  // Capture IP address from request headers
+  const ip = event.headers['client-ip'] || event.headers['x-forwarded-for']?.split(',')[0] || 'unknown'
+
   try {
     // Forward the exact same payload to Google Sheets
     const response = await fetch(SHEET_URL, {
@@ -36,6 +39,7 @@ exports.handler = async function(event) {
         action,
         sheet,
         timestamp: new Date().toISOString(),
+        ip,
         ...data
       })
     })

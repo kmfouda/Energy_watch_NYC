@@ -1541,6 +1541,7 @@
     if(userEmail){
       try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Print',
+        sheet:'Action Log',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
@@ -1556,6 +1557,7 @@
     if(userEmail){
       try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Print',
+        sheet:'Action Log',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
@@ -1590,6 +1592,7 @@
     if(userEmail){
       try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
         action:'Contact',
+        sheet:'Action Log',
         timestamp:new Date().toLocaleString('en-US'),
         email:userEmail,
         role:userRole,
