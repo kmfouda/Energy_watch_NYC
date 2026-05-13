@@ -1,6 +1,6 @@
 // netlify/functions/serve-pdf.js
 // ─────────────────────────────────────────────────────────────────
-// Validates signed token and redirects to Google Drive PDF
+// Validates signed token and redirects to local PDF file
 // No external dependencies required
 // ─────────────────────────────────────────────────────────────────
 
@@ -73,13 +73,13 @@ exports.handler = async function(event) {
     }
   }
 
-  // Token is valid — redirect to Google Drive
-  const driveUrl = `https://drive.google.com/file/d/${data.fileId}/view?usp=sharing`
+  // Token is valid — redirect to local PDF file
+  const pdfUrl = `/pdfs/${data.filename}`
 
   return {
     statusCode: 302,
     headers: {
-      'Location': driveUrl,
+      'Location': pdfUrl,
       'Cache-Control': 'no-store, no-cache, must-revalidate',
     },
     body: ''

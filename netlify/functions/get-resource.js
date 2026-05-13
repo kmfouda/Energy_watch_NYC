@@ -5,10 +5,11 @@
 // ─────────────────────────────────────────────────────────────────
 
 // ── YOUR PDF LIBRARY ─────────────────────────────────────────────
+// Maps resource ID → filename in /pdfs/ folder
 const RESOURCES = {
-  'midtown-office-case': '1YqDGaM3IJYI1N2xXwFtATDGiBOxYXmNK',
+  'midtown-office-case': 'chp-vs-grid-transition.pdf',
   // Add new ones below — one line per PDF
-  // 'your-new-resource-id': 'PASTE_DRIVE_FILE_ID_HERE',
+  // 'your-new-resource-id': 'filename.pdf',
 }
 
 // ── YOUR GOOGLE SHEET LOGGER URL ─────────────────────────────────
@@ -63,17 +64,17 @@ exports.handler = async function(event) {
     }
   }
 
-  const fileId = RESOURCES[resourceId]
-  if (!fileId) {
+  const filename = RESOURCES[resourceId]
+  if (!filename) {
     return {
       statusCode: 404,
       body: JSON.stringify({ error: 'Resource not found' })
     }
   }
 
-  // Build a signed token containing fileId + expiry
+  // Build a signed token containing filename + expiry
   const token = signToken({
-    fileId,
+    filename,
     resourceId,
     expires: Date.now() + TOKEN_TTL_MS
   })
