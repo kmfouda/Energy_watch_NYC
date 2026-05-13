@@ -13,7 +13,7 @@ const RESOURCES = {
 }
 
 // ── YOUR GOOGLE SHEET LOGGER URL ─────────────────────────────────
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzocj0YSU4Fij8eTrcb7zg8Z4He4nqcoxGppOi1x3D-SfeP7KL2o6XvCPy5KY8cyn-R/exec'
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyR5HwnicNr5aFeeHNmNJas2KQGHHMLtwenYYzS7yS6ia-JXrd5r9VRLx4pILZ_UICt/exec'
 
 // ── SECRET KEY — change this to any random string you like ───────
 // This signs the token so it cannot be forged
