@@ -28,8 +28,10 @@ exports.handler = async function(event) {
     }
   }
 
-  // Capture IP address from request headers
-  const ip = event.headers['client-ip'] || event.headers['x-forwarded-for']?.split(',')[0] || 'unknown'
+  // Capture IP address from request headers (Netlify provides this)
+  const xForwardedFor = event.headers['x-forwarded-for']
+  const clientIp = event.headers['client-ip']
+  const ip = xForwardedFor ? xForwardedFor.split(',')[0].trim() : (clientIp || 'unknown')
 
   try {
     // Forward the exact same payload to Google Sheets

@@ -88,7 +88,7 @@ exports.handler = async function(event) {
       method: 'POST',
       body: JSON.stringify({
         action:        'Resource Download',
-        sheet:         'Resource Downloads',
+        sheet:         'Activity Log',
         timestamp:     new Date().toISOString(),
         name,
         email,
