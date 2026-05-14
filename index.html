@@ -715,6 +715,34 @@
   }
   @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes scroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* ── CLIENTS CAROUSEL ── */
+  .clients-carousel-section{
+    padding:40px 24px;background:#fff;border-top:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt);
+  }
+  .clients-carousel-section .section-overline{text-align:center;color:#9ca3af;margin-bottom:32px}
+  .clients-carousel-container{
+    max-width:100%;overflow:hidden;
+  }
+  .clients-carousel{
+    display:flex;align-items:center;gap:48px;width:max-content;
+    animation:scroll 20s linear infinite;padding:20px 0;
+  }
+  .clients-carousel:hover{animation-play-state:paused}
+  .carousel-item{
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    width:140px;height:80px;filter:grayscale(60%);opacity:0.7;
+    transition:filter 0.3s,opacity 0.3s;
+  }
+  .carousel-item:hover{filter:grayscale(0%);opacity:1}
+  .carousel-item img{
+    max-width:90%;max-height:90%;object-fit:contain;
+  }
+  @media(max-width:768px){
+    .clients-carousel{gap:32px}
+    .carousel-item{width:110px;height:70px}
+  }
 
   /* ── Error State ── */
   .err{
@@ -1136,6 +1164,33 @@
   </div>
 </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ TRUSTED CLIENTS CAROUSEL ═══ -->
+      <section class="clients-carousel-section">
+        <div class="section-overline">Trusted by NYC's Leading Organizations</div>
+        <div class="clients-carousel-container">
+          <div class="clients-carousel">
+            <!-- Logos repeat twice for seamless loop -->
+            <div class="carousel-item"><img src="/logos/brp-companies.svg" alt="BRP Companies" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/gotham-organization.png" alt="Gotham Organization" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/green-cedar.png" alt="Green Cedar Management" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/lefrak.png" alt="LeFrak" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/bfc-partners.png" alt="BFC Partners" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/4c-foods.png" alt="4C Foods" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/coned.png" alt="ConEdison" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/bumch.png" alt="BUMCH Brooklyn United Methodist Church Home" loading="lazy"/></div>
+            <!-- Repeat for seamless scroll -->
+            <div class="carousel-item"><img src="/logos/brp-companies.svg" alt="BRP Companies" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/gotham-organization.png" alt="Gotham Organization" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/green-cedar.png" alt="Green Cedar Management" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/lefrak.png" alt="LeFrak" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/bfc-partners.png" alt="BFC Partners" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/4c-foods.png" alt="4C Foods" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/coned.png" alt="ConEdison" loading="lazy"/></div>
+            <div class="carousel-item"><img src="/logos/bumch.png" alt="BUMCH Brooklyn United Methodist Church Home" loading="lazy"/></div>
           </div>
         </div>
       </section>
