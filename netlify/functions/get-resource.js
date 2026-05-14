@@ -82,6 +82,11 @@ exports.handler = async function(event) {
   // Build the secure download URL
   const downloadUrl = `https://nycenergy.watch/api/serve-pdf?token=${token}`
 
+  // Capture IP address from request headers
+  const xForwardedFor = event.headers['x-forwarded-for']
+  const clientIp = event.headers['client-ip']
+  const ip = xForwardedFor ? xForwardedFor.split(',')[0].trim() : (clientIp || 'unknown')
+
   // Log to Google Sheet (fire and forget)
   try {
     fetch(SHEET_URL, {
@@ -90,6 +95,7 @@ exports.handler = async function(event) {
         action:        'Resource Download',
         sheet:         'Activity Log',
         timestamp:     new Date().toISOString(),
+        ip,
         name,
         email,
         role:          role || '',
