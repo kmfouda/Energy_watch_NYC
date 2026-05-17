@@ -139,27 +139,35 @@ main{flex:1;padding:0}
 </main>
  
 <div id="res-modal" class="res-modal-bg" onclick="if(event.target===this)closeResModal()">
-  <div class="res-modal" style="max-width:600px">
+  <div class="res-modal">
     <button class="res-modal-close" onclick="closeResModal()">×</button>
-
     <div id="res-modal-form">
       <h3 id="res-modal-title">Download Case Study</h3>
-      <p class="res-modal-sub">Get access to the full case study and join our mailing list for insights.</p>
-
-      <!-- BREVO IFRAME EMBED -->
-      <iframe id="brevoFrame" width="100%" height="305" src="https://ce96ac62.sibforms.com/serve/MUIFALKsjdDkWqWhyRTVvR_uRrtw-cBFNuVdU6qmRy-3chDZiWaLbO06Bb1Ir3w34q_52dWt_hm7RnwOQ94qhtPk0QZ18qgZmM4sDhhkSqyvKJvcLlXrhy58U0hZn2-mfBLLLugdtfJsiGTB884PEyYwkkasRYsHvAGgsCI8McP_IVhtrEg26ggwpx0KN-b_YeVcg7cz1__MBZf4gA==" frameborder="0" scrolling="auto" allowfullscreen style="display: block; margin: 20px 0; border-radius: 8px;"></iframe>
-
-      <!-- DOWNLOAD PDF BUTTON -->
-      <div style="margin-top: 16px;">
-        <p style="font-size:13px;color:#64748b;margin-bottom:12px;text-align:center">After filling the form above, click below to download your PDF:</p>
-        <button id="res-download-btn" class="res-modal-submit" style="width:100%" onclick="downloadCaseStudyPDF()">
-          Download PDF Now
-        </button>
+      <p class="res-modal-sub">Enter your details and the PDF will open in a new tab. We never share your information.</p>
+      <form onsubmit="submitResource(event)">
+        <label>Name</label>
+        <input type="text" id="res-name" required placeholder="Your name" autocomplete="name">
+        <label>Email</label>
+        <input type="email" id="res-email" required placeholder="you@company.com" autocomplete="email">
+        <label>Role / Company <span class="res-modal-opt">(optional)</span></label>
+        <input type="text" id="res-role" placeholder="e.g. Property Manager at ABC Realty">
+        <p class="res-modal-sub" style="margin-top: 16px; font-size: 12px; line-height: 1.5; color: #64748b;">By submitting this form, you agree to receive NYC building compliance updates from NYC Energy Watch. You can unsubscribe at any time.</p>
+        <div class="res-modal-actions">
+          <button type="button" class="res-modal-cancel" onclick="closeResModal()">Cancel</button>
+          <button type="submit" class="res-modal-submit" id="res-modal-submit">Download PDF</button>
+        </div>
+      </form>
+    </div>
+    <div id="res-modal-thanks" class="res-modal-thanks" style="display:none">
+      <div class="check">✓</div>
+      <h3>Your secure download link is ready</h3>
+      <p style="font-size:12px;color:#64748b;margin-bottom:14px">⏱️ This link expires in <strong>15 minutes</strong> and cannot be shared.</p>
+      <div style="background:#f0f4f8;border:1px solid #cbd5e0;border-radius:8px;padding:12px;margin-bottom:14px;word-break:break-all">
+        <a id="res-thanks-link" href="#" target="_blank" rel="noopener" style="color:#123E6E;font-weight:600;font-size:12px;text-decoration:none">Loading link...</a>
       </div>
-
-      <div class="res-modal-actions" style="margin-top:12px">
-        <button type="button" class="res-modal-cancel" onclick="closeResModal()">Close</button>
-      </div>
+      <button class="res-modal-submit" onclick="window.open(document.getElementById('res-thanks-link').href, '_blank', 'noopener')" style="width:100%;margin-bottom:10px">Open PDF in New Tab</button>
+      <button class="res-modal-submit" style="width:100%;background:#f0f4f8;color:#123E6E" onclick="copyToClipboard(document.getElementById('res-thanks-link').href)">Copy Link</button>
+      <button class="res-modal-submit" style="width:100%;background:#f7f9fc;color:#475569;margin-top:10px" onclick="closeResModal()">Close</button>
     </div>
   </div>
 </div>
@@ -325,8 +333,13 @@ function openResModal(resId){
   _resPendingItem = item
   document.getElementById('res-modal-title').textContent = 'Download: ' + item.title
   document.getElementById('res-modal-form').style.display = 'block'
+  document.getElementById('res-modal-thanks').style.display = 'none'
   document.getElementById('res-modal').classList.add('show')
-  setTimeout(() => { document.getElementById('brevoFrame').focus() }, 100)
+  const btn = document.getElementById('res-modal-submit')
+  if (btn) { btn.disabled = false; btn.textContent = 'Download PDF' }
+  const emailEl = document.getElementById('res-email')
+  if (emailEl && !emailEl.value && userEmail) emailEl.value = userEmail
+  setTimeout(() => { const ne = document.getElementById('res-name'); if (ne && !ne.value) ne.focus() }, 80)
 }
 
 function closeResModal(){
@@ -334,23 +347,16 @@ function closeResModal(){
   _resPendingItem = null
 }
 
-async function downloadCaseStudyPDF(){
-  if (!_resPendingItem) {
-    alert('No case study selected.')
-    return
-  }
-
-  // Get name and email from user (simple prompt approach)
-  const name = prompt('Enter your full name:')
-  if (!name) return
-
-  const email = prompt('Enter your email address:')
-  if (!email) return
-
-  const downloadBtn = document.getElementById('res-download-btn')
-  downloadBtn.disabled = true
-  downloadBtn.textContent = 'Getting your PDF…'
-
+async function submitResource(e){
+  e.preventDefault()
+  if (!_resPendingItem) return
+  const name  = document.getElementById('res-name').value.trim()
+  const email = document.getElementById('res-email').value.trim()
+  const role  = document.getElementById('res-role').value.trim()
+  if (!name || !email) return
+  const btn = document.getElementById('res-modal-submit')
+  btn.disabled = true
+  btn.textContent = 'Getting your PDF…'
   try {
     const res = await fetch('/.netlify/functions/get-resource', {
       method: 'POST',
@@ -359,36 +365,27 @@ async function downloadCaseStudyPDF(){
         resourceId: _resPendingItem.id,
         resourceTitle: _resPendingItem.title,
         resourceType: _resPendingItem.type,
-        name,
-        email,
-        role: ''
+        name, email, role
       })
     })
-
     const data = await res.json()
     if (!res.ok || !data.url) {
-      downloadBtn.disabled = false
-      downloadBtn.textContent = 'Download PDF Now'
+      btn.disabled = false
+      btn.textContent = 'Download PDF'
       alert('Something went wrong. Please try again.')
       return
     }
-
-    // Store email for future forms
     try { userEmail = email; sessionStorage.setItem('nycdb_email', email) } catch(err) {}
-
-    // Trigger PDF download
-    window.location.href = data.url
-
-    // Reset button and close modal after a short delay
-    setTimeout(() => {
-      closeResModal()
-      downloadBtn.disabled = false
-      downloadBtn.textContent = 'Download PDF Now'
-    }, 1000)
-
+    document.getElementById('res-modal-form').style.display = 'none'
+    document.getElementById('res-modal-thanks').style.display = 'block'
+    const tl = document.getElementById('res-thanks-link')
+    if (tl) {
+      tl.href = data.url
+      tl.textContent = data.url
+    }
   } catch(err) {
-    downloadBtn.disabled = false
-    downloadBtn.textContent = 'Download PDF Now'
+    btn.disabled = false
+    btn.textContent = 'Download PDF'
     alert('Connection error. Please try again.')
   }
 }

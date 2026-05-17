@@ -772,6 +772,27 @@
   }
   .print-btn:hover{background:var(--navy-dk)}
 
+  /* ── Brevo Newsletter Modal ── */
+  .brevo-modal-bg{
+    position:fixed;inset:0;background:rgba(13,31,51,.55);z-index:9999;
+    display:none;align-items:center;justify-content:center;padding:20px;
+    animation:fadeIn .15s;
+  }
+  .brevo-modal-bg.show{display:flex}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .brevo-modal-content{
+    background:#fff;border-radius:14px;max-width:560px;width:100%;
+    padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative;
+    animation:slideUp .3s ease;
+  }
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .brevo-modal-close{
+    position:absolute;top:14px;right:14px;background:transparent;border:none;
+    color:var(--faint);cursor:pointer;font-size:28px;line-height:1;
+    padding:4px 10px;font-family:inherit;
+  }
+  .brevo-modal-close:hover{color:var(--text)}
+
   /* ── Print Media ── */
   @media print{
     @page{margin:15mm 15mm 20mm 15mm}
@@ -1257,6 +1278,14 @@
 
   </main>
 
+  <!-- BREVO NEWSLETTER MODAL -->
+  <div id="brevoModal" class="brevo-modal-bg" onclick="if(event.target===this)closeBrevoModal()">
+    <div class="brevo-modal-content">
+      <button class="brevo-modal-close" onclick="closeBrevoModal()">×</button>
+      <iframe id="brevoNewsletterFrame" width="100%" height="305" src="https://ce96ac62.sibforms.com/serve/MUIFAIC6HmUobSGiRpAUCaqPHzL03WzCi6mDFvbxeLRCOFcS6-ilxKuzqddsne083sU3vjTs-o0HmPojRmwEIkZA7VCCNm82ki57LowG1GyIW_u-rd-AAu1YHdEC08ddJbXgW8oojGDvxlZTaJSPYAyo_jVfvtjhPIQk6Mg_cawN1-Ksh85Y8df9p_tEvkz3Sg_WJ6BM4_A0Ya4bgA==" frameborder="0" scrolling="auto" allowfullscreen style="display: block; border-radius: 8px; border: none;"></iframe>
+    </div>
+  </div>
+
   <footer class="footer footer-v2" id="site-footer">
     <div class="footer-grid">
       <div class="footer-brand">
@@ -1296,6 +1325,7 @@
           <li><a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn
           </a></li>
+          <li><a href="#" onclick="event.preventDefault(); openBrevoModal()" style="cursor:pointer">Subscribe</a></li>
         </ul>
       </div>
     </div>
@@ -4288,6 +4318,35 @@
     const el=document.getElementById('sp-use-rows')
     if(el)el.innerHTML=rows
   })()
+
+  // ────────────────────────────────────────────────────────────────
+  // BREVO NEWSLETTER MODAL
+  // ────────────────────────────────────────────────────────────────
+  function openBrevoModal(){
+    const modal = document.getElementById('brevoModal')
+    if (modal) {
+      modal.classList.add('show')
+      document.body.style.overflow = 'hidden'
+    }
+  }
+
+  function closeBrevoModal(){
+    const modal = document.getElementById('brevoModal')
+    if (modal) {
+      modal.classList.remove('show')
+      document.body.style.overflow = 'auto'
+    }
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('brevoModal')
+      if (modal && modal.classList.contains('show')) {
+        closeBrevoModal()
+      }
+    }
+  })
 
   </script>
   </body>
