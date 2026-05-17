@@ -87,24 +87,35 @@ exports.handler = async function(event) {
   const clientIp = event.headers['client-ip']
   const ip = xForwardedFor ? xForwardedFor.split(',')[0].trim() : (clientIp || 'unknown')
 
-  // Log to Google Sheet (fire and forget)
+  // Log to Google Sheet
+  const logPayload = {
+    action:        'Resource Download',
+    sheet:         'Activity Log',
+    timestamp:     new Date().toISOString(),
+    ip,
+    name,
+    email,
+    role:          role || '',
+    resourceId,
+    resourceTitle: resourceTitle || '',
+    resourceType:  resourceType  || '',
+  }
+
   try {
     fetch(SHEET_URL, {
       method: 'POST',
-      body: JSON.stringify({
-        action:        'Resource Download',
-        sheet:         'Activity Log',
-        timestamp:     new Date().toISOString(),
-        ip,
-        name,
-        email,
-        role:          role || '',
-        resourceId,
-        resourceTitle: resourceTitle || '',
-        resourceType:  resourceType  || '',
-      })
-    }).catch(() => {})
-  } catch (e) {}
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(logPayload)
+    })
+    .then(response => {
+      console.log('Sheet logging response:', response.status)
+    })
+    .catch(err => {
+      console.error('Sheet logging error:', err)
+    })
+  } catch (e) {
+    console.error('Sheet logging exception:', e)
+  }
 
   return {
     statusCode: 200,
