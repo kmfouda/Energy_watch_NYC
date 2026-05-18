@@ -5,7 +5,7 @@
 // Updated: May 18, 2026 - v2 with new Apps Script logging
 // ─────────────────────────────────────────────────────────────────
 
-const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw8hgHX0TXQZoevvGEgO8ZKDGPn4etrpt-Xbso8xVh_YXYr--Q4s5fqPzliL1yqA3Ggkg/exec'
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzcEobYSAqd4ZpEhK7KLp45JlutwN-jIriQ3CiirtiosIkF1sByopXDo9zsA0CzilP2kA/exec'
 
 exports.handler = async function(event) {
   if (event.httpMethod !== 'POST') {
