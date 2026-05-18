@@ -2,6 +2,7 @@
 // ─────────────────────────────────────────────────────────────────
 // Gated PDF download — generates a signed expiring token
 // No external dependencies required
+// Updated: May 18, 2026 - v2 with new Apps Script logging
 // ─────────────────────────────────────────────────────────────────
 
 // ── YOUR PDF LIBRARY ─────────────────────────────────────────────

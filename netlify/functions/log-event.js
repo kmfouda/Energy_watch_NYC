@@ -2,6 +2,7 @@
 // ─────────────────────────────────────────────────────────────────
 // Log events to Google Sheets (hides the Apps Script URL from browser)
 // Called from index.html instead of direct fetch to SHEET_URL
+// Updated: May 18, 2026 - v2 with new Apps Script logging
 // ─────────────────────────────────────────────────────────────────
 
 const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw8hgHX0TXQZoevvGEgO8ZKDGPn4etrpt-Xbso8xVh_YXYr--Q4s5fqPzliL1yqA3Ggkg/exec'
