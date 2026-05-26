@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0F1820;--surface:#1A2433;--s2:#253847;--s3:#2B4455;
+  --bg:#123E6E;--surface:#1a3a66;--s2:#1d4675;--s3:#20517e;
   --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
   --text:#E2EAF6;--muted:#6B8BAF;--dim:#2D4560;
   --accent:#38BEFF;--green:#2ECC8A;--orange:#f07820;--red:#d63010;
@@ -22,8 +22,10 @@ html,body{height:100%;margin:0;padding:0}body{display:flex;flex-direction:column
 
 /* ── Topbar ── */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);z-index:20}
-.logo{font-size:12px;font-weight:700;letter-spacing:0.07em;color:var(--accent);text-transform:uppercase;font-family:var(--mono)}
+.logo{font-size:12px;display:none;font-weight:700;letter-spacing:0.07em;color:var(--accent);text-transform:uppercase;font-family:var(--mono)}
 .topbar-title{font-size:13px;font-weight:500;color:var(--text);margin-left:16px;padding-left:16px;border-left:1px solid var(--border)}
+.topbar-disclaimer{font-size:9px;color:rgba(255,255,255,0.6);font-weight:400;font-family:var(--mono);margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2);line-height:1.4;max-width:400px}
+
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--border);font-size:11px;color:var(--muted);font-family:var(--mono)}
 .pill .dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 5px var(--green)}
 
@@ -172,7 +174,8 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;positio
   <div class="topbar">
     <div style="display:flex;align-items:center">
       <span class="logo">NYCenergy.watch</span>
-      <span class="topbar-title">Building Energy Intensity &mdash; LL84 2024</span>
+      <span class="topbar-title">NYC Energy Map - EUI: Energy Use Intensity 2024</span>
+    <span class="topbar-disclaimer">NYC Benchmarking CY2024 data reflects 29,000 of 39,000 filed buildings • Duplicates removed • Buildings &lt;10,000 sqft excluded</span>
     </div>
     <span class="pill"><span class="dot"></span>32,000+ buildings &middot; 237 ZIP codes</span>
   </div>
