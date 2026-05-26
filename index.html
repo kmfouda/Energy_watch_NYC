@@ -1029,6 +1029,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>
         </a>
         <a href="/insights.html" class="nav-cta">Insights</a>
+        <a href="/nycenergymap.html" class="nav-cta">Energy Map</a>
       </div>
     </div>
   </header>
@@ -1331,26 +1332,7 @@
           </div>
           <div class="heatmap-feature-visual">
             <div class="heatmap-preview-box">
-              <svg width="100%" height="100%" viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 8px 16px rgba(18,62,110,.12))">
-                <defs>
-                  <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" style="stop-color:#2ECC8A;stop-opacity:1" />
-                    <stop offset="50%" style="stop-color:#38BEFF;stop-opacity:1" />
-                    <stop offset="100%" style="stop-color:#f07820;stop-opacity:1" />
-                  </linearGradient>
-                </defs>
-                <rect width="280" height="220" fill="#F7F9FC" rx="8"/>
-                <!-- Simplified NYC map outline -->
-                <g fill="url(#heatGrad)" opacity="0.8">
-                  <circle cx="70" cy="60" r="22" fill="#2ECC8A"/>
-                  <circle cx="140" cy="90" r="26" fill="#38BEFF"/>
-                  <circle cx="200" cy="80" r="20" fill="#f07820"/>
-                  <circle cx="110" cy="140" r="24" fill="#38BEFF"/>
-                  <circle cx="170" cy="150" r="18" fill="#f07820"/>
-                  <circle cx="80" cy="180" r="20" fill="#2ECC8A"/>
-                </g>
-                <text x="140" y="210" font-size="11" font-family="Arial" fill="#4A6278" text-anchor="middle">NYC Energy Intensity Map</text>
-              </svg>
+              <img src="/heatmap-preview.png" alt="NYC Energy Intensity Heatmap" style="width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 8px 16px rgba(18,62,110,.12)"/>
             </div>
           </div>
         </div>
@@ -4369,86 +4351,4 @@
           <!-- View toggle tabs -->
           <div style="display:flex;gap:0;background:#f3f4f6;border-radius:10px;padding:3px;flex-shrink:0">
             <button id="sp-tab-penalty" onclick="setSpView('penalty')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;background:#fff;color:#123E6E;box-shadow:0 1px 3px rgba(0,0,0,.12)">📊 LL97 Penalties</button>
-            <button id="sp-tab-cost" onclick="setSpView('cost')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;background:transparent;color:#6b7280;box-shadow:none">Energy Costs</button>
-          </div>
-          <!-- Penalty view -->
-          <div id="sp-view-penalty" style="display:flex;flex-direction:column;gap:16px">
-            <div>
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
-              <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
-            </div>
-            <div style="min-height:260px">
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
-              <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
-            </div>
-          </div>
-          <!-- Energy Cost view -->
-          <div id="sp-view-cost" style="display:none;flex-direction:column;gap:12px">
-            <div>
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Cost by Compliance Period</div>
-              <div id="sp-cost-table"></div>
-            </div>
-            <div style="min-height:240px">
-              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Annual Cost Breakdown (Utility vs. Penalty)</div>
-              <div style="position:relative;height:250px"><canvas id="sp-cost-chart"></canvas></div>
-            </div>
-            <div id="sp-rate-note" style="font-size:10px;color:#9ca3af;line-height:1.65;border-top:1px solid #e5e7eb;padding-top:10px">
-              Rates: Electricity $0.26/kWh &nbsp;·&nbsp; Natural Gas $1.00/therm &nbsp;·&nbsp; Fuel Oil #2 &amp; #4 $1.65/gal &nbsp;·&nbsp; Steam $35.00/Mlb
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-  // Build use rows after DOM ready (needs _SP_LL97 to be defined)
-  ;(function(){
-    const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
-    const rows=[1,2,3].map(n=>`
-      <div style="display:flex;flex-direction:column;gap:4px">
-        <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
-        <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
-          <option value="">— Select property type —</option>${opts}
-        </select>
-        <div style="display:flex;align-items:center;gap:6px">
-          <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA sq.ft." oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
-          <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
-        </div>
-      </div>`).join('')
-    const el=document.getElementById('sp-use-rows')
-    if(el)el.innerHTML=rows
-  })()
-
-  // ────────────────────────────────────────────────────────────────
-  // BREVO NEWSLETTER MODAL
-  // ────────────────────────────────────────────────────────────────
-  function openBrevoModal(){
-    const modal = document.getElementById('brevoModal')
-    if (modal) {
-      modal.classList.add('show')
-      document.body.style.overflow = 'hidden'
-    }
-  }
-
-  function closeBrevoModal(){
-    const modal = document.getElementById('brevoModal')
-    if (modal) {
-      modal.classList.remove('show')
-      document.body.style.overflow = 'auto'
-    }
-  }
-
-  // Close modal on Escape key
-  document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-      const modal = document.getElementById('brevoModal')
-      if (modal && modal.classList.contains('show')) {
-        closeBrevoModal()
-      }
-    }
-  })
-
-  </script>
-  </body>
-  </html>
+            <button id="sp-tab-cost" onclick="setSpView('cost')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inh

@@ -9,7 +9,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#123E6E;--surface:#1a3a66;--s2:#1d4675;--s3:#20517e;
+  --bg:#1a4d8f;--surface:#1f5aa6;--s2:#2361b3;--s3:#2768c0;
   --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
   --text:#E2EAF6;--muted:#6B8BAF;--dim:#2D4560;
   --accent:#38BEFF;--green:#2ECC8A;--orange:#f07820;--red:#d63010;
@@ -22,7 +22,7 @@ html,body{height:100%;margin:0;padding:0}body{display:flex;flex-direction:column
 
 /* ── Topbar ── */
 .topbar{display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--border);background:var(--surface);z-index:20}
-.logo{font-size:12px;display:none;font-weight:700;letter-spacing:0.07em;color:var(--accent);text-transform:uppercase;font-family:var(--mono)}
+.logo{font-size:12px;font-weight:700;letter-spacing:0.07em;color:var(--accent);text-transform:uppercase;font-family:var(--mono)}
 .topbar-title{font-size:13px;font-weight:500;color:var(--text);margin-left:16px;padding-left:16px;border-left:1px solid var(--border)}
 .topbar-disclaimer{font-size:9px;color:rgba(255,255,255,0.6);font-weight:400;font-family:var(--mono);margin-left:24px;padding-left:24px;border-left:1px solid rgba(255,255,255,0.2);line-height:1.4;max-width:400px}
 
@@ -124,7 +124,7 @@ html,body{height:100%;margin:0;padding:0}body{display:flex;flex-direction:column
 .footer{padding:10px 18px;font-size:10px;color:var(--dim);border-top:1px solid var(--border);line-height:1.6;flex-shrink:0}
 
 /* ── Insights-style Header ── */
-header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;position:sticky;top:0;z-index:99}
+header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;position:sticky;top:0;z-index:99;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .header-inner{display:flex;align-items:center;gap:16px;max-width:1100px;margin:0 auto}
 .logo{flex:0 0 auto}
 .logo img{height:60px;width:auto;display:block}
@@ -142,7 +142,7 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;positio
 .heatmap-container{flex:1;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden}
 
 /* ── Insights-style Footer ── */
-.footer{background:#fff;border-top:1px solid #CBD5E0;padding:16px 24px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.7}
+.footer{background:#fff;border-top:1px solid #CBD5E0;padding:16px 24px;text-align:center;font-size:11px;color:#9ca3af;line-height:1.7;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .footer a{color:#1D5F8C;text-decoration:underline}
 
 </style>
@@ -173,7 +173,7 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;positio
   <!-- Topbar -->
   <div class="topbar">
     <div style="display:flex;align-items:center">
-      <span class="logo">NYCenergy.watch</span>
+      <span class="logo" style="display:none">NYCenergy.watch</span>
       <span class="topbar-title">NYC Energy Map - EUI: Energy Use Intensity 2024</span>
     <span class="topbar-disclaimer">NYC Benchmarking CY2024 data reflects 29,000 of 39,000 filed buildings • Duplicates removed • Buildings &lt;10,000 sqft excluded</span>
     </div>
