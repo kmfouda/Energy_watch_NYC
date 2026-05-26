@@ -448,6 +448,53 @@
   .solution-card.green .solution-cta{background:#0F7A4D}
   .solution-card.green .solution-cta:hover{background:#0A5C3A}
 
+  /* ── HEATMAP FEATURE ── */
+  .heatmap-feature{background:#fff;padding:56px 24px}
+  .heatmap-feature-inner{
+    max-width:1200px;margin:0 auto;
+    display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;
+  }
+  @media(max-width:900px){
+    .heatmap-feature-inner{grid-template-columns:1fr;gap:32px}
+  }
+  .heatmap-feature-content{padding-right:24px}
+  @media(max-width:900px){.heatmap-feature-content{padding-right:0}}
+  .heatmap-feature-title{
+    font-size:28px;font-weight:700;color:var(--text);
+    margin:12px 0 16px;line-height:1.25;letter-spacing:-.01em;
+  }
+  @media(max-width:640px){.heatmap-feature-title{font-size:22px}}
+  .heatmap-feature-desc{
+    font-size:15px;color:var(--muted);line-height:1.65;
+    margin-bottom:24px;
+  }
+  .heatmap-feature-benefits{
+    display:flex;flex-direction:column;gap:14px;margin-bottom:28px;
+  }
+  .benefit-item{
+    display:flex;align-items:center;gap:12px;
+    font-size:14px;color:var(--text);font-weight:500;
+  }
+  .benefit-item svg{color:var(--navy);flex-shrink:0}
+  .heatmap-feature-cta{
+    display:inline-flex;align-items:center;gap:10px;
+    padding:12px 28px;background:var(--navy);color:#fff;
+    border:none;border-radius:var(--radius);font-family:inherit;
+    font-size:14px;font-weight:600;cursor:pointer;
+    text-decoration:none;transition:background .15s,transform .15s;
+    box-shadow:var(--shadow);
+  }
+  .heatmap-feature-cta:hover{
+    background:var(--navy-dk);transform:translateY(-2px);
+    box-shadow:0 4px 12px rgba(18,62,110,.2);
+  }
+  .heatmap-preview-box{
+    background:#F7F9FC;border-radius:12px;
+    border:1px solid var(--border-lt);padding:20px;
+    display:flex;align-items:center;justify-content:center;
+    min-height:280px;
+  }
+
   /* ── FINAL CTA ── */
   .cta-final{
     position:relative;overflow:hidden;
@@ -958,6 +1005,7 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#features" class="nav-link" onclick="event.preventDefault();goToSection('features')">Features</a>
         <a href="#how" class="nav-link" onclick="event.preventDefault();goToSection('how')">How It Works</a>
+        <a href="/nycmap.html" class="nav-link">Energy Heatmap</a>
         <a href="#about" class="nav-link" onclick="event.preventDefault();goToSection('about')">Get Help</a>
       </nav>
       <div class="header-search" role="search" aria-label="Search a building">
@@ -1251,6 +1299,59 @@
               Partner With Us
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══ ENERGY HEATMAP FEATURE ═══ -->
+      <section class="heatmap-feature">
+        <div class="heatmap-feature-inner">
+          <div class="heatmap-feature-content">
+            <div class="section-overline" style="color:var(--navy)">Interactive Map Analysis</div>
+            <h2 class="heatmap-feature-title">Explore NYC Building Energy by Neighborhood</h2>
+            <p class="heatmap-feature-desc">Visualize energy intensity patterns across all five boroughs. Identify high-performance buildings, compare neighborhoods, and spot energy trends in real time using NYC LL84 data.</p>
+            <div class="heatmap-feature-benefits">
+              <div class="benefit-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                <span>Filter by borough &amp; zip code</span>
+              </div>
+              <div class="benefit-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><path d="M12 8v8M8 12h8"/></svg>
+                <span>Compare energy metrics &amp; performance</span>
+              </div>
+              <div class="benefit-item">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/></svg>
+                <span>Powered by official NYC DOB data</span>
+              </div>
+            </div>
+            <a href="/nycmap.html" class="heatmap-feature-cta">
+              Explore the Energy Heatmap
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+          <div class="heatmap-feature-visual">
+            <div class="heatmap-preview-box">
+              <svg width="100%" height="100%" viewBox="0 0 280 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter:drop-shadow(0 8px 16px rgba(18,62,110,.12))">
+                <defs>
+                  <linearGradient id="heatGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:#2ECC8A;stop-opacity:1" />
+                    <stop offset="50%" style="stop-color:#38BEFF;stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:#f07820;stop-opacity:1" />
+                  </linearGradient>
+                </defs>
+                <rect width="280" height="220" fill="#F7F9FC" rx="8"/>
+                <!-- Simplified NYC map outline -->
+                <g fill="url(#heatGrad)" opacity="0.8">
+                  <circle cx="70" cy="60" r="22" fill="#2ECC8A"/>
+                  <circle cx="140" cy="90" r="26" fill="#38BEFF"/>
+                  <circle cx="200" cy="80" r="20" fill="#f07820"/>
+                  <circle cx="110" cy="140" r="24" fill="#38BEFF"/>
+                  <circle cx="170" cy="150" r="18" fill="#f07820"/>
+                  <circle cx="80" cy="180" r="20" fill="#2ECC8A"/>
+                </g>
+                <text x="140" y="210" font-size="11" font-family="Arial" fill="#4A6278" text-anchor="middle">NYC Energy Intensity Map</text>
+              </svg>
+            </div>
           </div>
         </div>
       </section>
