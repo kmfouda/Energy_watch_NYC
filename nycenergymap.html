@@ -643,4 +643,131 @@ document.querySelectorAll('.nav-btn').forEach(btn=>{
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
             <circle cx="12" cy="9" r="2.5"/>
           </svg>
-          
+          <p>Click any ZIP code on the map<br>to see full energy profile</p>
+        </div>`;
+    }
+    updateStats();
+    updateRankings();
+    renderMap();
+  });
+});
+
+document.querySelectorAll('.mtbtn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.mtbtn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    mode = this.dataset.mode;
+    updateLegend();
+    d3.selectAll('.zip-path').attr('fill',f=>getFill(DATA[f.properties.ZIPCODE]));
+  });
+});
+
+// ── ZIP Search Handler ────────────────────────────────────────────────────────
+const zipSearch = document.getElementById('zip-search');
+const searchDropdown = document.getElementById('search-dropdown');
+const searchError = document.getElementById('search-error');
+
+function buildZipIndex(){
+  const idx = [];
+  Object.entries(DATA).forEach(([z,d])=>{
+    idx.push({
+      zip: z,
+      borough: d.borough||'',
+      neighborhood: d.neighborhood||'',
+      display: `${z} ${d.borough||''}`
+    });
+  });
+  return idx.sort((a,b)=>a.zip.localeCompare(b.zip));
+}
+
+const ZIP_INDEX = buildZipIndex();
+
+zipSearch.addEventListener('input',function(){
+  const query = this.value.trim();
+  searchError.style.display = 'none';
+
+  if(!query){
+    searchDropdown.classList.remove('show');
+    return;
+  }
+
+  const matches = ZIP_INDEX.filter(item=>item.zip.startsWith(query));
+
+  if(matches.length===0){
+    searchDropdown.classList.remove('show');
+    return;
+  }
+
+  searchDropdown.innerHTML = matches.slice(0,10).map(item=>`
+    <div class="search-option" onclick="selectZipFromSearch('${item.zip}')">
+      <div class="search-option-zip">${item.zip}</div>
+      <div class="search-option-borough">${item.borough}</div>
+    </div>
+  `).join('');
+
+  searchDropdown.classList.add('show');
+});
+
+zipSearch.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const query = this.value.trim();
+    if(!query) return;
+
+    if(DATA[query]){
+      selectZipFromSearch(query);
+    } else {
+      searchError.textContent = 'Invalid ZIP code';
+      searchError.style.display = 'block';
+      searchDropdown.classList.remove('show');
+    }
+  } else if(e.key==='Escape'){
+    searchDropdown.classList.remove('show');
+  }
+});
+
+function selectZipFromSearch(z){
+  zipSearch.value = '';
+  searchDropdown.classList.remove('show');
+  searchError.style.display = 'none';
+
+  if(!DATA[z]){
+    searchError.textContent = 'Invalid ZIP code';
+    searchError.style.display = 'block';
+    return;
+  }
+
+  selZip = z;
+  updateInspector();
+  updateRankings();
+
+  // Scroll to top and highlight
+  document.querySelector('.side-scroll').scrollTop = 0;
+}
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('#zip-search')&&!e.target.closest('.search-dropdown')){
+    searchDropdown.classList.remove('show');
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+updateStats();
+updateLegend();
+updateRankings();
+renderMap();
+window.addEventListener('resize', renderMap);
+</script>
+
+</div><!-- /heatmap-container -->
+
+<footer class="footer">
+  &copy; 2026 NYCenergy.watch. Live data from NYC DOB. Not for legal use. &nbsp;|&nbsp;
+  Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener">Energy Concepts</a>
+  &nbsp;|&nbsp;<a href="/">Dashboard</a>
+  &nbsp;|&nbsp;<a href="/privacy.html">Privacy Policy</a>
+  &nbsp;|&nbsp;<a href="/terms.html">Terms of Service</a>
+</footer>
+
+</body>
+</html>
