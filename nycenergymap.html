@@ -191,7 +191,7 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;positio
       <span class="topbar-title">NYC Energy Map - EUI: Energy Use Intensity 2024</span>
     <span class="topbar-disclaimer">NYC Benchmarking CY2024 data reflects 43,996 of 55,274 filed buildings • Duplicates removed • Buildings &lt;10,000 sqft excluded</span>
     </div>
-    <span class="pill"><span class="dot"></span>32,000+ buildings &middot; 237 ZIP codes</span>
+    <span class="pill"><span class="dot"></span>43,000+ buildings &middot; 237 ZIP codes</span>
   </div>
 
   <!-- Borough Nav -->
@@ -727,22 +727,26 @@ zipSearch.addEventListener('keydown',function(e){
 });
 
 function selectZipFromSearch(z){
-  zipSearch.value = '';
-  searchDropdown.classList.remove('show');
-  searchError.style.display = 'none';
-
   if(!DATA[z]){
     searchError.textContent = 'Invalid ZIP code';
     searchError.style.display = 'block';
+    searchDropdown.classList.remove('show');
     return;
   }
 
   selZip = z;
-  updateInspector();
-  updateRankings();
+  zipSearch.value = '';
+  searchDropdown.classList.remove('show');
+  searchError.style.display = 'none';
 
-  // Scroll to top and highlight
-  document.querySelector('.side-scroll').scrollTop = 0;
+  // Trigger the same update as clicking on map
+  updateStats();
+  updateLegend();
+  updateRankings();
+  renderMap();
+
+  // Scroll to top
+  setTimeout(()=>document.querySelector('.side-scroll').scrollTop = 0, 50);
 }
 
 document.addEventListener('click',function(e){
