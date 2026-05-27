@@ -4351,4 +4351,86 @@
           <!-- View toggle tabs -->
           <div style="display:flex;gap:0;background:#f3f4f6;border-radius:10px;padding:3px;flex-shrink:0">
             <button id="sp-tab-penalty" onclick="setSpView('penalty')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s;background:#fff;color:#123E6E;box-shadow:0 1px 3px rgba(0,0,0,.12)">📊 LL97 Penalties</button>
-            <button id="sp-tab-cost" onclick="setSpView('cost')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inh
+            <button id="sp-tab-cost" onclick="setSpView('cost')" style="flex:1;padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;background:transparent;color:#6b7280;box-shadow:none">Energy Costs</button>
+          </div>
+          <!-- Penalty view -->
+          <div id="sp-view-penalty" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Penalty by Compliance Period</div>
+              <div id="sp-period-cards" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
+            </div>
+            <div style="min-height:260px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Building Emissions vs. Threshold</div>
+              <div style="position:relative;height:280px"><canvas id="sp-chart"></canvas></div>
+            </div>
+          </div>
+          <!-- Energy Cost view -->
+          <div id="sp-view-cost" style="display:none;flex-direction:column;gap:12px">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Estimated Cost by Compliance Period</div>
+              <div id="sp-cost-table"></div>
+            </div>
+            <div style="min-height:240px">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6b7280;margin-bottom:10px">Annual Cost Breakdown (Utility vs. Penalty)</div>
+              <div style="position:relative;height:250px"><canvas id="sp-cost-chart"></canvas></div>
+            </div>
+            <div id="sp-rate-note" style="font-size:10px;color:#9ca3af;line-height:1.65;border-top:1px solid #e5e7eb;padding-top:10px">
+              Rates: Electricity $0.26/kWh &nbsp;·&nbsp; Natural Gas $1.00/therm &nbsp;·&nbsp; Fuel Oil #2 &amp; #4 $1.65/gal &nbsp;·&nbsp; Steam $35.00/Mlb
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  // Build use rows after DOM ready (needs _SP_LL97 to be defined)
+  ;(function(){
+    const opts=Object.keys(_SP_LL97).sort().map(k=>`<option value="${k}">${k}</option>`).join('')
+    const rows=[1,2,3].map(n=>`
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <span style="font-size:10px;font-weight:600;color:#6b7280">Use ${n}</span>
+        <select id="sp-use${n}-type" onchange="updateScenario()" style="padding:7px 8px;border:1px solid #d1d5db;border-radius:8px;font-size:12px;font-family:inherit;background:#fff;color:#374151;width:100%">
+          <option value="">— Select property type —</option>${opts}
+        </select>
+        <div style="display:flex;align-items:center;gap:6px">
+          <input id="sp-use${n}-gfa" type="number" min="0" step="500" placeholder="GFA sq.ft." oninput="updateScenario()" style="flex:1;padding:7px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;font-family:inherit;background:#fff">
+          <span style="font-size:11px;color:#9ca3af;white-space:nowrap">sq.ft.</span>
+        </div>
+      </div>`).join('')
+    const el=document.getElementById('sp-use-rows')
+    if(el)el.innerHTML=rows
+  })()
+
+  // ────────────────────────────────────────────────────────────────
+  // BREVO NEWSLETTER MODAL
+  // ────────────────────────────────────────────────────────────────
+  function openBrevoModal(){
+    const modal = document.getElementById('brevoModal')
+    if (modal) {
+      modal.classList.add('show')
+      document.body.style.overflow = 'hidden'
+    }
+  }
+
+  function closeBrevoModal(){
+    const modal = document.getElementById('brevoModal')
+    if (modal) {
+      modal.classList.remove('show')
+      document.body.style.overflow = 'auto'
+    }
+  }
+
+  // Close modal on Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('brevoModal')
+      if (modal && modal.classList.contains('show')) {
+        closeBrevoModal()
+      }
+    }
+  })
+
+  </script>
+  </body>
+  </html>
