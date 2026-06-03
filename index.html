@@ -2944,7 +2944,7 @@
 
 
   // ── Compliance data from Google Sheet ────────────────────────────────────────
-  const GSHEET_ID='1DrwOSAhck_ASuqvDZ2oC5RFBd3IssePl65pJbeguqG0'
+  const GSHEET_ID='1HQqHYs0PlKQiALOJeAOE9hULJRDKrBTWcIdcE-yck4k'
   const LL97_PATHWAY={
     0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due 5/1/2025 · Annual filing required' },
     1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'5/1/2027', ext:false, sub:'First report due 5/1/2027 · Annual filing from 2027' },
@@ -2988,6 +2988,66 @@
         ll87:(c[5]?.v??'').toString().toUpperCase(),
       }
     }catch(e){dbLog('err','fetchComplianceData: '+e.message);return null}
+  }
+
+  // V2: Returns ALL BINs for a BBL (completeness audit)
+  // Query includes BIN column so we can identify each building separately
+  // Returns array of BIN objects instead of single object
+  async function fetchComplianceData_v2(bbl){
+    if(!bbl)return null
+    try{
+      const bblNum=parseInt(bbl,10)
+      // Added column B (BIN) to query, removed LIMIT 1 to get all rows
+      const q=encodeURIComponent(`SELECT A,B,C,D,E,G,H WHERE A=${bblNum}`)
+      const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
+      const res=await fetch(url)
+      const text=await res.text()
+      const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
+      const rows=json.table?.rows||[]
+
+      if(!rows.length){
+        dbLog('info',`fetchComplianceData_v2: No results for BBL ${bbl}`)
+        return null
+      }
+
+      dbLog('ok',`fetchComplianceData_v2: Found ${rows.length} BINs for BBL ${bbl}`)
+
+      // Map each row to a BIN object with full compliance info
+      const results=rows.map(row => {
+        const c=row.c
+        return {
+          bin: c[1]?.v||'',                                    // BIN from column B
+          ll97: (c[2]?.v??'').toString().toUpperCase(),        // LL97 CBL from column C
+          ll97Pathway: c[3]?.v,                                // LL97 CP from column D
+          ll84: (c[4]?.v??'').toString().toUpperCase(),        // LL84 CBL from column E
+          ll88: (c[5]?.v??'').toString().toUpperCase(),        // LL88 CBL from column G
+          ll87: (c[6]?.v??'').toString().toUpperCase(),        // LL87 CBL from column H
+        }
+      })
+
+      console.log('🔍 fetchComplianceData_v2 Results:', results)
+      return results
+    }catch(e){
+      dbLog('err','fetchComplianceData_v2: '+e.message)
+      console.error('fetchComplianceData_v2 Error:', e)
+      return null
+    }
+  }
+
+  // Test wrapper — call from browser console: testFetchComplianceData_v2('1000030001')
+  window.testFetchComplianceData_v2=async function(bbl){
+    console.log(`\n📋 Testing fetchComplianceData_v2 with BBL: ${bbl}`)
+    const result=await fetchComplianceData_v2(bbl)
+    console.log('Result:', result)
+    if(!result){
+      console.warn('❌ No results found')
+      return
+    }
+    console.log(`✅ Success! Found ${result.length} BINs:`)
+    result.forEach((bin,i)=>{
+      console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway}), LL84=${bin.ll84}, LL88=${bin.ll88}, LL87=${bin.ll87}`)
+    })
+    return result
   }
 
   async function fetchViolations(bin, bbl){
