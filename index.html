@@ -3034,22 +3034,6 @@
     }
   }
 
-  // Test wrapper — call from browser console: testFetchComplianceData_v2('1000030001')
-  window.testFetchComplianceData_v2=async function(bbl){
-    console.log(`\n📋 Testing fetchComplianceData_v2 with BBL: ${bbl}`)
-    const result=await fetchComplianceData_v2(bbl)
-    console.log('Result:', result)
-    if(!result){
-      console.warn('❌ No results found')
-      return
-    }
-    console.log(`✅ Success! Found ${result.length} BINs:`)
-    result.forEach((bin,i)=>{
-      console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway}), LL84=${bin.ll84}, LL88=${bin.ll88}, LL87=${bin.ll87}`)
-    })
-    return result
-  }
-
   async function fetchViolations(bin, bbl){
     // Query 1: classic DOB Violations — EGRADE + EARCX, no disposition date
     // BIN is preferred: the same building can have violations recorded under different lot numbers
@@ -4489,6 +4473,25 @@
       }
     }
   })
+
+  // ─────────────────────────────────────────────────────────────
+  // TEST FUNCTION FOR fetchComplianceData_v2 (Console Testing)
+  // Call from console: testFetchComplianceData_v2('1000030001')
+  // ─────────────────────────────────────────────────────────────
+  window.testFetchComplianceData_v2 = async function(bbl) {
+    console.log(`\n📋 Testing fetchComplianceData_v2 with BBL: ${bbl}`)
+    const result = await fetchComplianceData_v2(bbl)
+    console.log('Result:', result)
+    if (!result) {
+      console.warn('❌ No results found')
+      return
+    }
+    console.log(`✅ Success! Found ${result.length} BINs:`)
+    result.forEach((bin, i) => {
+      console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway}), LL84=${bin.ll84}, LL88=${bin.ll88}, LL87=${bin.ll87}`)
+    })
+    return result
+  }
 
   </script>
   </body>
