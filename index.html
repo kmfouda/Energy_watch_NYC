@@ -3034,6 +3034,110 @@
     }
   }
 
+  // ─────────────────────────────────────────────────────────────────────────────
+  // PHASE 2: BIN Completeness Audit
+  // Compares official DOB BINs against LL84 filing to identify missing submissions
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  function buildBINCompletenessAudit(officialBINsArray, ll84BINsArray){
+    if(!officialBINsArray || !officialBINsArray.length) return null
+
+    // Convert LL84 BINs to standardized format (remove dashes, ensure consistency)
+    const ll84BINsNorm = (ll84BINsArray || []).map(b =>
+      String(b).replace(/[-\s]/g, '').trim()
+    ).filter(b => b)
+
+    // Find which official BINs are missing from LL84 filing
+    const missingBINs = officialBINsArray.filter(binObj => {
+      const normBin = String(binObj.bin).replace(/[-\s]/g, '').trim()
+      return !ll84BINsNorm.includes(normBin)
+    })
+
+    // Calculate completeness metrics
+    const totalOfficial = officialBINsArray.length
+    const coveredByLL84 = officialBINsArray.length - missingBINs.length
+    const completenessPercent = totalOfficial > 0
+      ? Math.round((coveredByLL84 / totalOfficial) * 100)
+      : 0
+
+    // Generate data quality flags
+    const dataQualityFlags = []
+    if (missingBINs.length > 0) {
+      dataQualityFlags.push(`⚠️ ${missingBINs.length} of ${totalOfficial} buildings missing from LL84 submission`)
+    }
+    if (coveredByLL84 < totalOfficial) {
+      dataQualityFlags.push(`📋 LL84 filing is incomplete (${completenessPercent}% coverage)`)
+    }
+    if (totalOfficial > 1 && coveredByLL84 === totalOfficial) {
+      dataQualityFlags.push(`✓ All ${totalOfficial} buildings covered in LL84 filing`)
+    }
+
+    // Build the audit report
+    return {
+      officialBINs: officialBINsArray,
+      ll84BINsCovered: ll84BINsNorm,
+      completeness: {
+        total: totalOfficial,
+        covered: coveredByLL84,
+        missing: missingBINs.length,
+        percentage: completenessPercent
+      },
+      missingBINs: missingBINs,
+      dataQualityFlags: dataQualityFlags,
+      summaryText: missingBINs.length > 0
+        ? `NYC DOB recognizes ${totalOfficial} buildings. Your LL84 filing covers ${coveredByLL84}. Missing: ${missingBINs.map(b => b.bin).join(', ')}`
+        : `All ${totalOfficial} buildings included in LL84 filing ✓`
+    }
+  }
+
+  // Test function for BIN completeness audit
+  window.testBINCompletenessAudit = async function(bbl) {
+    console.log(`\n📋 Testing BIN Completeness Audit for BBL: ${bbl}`)
+
+    // Step 1: Get official BINs
+    const officialBINs = await fetchComplianceData_v2(bbl)
+    if (!officialBINs || !officialBINs.length) {
+      console.warn('❌ No official BINs found')
+      return null
+    }
+    console.log(`✅ Found ${officialBINs.length} official BINs`)
+
+    // Step 2: Simulate LL84 BINs (for testing — normally from LL84 filing)
+    // Real property: 10 Battery Park has only 3 BINs in LL84 filing
+    const ll84BINs = ['1077335', '1088314', '1088312']
+    console.log(`📝 LL84 filing shows ${ll84BINs.length} BINs: ${ll84BINs.join(', ')}`)
+
+    // Step 3: Build audit
+    const audit = buildBINCompletenessAudit(officialBINs, ll84BINs)
+
+    if (!audit) {
+      console.warn('❌ Audit failed')
+      return null
+    }
+
+    console.log(`\n${'='.repeat(60)}`)
+    console.log('📊 BIN COMPLETENESS AUDIT RESULTS')
+    console.log(`${'='.repeat(60)}`)
+    console.log(`Total Official BINs: ${audit.completeness.total}`)
+    console.log(`Covered by LL84: ${audit.completeness.covered}`)
+    console.log(`Missing: ${audit.completeness.missing}`)
+    console.log(`Coverage: ${audit.completeness.percentage}%`)
+    console.log(`\nData Quality Flags:`)
+    audit.dataQualityFlags.forEach(flag => console.log(`  ${flag}`))
+
+    if (audit.missingBINs.length > 0) {
+      console.log(`\nMissing BINs Details:`)
+      audit.missingBINs.forEach((bin, i) => {
+        console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway})`)
+      })
+    }
+
+    console.log(`\nSummary: ${audit.summaryText}`)
+    console.log(`${'='.repeat(60)}\n`)
+
+    return audit
+  }
+
   async function fetchViolations(bin, bbl){
     // Query 1: classic DOB Violations — EGRADE + EARCX, no disposition date
     // BIN is preferred: the same building can have violations recorded under different lot numbers
