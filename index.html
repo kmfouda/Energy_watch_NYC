@@ -2547,17 +2547,21 @@
       const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
-      // Compliance loads in background — patches deadlines card when ready
+      // PHASE 3: Compliance & BIN Audit loads in background — patches deadlines card when ready
       const _bbl2=bbl
-      fetchComplianceData(_bbl2).then(compliance=>{
-        if(!compliance) return
+      runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
+        if(!audit) return
         if(window._printSearchToken!==_addrTok1)return
+        // Extract old-style compliance object for backward compatibility
+        const compliance = audit.officialBINs[0] || null
+        if(!compliance) return
         const el=document.getElementById('deadlines-stat')
         if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
         window._reportCompliance=compliance  // keep global in sync for summary blocks
+        window._binCompletionAudit=audit  // store full audit data for report rendering
         if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
         const cached=_getCached(_ck2)
-        if(cached) _setCached(_ck2,{...cached,compliance})
+        if(cached) _setCached(_ck2,{...cached,compliance,audit})
       }).catch(()=>{})
     }catch(e){
       if(mySeq!==_searchSeq)return  // ignore errors from superseded requests
@@ -3090,7 +3094,33 @@
     }
   }
 
-  // Test function for BIN completeness audit
+  // Extract BINs from LL84 filing data
+  function extractLL84BINs(ll84Data){
+    if(!ll84Data || !ll84Data.length) return []
+    // LL84 has nyc_building_identification field with BINs separated by semicolons
+    const binStr = ll84Data[0]?.nyc_building_identification || ''
+    return binStr.split(';').map(b => b.trim()).filter(b => b)
+  }
+
+  // PRODUCTION: Run completeness audit during search (integrated into doSearch)
+  async function runBINCompletenessAudit(bbl, ll84Data){
+    try{
+      // Get official BINs
+      const officialBINs = await fetchComplianceData_v2(bbl)
+      if(!officialBINs || !officialBINs.length) return null
+
+      // Get LL84 BINs
+      const ll84BINs = extractLL84BINs(ll84Data)
+
+      // Build audit
+      return buildBINCompletenessAudit(officialBINs, ll84BINs)
+    }catch(e){
+      dbLog('err', 'runBINCompletenessAudit: ' + e.message)
+      return null
+    }
+  }
+
+  // Test function for BIN completeness audit (for console testing)
   window.testBINCompletenessAudit = async function(bbl) {
     console.log(`\n📋 Testing BIN Completeness Audit for BBL: ${bbl}`)
 
