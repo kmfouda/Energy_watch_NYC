@@ -2531,6 +2531,7 @@
         (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
         bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
       ])
+      window._ll84Data=ll84  // Store for inspection
 
       if(!bin&&violations[0]) bin=violations[0].bin||''
       if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
