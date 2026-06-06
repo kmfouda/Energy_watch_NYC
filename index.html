@@ -3099,8 +3099,8 @@
   // Extract BINs from LL84 filing data
   function extractLL84BINs(ll84Data){
     if(!ll84Data || !ll84Data.length) return []
-    // LL84 has nyc_building_identification field with BINs separated by semicolons
-    const binStr = ll84Data[0]?.nyc_building_identification || ''
+    // LL84 has all_bins field with BINs separated by semicolons (e.g. "1077335; 1088314; 1088312")
+    const binStr = ll84Data[0]?.all_bins || ''
     return binStr.split(';').map(b => b.trim()).filter(b => b)
   }
 
