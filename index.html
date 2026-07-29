@@ -3205,11 +3205,12 @@
 
     // Normalize bench records to match classic violation shape
     const benchNorm = bench.map(r=>{
-      const isLL97 = (r.violation_type||'').includes('LL97320')
+      // Check violation_type field OR violation_number format (YYYY-BIN-FTF-320) to identify LL97320
+      const isLL97 = (r.violation_type||'').includes('LL97320') || (r.violation_number||'').includes('FTF-320')
       return {
         _source: 'safety',
         violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
-        violation_type: r.device_type||r.violation_type||'FTF-EN-BENCH',  // Use device_type (human-readable) from API
+        violation_type: isLL97 ? 'GHG Emissions - LL97' : (r.device_type||r.violation_type||'Benchmarking - LL84'),  // Override device_type for LL97320
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
