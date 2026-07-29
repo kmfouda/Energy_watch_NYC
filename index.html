@@ -2614,7 +2614,7 @@
     const openV=violations.length
     const civilPenaltyTotal=violations.reduce((sum,v)=>{
       const code=(v.violation_type_code||'').toUpperCase()
-      return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:0)
+      return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:code==='LL97320'?0:0)
     },0)
     // Store globally so summary blocks can read them after unlock
     window._reportOpenViolations=openV
@@ -3209,7 +3209,7 @@
       return {
         _source: 'safety',
         violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
-        violation_type: r.violation_type||'FTF-EN-BENCH',
+        violation_type: r.device_type||r.violation_type||'FTF-EN-BENCH',  // Use device_type (human-readable) from API
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
