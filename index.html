@@ -3098,10 +3098,16 @@
 
   // Extract BINs from LL84 filing data
   function extractLL84BINs(ll84Data){
-    if(!ll84Data || !ll84Data.length) return []
+    if(!ll84Data || !ll84Data.length){
+      console.log('❌ extractLL84BINs: No LL84 data')
+      return []
+    }
     // LL84 has all_bins field with BINs separated by semicolons (e.g. "1077335; 1088314; 1088312")
     const binStr = ll84Data[0]?.all_bins || ''
-    return binStr.split(';').map(b => b.trim()).filter(b => b)
+    console.log('📝 extractLL84BINs all_bins field:', binStr)
+    const result = binStr.split(';').map(b => b.trim()).filter(b => b)
+    console.log('📝 extractLL84BINs extracted BINs:', result)
+    return result
   }
 
   // PRODUCTION: Run completeness audit during search (integrated into doSearch)
@@ -3189,26 +3195,29 @@
       egradeP=Promise.resolve([])
     }
 
-    // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH + Active status (BIN only)
+    // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH or FTF-EN-LL97320 + Active status (BIN only)
     // Both queries fire in parallel — they are independent of each other
     const benchP = bin ? nycFetch('855j-jady.json',
-      `bin='${bin}' AND violation_status='Active' AND violation_type LIKE '%FTF-EN-BENCH%'`,
+      `bin='${bin}' AND violation_status='Active' AND (violation_type LIKE '%FTF-EN-BENCH%' OR violation_type LIKE '%FTF-EN-LL97320%')`,
       'violation_issue_date DESC', 50) : Promise.resolve([])
 
     const [egrades, bench] = await Promise.all([egradeP, benchP])
 
     // Normalize bench records to match classic violation shape
-    const benchNorm = bench.map(r=>({
-      _source: 'safety',
-      violation_type_code: 'BENCH',
-      violation_type: r.violation_type||'FTF-EN-BENCH',
-      violation_number: r.violation_number||'',
-      bin: r.bin||bin||'',
-      issue_date: r.violation_issue_date||'',
-      disposition_date: '',
-      disposition_comments: '',
-      description: r.violation_remarks||'',
-    }))
+    const benchNorm = bench.map(r=>{
+      const isLL97 = (r.violation_type||'').includes('LL97320')
+      return {
+        _source: 'safety',
+        violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
+        violation_type: r.violation_type||'FTF-EN-BENCH',
+        violation_number: r.violation_number||'',
+        bin: r.bin||bin||'',
+        issue_date: r.violation_issue_date||'',
+        disposition_date: '',
+        disposition_comments: '',
+        description: r.violation_remarks||'',
+      }
+    })
 
     // Normalize egrade records — preserve bin field from source record
     const egradeNorm = egrades.map(r=>({...r, _source:'classic', bin:r.bin||bin||''}))
