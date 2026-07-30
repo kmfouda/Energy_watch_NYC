@@ -3207,6 +3207,9 @@
     const benchNorm = bench.map(r=>{
       // Check violation_type field OR violation_number format (YYYY-BIN-FTF-320) to identify LL97320
       const isLL97 = (r.violation_type||'').includes('LL97320') || (r.violation_number||'').includes('FTF-320')
+      if(isLL97 || (r.violation_number||'').includes('FTF-320')){
+        console.log('🔍 LL97320 Violation detected:', {violation_number: r.violation_number, violation_type: r.violation_type, device_type: r.device_type, isLL97})
+      }
       return {
         _source: 'safety',
         violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
