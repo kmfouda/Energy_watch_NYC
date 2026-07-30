@@ -3284,9 +3284,10 @@
       const code=(v.violation_type_code||'').toUpperCase()
       const isEgrade=code.includes('EGRADE')
       const isEarcx=code.includes('EARCX')
+      const isLL97320=code==='LL97320'
       const badgeCls=isEgrade||isEarcx?'br':'by'
-      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':'Benchmarking - LL84'
-      const civilPenalty=isEarcx?'$5,000':isEgrade?'$1,250':'$500'
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
+      const civilPenalty=isEarcx?'$5,000':isEgrade?'$1,250':isLL97320?'$0':'$500'
       const issued=fmtIssueDate(v.issue_date)
       const days=daysSince(v.issue_date)
       const daysHtml=days!==null
