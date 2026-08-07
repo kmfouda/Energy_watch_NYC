@@ -24,6 +24,21 @@ li{margin-bottom:4px}
 a{color:#1D5F8C;text-decoration:underline}
 footer{background:#fff;border-top:1px solid #CBD5E0;padding:18px 32px;text-align:center;font-size:11px;color:#9ca3af}
 footer a{color:#1D5F8C;text-decoration:underline}
+/* ── Site Footer (shared with homepage) ── */
+.footer-v2{background:#fff;border-top:1px solid #E2E8F0;padding:36px 24px 22px;text-align:left}
+.footer-grid{max-width:1200px;margin:0 auto 24px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1.3fr;gap:32px}
+@media(max-width:880px){.footer-grid{grid-template-columns:1fr 1fr;gap:24px}}
+@media(max-width:480px){.footer-grid{grid-template-columns:1fr}}
+.footer-brand{display:flex;flex-direction:column;align-items:center;text-align:center}
+.footer-brand img{height:50px;width:auto;display:block;margin:0 auto 10px}
+.footer-brand p{font-size:12px;color:#4A6278;line-height:1.55;max-width:280px;margin:0 auto}
+.footer-col-title{font-size:11px;font-weight:700;color:#123E6E;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px}
+.footer-col-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.footer-col-list a{font-size:12.5px;color:#4A6278;text-decoration:none;transition:color .15s}
+.footer-col-list a:hover{color:#123E6E}
+.footer-bottom{max-width:1200px;margin:0 auto;border-top:1px solid #E2E8F0;padding-top:18px;font-size:11px;color:#8EA4B8;text-align:center;line-height:1.7}
+.footer-bottom a{color:#1D5F8C;text-decoration:none}
+.footer-bottom a:hover{text-decoration:underline}
 @media(max-width:640px){.card{padding:24px 18px}.container{padding:0 12px}}
 </style>
 </head>
@@ -95,11 +110,52 @@ footer a{color:#1D5F8C;text-decoration:underline}
   </div>
 </div>
 
-<footer>
-  &copy; 2026 NYCenergy.watch. All rights reserved. &nbsp;|&nbsp;
-  <a href="/privacy.html">Privacy Policy</a> &nbsp;|&nbsp;
-  <a href="/terms.html">Terms of Service</a> &nbsp;|&nbsp;
-  Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener">Energy Concepts</a>
+<footer class="footer-v2" id="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <img src="/logo.png?v=7" alt="NYCenergy.watch"/>
+      <p>NYC Energy Compliance Platform built by engineers, for building owners and industry professionals.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Dashboard</div>
+      <ul class="footer-col-list">
+        <li><a href="/#how">How It Works</a></li>
+        <li><a href="/#features">Features</a></li>
+        <li><a href="/">Sample Report</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Resources</div>
+      <ul class="footer-col-list">
+        <li><a href="/insights.html">Insights</a></li>
+        <li><a href="https://nyc.beam-portal.org/helpdesk/kb/" target="_blank" rel="noopener">Knowledge</a></li>
+        <li><a href="/nycenergymap.html">Energy Map</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-col-list">
+        <li><a href="https://nrg-concepts.com/our-videos" target="_blank" rel="noopener">Testimonials</a></li>
+        <li><a href="/privacy.html">Privacy Policy</a></li>
+        <li><a href="/terms.html">Terms of Service</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Let's Connect</div>
+      <ul class="footer-col-list">
+        <li><a href="mailto:info@nycenergy.watch?cc=info@nrg-concepts.com">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:6px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>info@nycenergy.watch
+        </a></li>
+        <li><a href="https://www.linkedin.com/company/nycenergywatch" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.95v5.66H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn
+        </a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2026 NYC Energy Watch. All rights reserved. &nbsp;·&nbsp; Live data from NYC DOB. Not for legal use.
+    &nbsp;·&nbsp; Powered by <a href="https://nrg-concepts.com/" target="_blank" rel="noopener">Energy Concepts</a>
+  </div>
 </footer>
 </body>
 </html>
