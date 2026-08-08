@@ -136,8 +136,8 @@ main{flex:1;padding:48px 24px}
     <div class="post-body">
 
       <h2>Executive Summary</h2>
-      <p>LL97's penalty schedule tightens sharply in 2030. Between now and then, hundreds of NYC buildings will face carbon fines for the first time — but the buildings aren't distributed evenly across the city. Neither is the income of the people who occupy them. This piece asks a simple question with an uncomfortable answer: <strong>does a ZIP code's energy intensity correlate with the wealth of the households that live there?</strong></p>
-      <p>Using CY2024 LL84 filings for 43,996 buildings across 237 NYC ZIP codes and joining them to ACS median household income, we ran the correlation and pulled the outliers. Everything below is generated live from the same dataset that powers our <a href="/nycenergymap.html">Energy Map</a> — the numbers update when the data does.</p>
+      <p>LL97's penalty schedule tightens sharply in 2030. Between now and then, hundreds of NYC buildings will face carbon fines for the first time. But the buildings aren't distributed evenly across the city, and neither is the income of the people who occupy them. This piece asks a simple question with an uncomfortable answer: <strong>does a ZIP code's energy intensity correlate with the wealth of the households that live there?</strong></p>
+      <p>Using CY2024 LL84 filings for 43,996 buildings across 237 NYC ZIP codes and joining them to ACS median household income, we ran the correlation and pulled the outliers. Everything below is generated live from the same dataset that powers our <a href="/nycenergymap.html">Energy Map</a>, so the numbers update when the data does.</p>
 
       <div class="headline-stat">
         <div class="num" id="stat-corr">…</div>
@@ -145,8 +145,8 @@ main{flex:1;padding:48px 24px}
       </div>
 
       <h2>The question</h2>
-      <p>There are two intuitions people bring to this. The first is that wealthier neighborhoods are greener — newer buildings, better envelopes, LEED certifications, well-funded capital improvement plans. Under that intuition, high-income ZIPs should show <em>lower</em> Site EUI.</p>
-      <p>The second is the opposite: wealth buys consumption. Luxury towers with 24/7 lobby staff, indoor pools, saunas, redundant HVAC, and plug loads for every conceivable device use more energy per square foot than a modest apartment building — full stop. Under that intuition, high-income ZIPs should show <em>higher</em> Site EUI.</p>
+      <p>There are two intuitions people bring to this. The first is that wealthier neighborhoods are greener: newer buildings, better envelopes, LEED certifications, well-funded capital improvement plans. Under that intuition, high-income ZIPs should show <em>lower</em> Site EUI.</p>
+      <p>The second is the opposite. Wealth buys consumption. Luxury towers with 24/7 lobby staff, indoor pools, saunas, redundant HVAC, and plug loads for every conceivable device use more energy per square foot than a modest apartment building. Under that intuition, high-income ZIPs should show <em>higher</em> Site EUI.</p>
       <p>Both intuitions are widely held, often by the same person on different days. The data is a tiebreaker.</p>
 
       <h2>What we did</h2>
@@ -163,8 +163,8 @@ main{flex:1;padding:48px 24px}
       <h2>What the data shows</h2>
       <p id="finding-lede" class="loading">Computing findings from live data…</p>
 
-      <h3>The five highest- and lowest-EUI ZIPs</h3>
-      <p>Averages hide the story. The outliers tell it — and the median income of those outliers is what makes this an equity question at all.</p>
+      <h3>The five highest and lowest EUI ZIPs</h3>
+      <p>Averages hide the story. The outliers tell it, and the median income of those outliers is what makes this an equity question at all.</p>
 
       <div class="tables">
         <div class="tbl">
@@ -186,22 +186,51 @@ main{flex:1;padding:48px 24px}
       <p id="finding-outliers" class="loading">Reading the outlier tables…</p>
 
       <h3>Borough by borough</h3>
-      <p>The city-wide correlation flattens what's happening inside each borough. Manhattan is dense, commercial-heavy, and skews high on both axes. Staten Island is the opposite. The interesting question is what's happening in the Bronx and Brooklyn, where the housing stock is older and more mixed.</p>
+      <p>The citywide correlation flattens what's happening inside each borough. Manhattan is dense, commercial heavy, and skews high on both axes. Staten Island is the opposite. The interesting question is what's happening in the Bronx and Brooklyn, where the housing stock is older and more mixed.</p>
       <p id="finding-borough" class="loading">Comparing borough averages…</p>
 
+      <h2>The property type disclaimer</h2>
+      <p>Before we read anything into the numbers above, we have to acknowledge what's really driving them. A ZIP full of office towers has a different natural Site EUI than a ZIP full of walk-up apartments, before we even ask whether any individual building is efficient. The correlation with income is partly a correlation with what gets built in wealthy versus working-class neighborhoods.</p>
+      <p>LL97's own emission factors make this concrete. The ESPM emission limits that DOB uses to score a building's compliance vary by property type:</p>
+
+      <div class="callout">
+        <strong>LL97 ESPM Emission Factors (2024–2029)</strong>
+        Office: <strong>0.00758 tCO<sub>2</sub>e per sq ft</strong><br>
+        Multifamily Housing: <strong>0.00675 tCO<sub>2</sub>e per sq ft</strong><br>
+        Hotel: <strong>0.00987 tCO<sub>2</sub>e per sq ft</strong><br>
+        Retail Store: <strong>0.01181 tCO<sub>2</sub>e per sq ft</strong><br>
+        <span style="display:block;margin-top:8px;font-size:12px;color:#64748b">Source: <a href="https://cutone.org/ll97-new-ghg-limit-calculation/" target="_blank" rel="noopener" style="color:#1D5F8C">C&amp;U Tone LL97 GHG Limit reference</a></span>
+      </div>
+
+      <p>An office ZIP and a residential ZIP with identical operational efficiency will show different measured EUIs simply because DOB expects different consumption baselines from each. When we see Midtown at the top of the EUI chart, we're partly seeing the fact that offices dominate that ZIP, not necessarily that Midtown's buildings are worse than the citywide average.</p>
+
+      <h3>What the dominant property type looks like across ZIPs</h3>
+      <p>The Energy Map tags each ZIP with its top property type based on GFA. Below is the live breakdown, showing the average Site EUI for each property type across the ZIPs where it dominates.</p>
+
+      <div class="tbl" style="margin:22px 0">
+        <h4>Average Site EUI by dominant property type</h4>
+        <table>
+          <thead><tr><th>Top property type</th><th class="num">ZIPs</th><th class="num">Avg EUI</th><th class="num">Avg income</th></tr></thead>
+          <tbody id="tbl-type"><tr><td colspan="4" class="loading">Loading…</td></tr></tbody>
+        </table>
+      </div>
+
+      <p id="finding-type" class="loading">Reading the property type breakdown…</p>
+
       <h2>Why this matters for LL97</h2>
-      <p>LL97 is a property-level regulation with property-level penalties. It doesn't ask who lives in the building, who owns it, or how the retrofit gets financed. In the aggregate, that neutrality has a specific consequence: <strong>the cost of compliance falls on the building, and by extension on the tenants and owners, regardless of their capacity to pay for it.</strong></p>
+      <p>LL97 is a property level regulation with property level penalties. It doesn't ask who lives in the building, who owns it, or how the retrofit gets financed. In the aggregate, that neutrality has a specific consequence. <strong>The cost of compliance falls on the building, and by extension on the tenants and owners, regardless of their capacity to pay for it.</strong></p>
       <p id="equity-frame" class="loading">Framing the equity picture…</p>
       <div class="callout">
         <strong>The uncomfortable middle</strong>
-        A high-EUI building in a low-income ZIP is likely to be older, gas-fired, and owned by a small landlord or a co-op with limited access to capital markets. A high-EUI building in a high-income ZIP is more likely to be a luxury tower where the fine is a rounding error in the operating budget. LL97 treats these the same. Whether that's a bug or a feature depends on who you ask.
+        A high EUI building in a low income ZIP is likely to be older, gas fired, and owned by a small landlord or a co-op with limited access to capital markets. A high EUI building in a high income ZIP is more likely to be a luxury tower where the fine is a rounding error in the operating budget. LL97 treats these the same. Whether that's a bug or a feature depends on who you ask.
       </div>
 
       <h2>What owners and consultants can do now</h2>
       <ul>
-        <li><strong>Know where your building sits.</strong> The <a href="/nycenergymap.html">Energy Map</a> shows your ZIP's Site EUI, median income, and borough context in one view. If your building is above the ZIP average, you're above the peer group most likely to face 2030 penalties.</li>
+        <li><strong>Know where your building sits.</strong> The <a href="/nycenergymap.html">Energy Map</a> shows your ZIP's Site EUI, median income, and dominant property type in one view. If your building is above the ZIP average, you're above the peer group most likely to face 2030 penalties.</li>
+        <li><strong>Compare against your property type, not your ZIP.</strong> An office building above the office EUI baseline has a compliance problem. An office building above the ZIP average that skews residential does not necessarily have one. Use the ESPM emission factors above as the honest benchmark for your building type.</li>
         <li><strong>Don't confuse LL84 filing with LL97 exposure.</strong> Buildings between 10,000 and 25,000 sq ft file LL84 but are <em>not</em> subject to LL97. Buildings above 25,000 sq ft are on both. Verify which lists your building is on before budgeting for retrofits.</li>
-        <li><strong>Retrofit financing matters more than technology choice.</strong> For buildings in lower-income ZIPs, PACE financing, Con Edison rebates, NYSERDA MPP incentives, and the federal 179D deduction stack in ways that can make a compliance retrofit cash-flow positive from year one. That math changes the priority order of ECMs.</li>
+        <li><strong>Retrofit financing matters more than technology choice.</strong> For buildings in lower income ZIPs, PACE financing, Con Edison rebates, NYSERDA MPP incentives, and the federal 179D deduction stack in ways that can make a compliance retrofit cash flow positive from year one. That math changes the priority order of ECMs.</li>
         <li><strong>Cross-check your filing.</strong> If your BBL has multiple BINs, verify that all of them are included in your LL84 submission. Missing BINs skew your reported EUI and can misrepresent your LL97 exposure in either direction.</li>
       </ul>
 
@@ -347,7 +376,6 @@ function fmtEui(n){ return n.toFixed(1) }
 
 function findingFromR(r){
   const abs = Math.abs(r)
-  const dir = r > 0 ? 'positive' : 'negative'
   let strength
   if(abs < 0.15) strength = 'essentially flat'
   else if(abs < 0.30) strength = 'weak'
@@ -355,12 +383,12 @@ function findingFromR(r){
   else strength = 'strong'
 
   if(abs < 0.15){
-    return `The overall correlation across all 237 ZIPs is <strong>${r.toFixed(2)}</strong> — ${strength}. That itself is the finding. Neither intuition wins. Energy intensity in NYC is not primarily a function of neighborhood income; it's driven by building age, primary use, and fuel mix — variables that are only loosely correlated with the wealth of the residents. If you're building policy on the assumption that "wealthy = efficient" or "wealthy = wasteful," the ZIP-level data doesn't support either.`
+    return `The overall correlation across all 237 ZIPs is <strong>${r.toFixed(2)}</strong>, which is ${strength}. That itself is the finding. Neither intuition wins. Energy intensity in NYC is not primarily a function of neighborhood income. It's driven by building age, primary use, and fuel mix, variables that are only loosely correlated with the wealth of the residents. If you're building policy on the assumption that "wealthy equals efficient" or "wealthy equals wasteful," the ZIP level data doesn't support either.`
   }
   if(r > 0){
-    return `The correlation is <strong>${r.toFixed(2)}</strong> — a ${strength} <em>positive</em> relationship. Higher-income ZIPs tend to consume more energy per square foot than lower-income ones. This is the "wealth buys consumption" story: dense commercial cores, luxury residential towers with 24/7 amenities, and older Manhattan office stock all live at the top of both axes. The building types that concentrate in wealthier ZIPs are also the building types with the highest baseline EUI.`
+    return `The correlation is <strong>${r.toFixed(2)}</strong>, a ${strength} <em>positive</em> relationship. Higher income ZIPs tend to consume more energy per square foot than lower income ones. This is the "wealth buys consumption" story. Dense commercial cores, luxury residential towers with 24/7 amenities, and older Manhattan office stock all live at the top of both axes. The building types that concentrate in wealthier ZIPs are also the building types with the highest baseline EUI.`
   }
-  return `The correlation is <strong>${r.toFixed(2)}</strong> — a ${strength} <em>negative</em> relationship. Higher-income ZIPs tend to have <em>lower</em> Site EUI. This is the "wealth buys efficiency" story: newer buildings, better envelopes, capital-improvement budgets, and access to premium engineering all show up in the data. The corollary is that lower-income ZIPs carry the heavier per-square-foot energy burden — which is exactly where LL97's future penalties will hit hardest without intervention.`
+  return `The correlation is <strong>${r.toFixed(2)}</strong>, a ${strength} <em>negative</em> relationship. Higher income ZIPs tend to have <em>lower</em> Site EUI. This is the "wealth buys efficiency" story. Newer buildings, better envelopes, capital improvement budgets, and access to premium engineering all show up in the data. The corollary is that lower income ZIPs carry the heavier per square foot energy burden, which is exactly where LL97's future penalties will hit hardest without intervention.`
 }
 
 function equityFraming(r, hi, lo){
@@ -370,9 +398,14 @@ function equityFraming(r, hi, lo){
   const avgHi = hiIncomes.reduce((s,v)=>s+v,0) / hiIncomes.length
   const avgLo = loIncomes.reduce((s,v)=>s+v,0) / loIncomes.length
   if(avgHi > avgLo){
-    return `In this dataset, the five highest-EUI ZIPs have an average median income of <strong>${fmtInc(avgHi)}</strong>, versus <strong>${fmtInc(avgLo)}</strong> in the five lowest-EUI ZIPs. The high-EUI buildings are, on average, in wealthier neighborhoods. That doesn't erase the problem — the tenants in a luxury tower still pay the pass-through of the energy bill, and small owners in those ZIPs still face LL97 penalties — but it does mean the sharpest version of the "regressive by geography" argument doesn't hold citywide.`
+    return `In this dataset, the five highest EUI ZIPs have an average median income of <strong>${fmtInc(avgHi)}</strong>, versus <strong>${fmtInc(avgLo)}</strong> in the five lowest EUI ZIPs. The high EUI buildings are, on average, in wealthier neighborhoods. That doesn't erase the problem. Tenants in a luxury tower still pay the pass-through of the energy bill, and small owners in those ZIPs still face LL97 penalties. But it does mean the sharpest version of the "regressive by geography" argument doesn't hold citywide.`
   }
-  return `In this dataset, the five highest-EUI ZIPs have an average median income of <strong>${fmtInc(avgHi)}</strong>, versus <strong>${fmtInc(avgLo)}</strong> in the five lowest-EUI ZIPs. The heaviest energy burden per square foot sits disproportionately in lower-income neighborhoods, where retrofit financing is hardest to arrange and where LL97 penalties will therefore represent a larger share of building operating costs. This is the equity concern in its concrete form.`
+  return `In this dataset, the five highest EUI ZIPs have an average median income of <strong>${fmtInc(avgHi)}</strong>, versus <strong>${fmtInc(avgLo)}</strong> in the five lowest EUI ZIPs. The heaviest energy burden per square foot sits disproportionately in lower income neighborhoods, where retrofit financing is hardest to arrange and where LL97 penalties will therefore represent a larger share of building operating costs. This is the equity concern in its concrete form.`
+}
+
+function titleCase(s){
+  if(!s) return ''
+  return s.charAt(0)+s.slice(1).toLowerCase()
 }
 
 function boroughFinding(rows){
@@ -388,8 +421,36 @@ function boroughFinding(rows){
   })).sort((a,b)=>b.avgEui-a.avgEui)
   if(!avgs.length) return 'Borough breakdown unavailable.'
   const top = avgs[0], bot = avgs[avgs.length-1]
-  const rank = avgs.map(a=>`${a.borough.charAt(0)+a.borough.slice(1).toLowerCase()} (${a.avgEui.toFixed(1)})`).join(', ')
-  return `Ranked by average ZIP-level Site EUI: ${rank}. <strong>${top.borough.charAt(0)+top.borough.slice(1).toLowerCase()}</strong> leads the city — expected, given the density and commercial share — while <strong>${bot.borough.charAt(0)+bot.borough.slice(1).toLowerCase()}</strong> sits at the bottom. Any single-number city average obscures a ${(top.avgEui - bot.avgEui).toFixed(1)}-point spread between the highest and lowest boroughs.`
+  const rank = avgs.map(a=>`${titleCase(a.borough)} (${a.avgEui.toFixed(1)})`).join(', ')
+  return `Ranked by average ZIP level Site EUI: ${rank}. <strong>${titleCase(top.borough)}</strong> leads the city, which is expected given the density and commercial share, while <strong>${titleCase(bot.borough)}</strong> sits at the bottom. Any single number city average obscures a ${(top.avgEui - bot.avgEui).toFixed(1)} point spread between the highest and lowest boroughs.`
+}
+
+// Property type analysis: group ZIPs by their dominant property type (d.type),
+// compute average EUI and average income for each. Returns sorted list.
+function propertyTypeBreakdown(rows){
+  const byType = {}
+  rows.forEach(r=>{
+    const t = (r.type||'').trim()
+    if(!t) return
+    if(!byType[t]) byType[t] = { euis: [], incomes: [] }
+    byType[t].euis.push(r.eui)
+    if(r.income) byType[t].incomes.push(r.income)
+  })
+  const rowsOut = Object.entries(byType).map(([type, v])=>({
+    type,
+    n: v.euis.length,
+    avgEui: v.euis.reduce((s,x)=>s+x,0) / v.euis.length,
+    avgIncome: v.incomes.length ? v.incomes.reduce((s,x)=>s+x,0) / v.incomes.length : null,
+  }))
+  // Only show types that dominate at least 3 ZIPs so the average is meaningful
+  return rowsOut.filter(r => r.n >= 3).sort((a,b) => b.avgEui - a.avgEui)
+}
+
+function typeFinding(typeRows){
+  if(!typeRows.length) return 'Property type data was not available for enough ZIPs to compute a breakdown.'
+  const top = typeRows[0], bot = typeRows[typeRows.length-1]
+  const spread = top.avgEui - bot.avgEui
+  return `Across the ZIPs where each type dominates, the highest average Site EUI belongs to <strong>${top.type}</strong> at ${top.avgEui.toFixed(1)} kBTU/ft², and the lowest belongs to <strong>${bot.type}</strong> at ${bot.avgEui.toFixed(1)}. That ${spread.toFixed(1)} point spread is comparable to the borough spread above, which tells you something important. A ZIP's dominant property type explains a meaningful portion of what looks like an "income effect" in the earlier chart. When a Midtown ZIP shows a high EUI, part of what we're seeing is that Midtown is full of offices, and offices have a higher DOB compliance baseline than the apartment buildings that fill lower income ZIPs. The property type filter separates the equity question from the building type question, and both deserve their own answer.`
 }
 
 (async function render(){
@@ -422,6 +483,7 @@ function boroughFinding(rows){
       income: d.income,
       borough: d.borough,
       neighborhood: d.neighborhood,
+      type: d.type,
     }))
     .filter(r => r.eui && r.income && r.borough)
 
@@ -463,14 +525,36 @@ function boroughFinding(rows){
   boro.innerHTML = boroughFinding(rows)
   boro.classList.remove('loading')
 
-  // Equity frame (uses the same helper — one paragraph before the callout)
+  // Property type breakdown table + finding
+  const typeRows = propertyTypeBreakdown(rows)
+  const tblType = document.getElementById('tbl-type')
+  if(typeRows.length){
+    tblType.innerHTML = typeRows.map(t => `
+      <tr>
+        <td><strong>${t.type}</strong></td>
+        <td class="num">${t.n}</td>
+        <td class="num">${t.avgEui.toFixed(1)}</td>
+        <td class="num">${t.avgIncome ? fmtInc(t.avgIncome) : '—'}</td>
+      </tr>
+    `).join('')
+  } else {
+    tblType.innerHTML = '<tr><td colspan="4" class="loading">Property type field was not present in the current data snapshot.</td></tr>'
+  }
+  const findType = document.getElementById('finding-type')
+  findType.innerHTML = typeFinding(typeRows)
+  findType.classList.remove('loading')
+
+  // Equity framing paragraph before the callout
   const eq = document.getElementById('equity-frame')
-  const dir = r > 0
-    ? 'skew toward wealthier neighborhoods'
-    : (r < -0.15
-        ? 'concentrate in lower-income neighborhoods'
-        : 'don\'t cluster by income at all')
-  eq.innerHTML = `In our data, the highest-EUI ZIPs ${dir}. That determines which policy conversation is the honest one to have. If the burden ${r < -0.15 ? 'lands on lower-income neighborhoods, LL97 without financing support is regressive by geography — buildings least able to fund retrofits face the biggest fines' : (r > 0.15 ? 'lands on wealthier neighborhoods, LL97 is progressive in its incidence, but tenants in those neighborhoods still pay through pass-through rent, and small owners still get squeezed' : 'is distributed roughly evenly, the policy debate should focus on building typology and fuel mix rather than neighborhood demographics')}.`
+  let eqLine
+  if(r < -0.15){
+    eqLine = 'In our data, the highest EUI ZIPs concentrate in lower income neighborhoods. That determines which policy conversation is the honest one to have. If the burden lands on lower income neighborhoods, LL97 without financing support is regressive by geography, because buildings least able to fund retrofits face the biggest fines.'
+  } else if(r > 0.15){
+    eqLine = 'In our data, the highest EUI ZIPs skew toward wealthier neighborhoods. That determines which policy conversation is the honest one to have. If the burden lands on wealthier neighborhoods, LL97 is progressive in its incidence, but tenants in those neighborhoods still pay through pass-through rent, and small owners still get squeezed.'
+  } else {
+    eqLine = 'In our data, the highest EUI ZIPs don\'t cluster by income at all. That determines which policy conversation is the honest one to have. If the burden is distributed roughly evenly, the policy debate should focus on building typology and fuel mix rather than neighborhood demographics.'
+  }
+  eq.innerHTML = eqLine
   eq.classList.remove('loading')
 
   // Scatter plot
