@@ -315,6 +315,23 @@ const BOROUGH_COLORS = {
   'STATEN ISLAND': '#6B21A8',
 }
 
+// Case-insensitive lookup — the map's DATA field may use title case, lowercase,
+// or abbreviations. Normalize to our canonical uppercase key.
+function normalizeBorough(raw){
+  if(!raw) return ''
+  const s = String(raw).trim().toUpperCase()
+  // Handle common variants and short codes
+  if(s === 'MN' || s === 'MANHATTAN' || s.startsWith('MAN')) return 'MANHATTAN'
+  if(s === 'BK' || s === 'BROOKLYN'  || s.startsWith('BROO')) return 'BROOKLYN'
+  if(s === 'QN' || s === 'QUEENS'    || s.startsWith('QUE')) return 'QUEENS'
+  if(s === 'BX' || s === 'BRONX'     || s.startsWith('BRON')) return 'BRONX'
+  if(s === 'SI' || s.includes('STATEN')) return 'STATEN ISLAND'
+  return s
+}
+function boroughColor(raw){
+  return BOROUGH_COLORS[normalizeBorough(raw)] || '#64748b'
+}
+
 async function loadMapData(){
   const res = await fetch('/nycenergymap.html', {cache:'default'})
   if(!res.ok) throw new Error('Map page fetch failed: HTTP '+res.status)
@@ -476,13 +493,15 @@ function typeFinding(typeRows){
   }
   console.log('[energy-equity] DATA loaded, ZIP count:', Object.keys(DATA).length)
 
-  // Build the analytic frame: one row per ZIP with usable eui + income
+  // Build the analytic frame: one row per ZIP with usable eui + income.
+  // Borough gets normalized to our canonical uppercase form so the color
+  // lookup and grouping stay consistent regardless of source casing.
   const rows = Object.entries(DATA)
     .map(([zip,d])=>({
       zip,
       eui: d.eui,
       income: d.income,
-      borough: d.borough,
+      borough: normalizeBorough(d.borough),
       neighborhood: d.neighborhood,
       type: d.type,
     }))
@@ -573,10 +592,10 @@ function typeFinding(typeRows){
   })
 
   const datasets = Object.entries(bySite).map(([b, pts]) => ({
-    label: b.charAt(0)+b.slice(1).toLowerCase(),
+    label: titleCase(b),
     data: pts,
-    backgroundColor: (BOROUGH_COLORS[b] || '#64748b') + 'cc',
-    borderColor: BOROUGH_COLORS[b] || '#64748b',
+    backgroundColor: boroughColor(b) + 'cc',
+    borderColor: boroughColor(b),
     borderWidth: 0.5,
     pointRadius: 4,
     pointHoverRadius: 6,
