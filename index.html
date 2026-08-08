@@ -1570,11 +1570,22 @@
       </div>`
     }
 
+    // ── Multi-BIN completeness note (from window._binCompletionAudit) ──────
+    let binAuditHtml=''
+    const audit=window._binCompletionAudit
+    if(audit && audit.completeness && audit.completeness.missing > 0){
+      const t=audit.completeness.total, c=audit.completeness.covered, m=audit.completeness.missing
+      binAuditHtml=`<div style="margin-top:10px;padding:8px 10px;background:#FFFBEB;border-left:3px solid #F59E0B;border-radius:0 6px 6px 0;font-size:12px;color:#92400E;line-height:1.6">
+        <strong>Data quality note:</strong> NYC DOB records <strong>${t} buildings</strong> on this BBL, but only <strong>${c}</strong> ${c===1?'is':'are'} included in the LL84 filing. The other <strong>${m}</strong> ${m===1?'building is':'buildings are'} unaccounted for and may misrepresent this property's reported EUI and LL97 exposure. See the Multi-BIN Compliance Overview below.
+      </div>`
+    }
+
     const riskHtml=buildFutureRiskWarning(d)
     return`<div class="exec-summary">
       <div class="exec-summary-title">Executive Summary</div>
       <p style="font-size:13px;color:#374151;line-height:1.65;margin:0">${statusTxt}</p>
       ${pathwayHtml}
+      ${binAuditHtml}
       ${missedFilingHtml}
       ${riskHtml}
     </div>`
@@ -1590,6 +1601,13 @@
     const pw=comp?.ll97Pathway!=null?Number(comp.ll97Pathway):null
     const notSubject=comp?.ll97==='N'
     const actions=[]
+
+    // ── Multi-BIN completeness (missing BINs on this BBL) ────────────────────
+    const audit=window._binCompletionAudit
+    if(audit && audit.completeness && audit.completeness.missing > 0){
+      const t=audit.completeness.total, c=audit.completeness.covered, m=audit.completeness.missing
+      actions.push({b:'Immediate',c:'rec-badge--red',t:`<strong>Review the LL84 filing with your energy consultant.</strong> NYC DOB records <strong>${t} buildings (BINs)</strong> on this BBL, but only <strong>${c}</strong> ${c===1?'is':'are'} included in the current LL84 submission. The other <strong>${m}</strong> ${m===1?'building':'buildings'} should be added to the next filing cycle. Missing BINs can misrepresent the property's reported EUI and skew LL97 compliance calculations in either direction. See the Multi-BIN Compliance Overview above for the full list.`})
+    }
 
     // ── Missed LL84 / LL97 filing check ─────────────────────────────────────
     const ll84Cache=window._ll84Cache||[]
@@ -2466,27 +2484,26 @@
       const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
-      // PHASE 3+4: BIN Completeness Audit runs in background — patches deadlines card
-      // AND populates the Multi-BIN Compliance Overview card slot. Same logic as doSearch.
+      // PHASE 3/4: BIN Audit — same logic as doSearch, shared UI patcher.
       const _bbl2=bbl
       runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
         if(window._printSearchToken!==_addrTok1)return
 
-        // Populate the audit slot (handles null/not-found gracefully)
-        const slot = document.getElementById('bin-audit-slot')
-        if(slot) slot.innerHTML = renderBINAuditCard(audit)
+        window._binCompletionAudit = audit
 
-        if(!audit) return
-        const compliance = audit.officialBINs[0] || null
-        if(compliance){
-          const el=document.getElementById('deadlines-stat')
-          if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-          window._reportCompliance=compliance
-          if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+        if(audit){
+          const compliance = audit.officialBINs[0] || null
+          if(compliance){
+            const el=document.getElementById('deadlines-stat')
+            if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+            window._reportCompliance=compliance
+            if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+          }
+          const cached=_getCached(_ck2)
+          if(cached) _setCached(_ck2,{...cached,compliance,audit})
         }
-        window._binCompletionAudit=audit
-        const cached=_getCached(_ck2)
-        if(cached) _setCached(_ck2,{...cached,compliance,audit})
+
+        applyBINAuditToUI(audit)
       }).catch(e=>{
         console.warn('[bin-audit] failed (runBuildingSearch):', e)
       })
@@ -2596,28 +2613,28 @@
       const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
-      // PHASE 3: Compliance & BIN Audit loads in background — patches deadlines card AND
-      // populates the Multi-BIN Compliance Overview card slot.
+      // PHASE 3/4: BIN Audit loads in background — patches deadlines card, populates
+      // Multi-BIN Compliance Overview card slot, updates BIN row note, and re-renders
+      // exec summary + recommended actions when they're already visible.
       const _bbl2=bbl
       runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
         if(window._printSearchToken!==_addrTok1)return
 
-        // Populate the audit slot regardless (renderBINAuditCard handles the null/not-found case)
-        const slot = document.getElementById('bin-audit-slot')
-        if(slot) slot.innerHTML = renderBINAuditCard(audit)
+        window._binCompletionAudit = audit  // set before UI patch so builders can read it
 
-        // Existing behavior: patch the deadlines card once compliance data is in
-        if(!audit) return
-        const compliance = audit.officialBINs[0] || null
-        if(compliance){
-          const el=document.getElementById('deadlines-stat')
-          if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-          window._reportCompliance=compliance  // keep global in sync for summary blocks
-          if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+        if(audit){
+          const compliance = audit.officialBINs[0] || null
+          if(compliance){
+            const el=document.getElementById('deadlines-stat')
+            if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+            window._reportCompliance=compliance
+            if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+          }
+          const cached=_getCached(_ck2)
+          if(cached) _setCached(_ck2,{...cached,compliance,audit})
         }
-        window._binCompletionAudit=audit  // store full audit data for report rendering
-        const cached=_getCached(_ck2)
-        if(cached) _setCached(_ck2,{...cached,compliance,audit})
+
+        applyBINAuditToUI(audit)  // shared UI patching
       }).catch(e=>{
         console.warn('[bin-audit] failed:', e)
       })
@@ -2800,7 +2817,6 @@
           </div>`
         })()}
       </div>
-      <div id="bin-audit-slot"></div>
       <div class="map-info-grid">
         <div class="card" style="padding:14px">
           <div class="card-title" style="margin-bottom:10px">Building map</div>
@@ -2812,14 +2828,14 @@
             ${L84?.property_name?`<div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">Property Name</span><span class="v" style="font-weight:700;font-size:14px;line-height:1.3">${L84.property_name}</span></div>`:''}
             <div class="row" style="padding:5px 0"><span class="k">Address</span><span class="v">${address||'—'}</span></div>
             <div class="row" style="padding:5px 0"><span class="k">BBL</span><span class="v">${fmtBBL(bbl)}</span></div>
-            <div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">BIN(s)</span><span class="v">${(()=>{
+            <div class="row" style="align-items:flex-start;padding:5px 0"><span class="k">BIN(s)</span><span class="v" style="text-align:right;max-width:60%"><span>${(()=>{
               const allBins=L84?.all_bins
               if(!allBins) return bin==='1999999'?`${fmtBIN(bin)} <span style="font-size:10px;color:#b45309">(Placeholder — no standard BIN assigned by the city)</span>`:(fmtBIN(bin)||'—')
               return allBins.split(';').map(b=>b.trim()).filter(Boolean).map(b=>{
                 const isPH=b==='1999999'
                 return fmtBIN(b)+(isPH?' <span style="font-size:10px;color:#b45309">(Placeholder)</span>':'')
               }).join(', ')
-            })()}</span></div>
+            })()}</span><span id="bin-audit-note" style="display:block;font-size:11px;color:#B45309;font-weight:600;margin-top:4px;line-height:1.4"></span></span></div>
             <div class="row" style="padding:5px 0"><span class="k">Borough</span><span class="v">${borough||'—'}</span></div>
             <div class="row" style="padding:5px 0"><span class="k">ZIP</span><span class="v">${zip||'—'}</span></div>
             ${(()=>{
@@ -2883,6 +2899,7 @@
       <div id="full-report" style="display:none">
 
         <div id="exec-summary-block"></div>
+        <div id="bin-audit-slot"></div>
         <div id="rec-actions-block"></div>
 
         <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
@@ -3153,6 +3170,32 @@
     }
   }
 
+  // Shared post-audit UI patching: called from both doSearch and runBuildingSearch
+  // after the audit resolves. Populates the card slot, updates the BIN(s) row note,
+  // and re-renders the exec summary / recommended actions if already visible.
+  function applyBINAuditToUI(audit){
+    const slot = document.getElementById('bin-audit-slot')
+    if(slot) slot.innerHTML = renderBINAuditCard(audit)
+
+    const note = document.getElementById('bin-audit-note')
+    if(note){
+      if(audit && audit.completeness && audit.completeness.missing > 0){
+        const t = audit.completeness.total, m = audit.completeness.missing
+        note.textContent = `⚠ ${m} of ${t} buildings on this BBL are missing from the LL84 filing.`
+      } else {
+        note.textContent = ''
+      }
+    }
+
+    // If the report is already unlocked, re-render the exec summary and actions
+    // so the new BIN audit info shows without requiring a page refresh.
+    const esEl = document.getElementById('exec-summary-block')
+    const raEl = document.getElementById('rec-actions-block')
+    if(esEl && esEl.innerHTML && typeof _populateSummaryBlocks === 'function'){
+      _populateSummaryBlocks()
+    }
+  }
+
   // Render the Multi-BIN Compliance Overview card from an audit object.
   // Handles three states: full audit (with BINs), building not in Google Sheet,
   // and small building (<25k sqft, LL97 CBL = N).
@@ -3190,12 +3233,9 @@
         Possible reasons: less than 25,000 sq ft (not subject to LL97), exempt property type, or not yet catalogued.
       </div>`
     } else if(missing > 0){
-      const missBinList = audit.missingBINs.slice(0,6).map(b => fmtBIN(b.bin)).join(', ')
-      const more = audit.missingBINs.length > 6 ? ` (+${audit.missingBINs.length - 6} more)` : ''
       alertHTML = `<div class="bin-audit-alert">
         <strong>${missing} of ${total} buildings on this BBL are missing from the LL84 filing.</strong>
-        The consultant's submission covered ${covered} building${covered!==1?'s':''}, but NYC DOB recognizes ${total}.
-        Missing BINs: ${missBinList}${more}. This can cause your reported EUI to misrepresent actual site performance.
+        The consultant's submission covered ${covered} building${covered!==1?'s':''}, but NYC DOB recognizes ${total}. This can cause your reported EUI to misrepresent actual site performance. See the full BIN list below.
       </div>`
     } else if(total > 1){
       alertHTML = `<div class="bin-audit-alert info">
@@ -3265,8 +3305,7 @@
           <div class="cp-chip-row">${cpChipsHTML || '<span style="font-size:11px;color:var(--muted)">No pathway data</span>'}</div>
         </div>
       </div>
-      <button type="button" class="bin-audit-toggle" onclick="const d=this.nextElementSibling;d.classList.toggle('show');this.textContent=d.classList.contains('show')?'Hide BIN detail':'Show all ${total} BINs and their status'">Show all ${total} BINs and their status</button>
-      <div class="bin-audit-details">
+      <div class="bin-audit-details show">
         <div class="bin-list">${binListHTML}</div>
       </div>
     </div>`
