@@ -2466,18 +2466,30 @@
       const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
-      // Compliance loads in background — patches deadlines card when ready
+      // PHASE 3+4: BIN Completeness Audit runs in background — patches deadlines card
+      // AND populates the Multi-BIN Compliance Overview card slot. Same logic as doSearch.
       const _bbl2=bbl
-      fetchComplianceData(_bbl2).then(compliance=>{
-        if(!compliance) return
+      runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
         if(window._printSearchToken!==_addrTok1)return
-        const el=document.getElementById('deadlines-stat')
-        if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-        window._reportCompliance=compliance  // keep global in sync for summary blocks
-        if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+
+        // Populate the audit slot (handles null/not-found gracefully)
+        const slot = document.getElementById('bin-audit-slot')
+        if(slot) slot.innerHTML = renderBINAuditCard(audit)
+
+        if(!audit) return
+        const compliance = audit.officialBINs[0] || null
+        if(compliance){
+          const el=document.getElementById('deadlines-stat')
+          if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+          window._reportCompliance=compliance
+          if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+        }
+        window._binCompletionAudit=audit
         const cached=_getCached(_ck2)
-        if(cached) _setCached(_ck2,{...cached,compliance})
-      }).catch(()=>{})
+        if(cached) _setCached(_ck2,{...cached,compliance,audit})
+      }).catch(e=>{
+        console.warn('[bin-audit] failed (runBuildingSearch):', e)
+      })
     }catch(e){
       if(mySeq!==_searchSeq)return  // ignore errors from superseded requests
       showErr(e.message.replace(/\n/g,'<br>'))
