@@ -287,12 +287,41 @@ const BOROUGH_COLORS = {
 
 async function loadMapData(){
   const res = await fetch('/nycenergymap.html', {cache:'default'})
+  if(!res.ok) throw new Error('Map page fetch failed: HTTP '+res.status)
   const html = await res.text()
-  // Match `DATA = { … };` allowing anything inside braces via greedy match up to `;\nGEO`
-  const m = html.match(/DATA\s*=\s*(\{[\s\S]*?\});\s*GEO/)
-  if(!m) throw new Error('DATA object not found in nycenergymap.html')
+
+  // Locate DATA object without regex — regex on 85k-char strings with lazy
+  // quantifiers can hang or silently fail. We find `DATA = {` and then walk
+  // forward tracking brace depth to find the matching `}`.
+  const startKey = 'DATA = {'
+  const startIdx = html.indexOf(startKey)
+  if(startIdx < 0) throw new Error('DATA declaration not found in map page')
+
+  // Position at the opening `{`
+  const openIdx = startIdx + startKey.length - 1
+  let depth = 0
+  let endIdx = -1
+  let inStr = false
+  let strCh = ''
+  for(let i = openIdx; i < html.length; i++){
+    const c = html[i]
+    if(inStr){
+      if(c === '\\'){ i++; continue }
+      if(c === strCh){ inStr = false }
+      continue
+    }
+    if(c === '"' || c === "'"){ inStr = true; strCh = c; continue }
+    if(c === '{'){ depth++ }
+    else if(c === '}'){
+      depth--
+      if(depth === 0){ endIdx = i; break }
+    }
+  }
+  if(endIdx < 0) throw new Error('DATA object braces did not close')
+
+  const literal = html.slice(openIdx, endIdx + 1)
   // eslint-disable-next-line no-new-func
-  return (new Function('return '+m[1]))()
+  return (new Function('return '+literal))()
 }
 
 function pearson(pairs){
@@ -370,10 +399,20 @@ function boroughFinding(rows){
   } catch(e){
     console.error('Failed to load map data:', e)
     document.getElementById('stat-corr').textContent = 'n/a'
-    document.getElementById('finding-lede').textContent = 'The live data pipeline is temporarily unavailable. The analysis in the article structure still holds; refresh the page in a moment to load the current numbers.'
+    document.getElementById('finding-lede').innerHTML =
+      'The live data pipeline is temporarily unavailable.<br>' +
+      '<span style="font-size:12px;color:#94a3b8;font-family:monospace">Reason: ' +
+      (e && e.message ? e.message : String(e)) + '</span>'
     document.getElementById('finding-lede').classList.remove('loading')
     return
   }
+  if(!DATA || typeof DATA !== 'object'){
+    document.getElementById('stat-corr').textContent = 'n/a'
+    document.getElementById('finding-lede').textContent = 'Data loaded but was empty. Refresh in a moment.'
+    document.getElementById('finding-lede').classList.remove('loading')
+    return
+  }
+  console.log('[energy-equity] DATA loaded, ZIP count:', Object.keys(DATA).length)
 
   // Build the analytic frame: one row per ZIP with usable eui + income
   const rows = Object.entries(DATA)
