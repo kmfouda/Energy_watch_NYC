@@ -602,6 +602,41 @@
   .stats-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin-bottom:16px}
   @media(max-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:500px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+
+  /* ── Multi-BIN Compliance Overview Card ── */
+  .bin-audit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
+  .bin-audit-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:12px}
+  .bin-audit-title .badge{padding:2px 8px;border-radius:10px;font-size:10px;background:var(--navy-lt);color:var(--navy)}
+  .bin-audit-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+  @media(max-width:640px){.bin-audit-metrics{grid-template-columns:repeat(2,1fr)}}
+  .bin-audit-metric{padding:10px 12px;background:var(--surface2);border:1px solid var(--border-lt);border-radius:6px}
+  .bin-audit-metric .m-val{font-size:22px;font-weight:700;color:var(--text);line-height:1.1;letter-spacing:-.02em}
+  .bin-audit-metric .m-val.warn{color:#B45309}
+  .bin-audit-metric .m-val.bad{color:#991b1b}
+  .bin-audit-metric .m-val.good{color:#1A6B41}
+  .bin-audit-metric .m-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+  .bin-audit-metric .m-sub{font-size:11px;color:var(--faint);margin-top:2px}
+  .bin-audit-bar{height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden;margin:6px 0}
+  .bin-audit-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+  .bin-audit-alert{background:#FFFBEB;border:1px solid #FDE68A;border-left:4px solid #F59E0B;border-radius:6px;padding:10px 14px;font-size:13px;color:#92400E;line-height:1.5;margin-bottom:12px}
+  .bin-audit-alert.info{background:#EBF1F8;border-color:#c3d3e6;border-left-color:#1D5F8C;color:#0D2E54}
+  .bin-audit-alert.error{background:#FEF2F2;border-color:#FECACA;border-left-color:#991B1B;color:#991b1b}
+  .bin-audit-alert strong{font-weight:700}
+  .bin-audit-toggle{background:transparent;border:1px solid var(--border);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--muted);cursor:pointer;font-weight:600;transition:all .15s}
+  .bin-audit-toggle:hover{background:var(--surface2);color:var(--navy);border-color:var(--navy-lt)}
+  .bin-audit-details{margin-top:12px;border-top:1px solid var(--border-lt);padding-top:12px;display:none}
+  .bin-audit-details.show{display:block}
+  .bin-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;font-size:12px}
+  .bin-row{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--surface2);border:1px solid var(--border-lt);border-radius:5px;font-variant-numeric:tabular-nums}
+  .bin-row.missing{background:#FEF3C7;border-color:#FDE68A}
+  .bin-row .b-bin{font-weight:600;color:var(--text)}
+  .bin-row .b-cp{font-size:10px;padding:2px 6px;border-radius:4px;background:#EBF1F8;color:var(--navy);font-weight:600}
+  .bin-row .b-status{font-size:10px}
+  .bin-row.missing .b-status{color:#92400E}
+  .bin-row.covered .b-status{color:#1A6B41}
+  .cp-chip-row{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+  .cp-chip{padding:3px 9px;border-radius:10px;background:#EBF1F8;color:var(--navy);font-weight:600}
+  .cp-chip .c-n{font-weight:700}
   .stat{
     background:var(--surface);border-radius:var(--radius);padding:14px;
     border:1px solid var(--border);box-shadow:var(--shadow-sm);
@@ -2549,22 +2584,31 @@
       const _addrTok1=window._printSearchToken||0
       _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
       _loadHistLL84(bin,bbl,_ck2)
-      // PHASE 3: Compliance & BIN Audit loads in background — patches deadlines card when ready
+      // PHASE 3: Compliance & BIN Audit loads in background — patches deadlines card AND
+      // populates the Multi-BIN Compliance Overview card slot.
       const _bbl2=bbl
       runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
-        if(!audit) return
         if(window._printSearchToken!==_addrTok1)return
-        // Extract old-style compliance object for backward compatibility
+
+        // Populate the audit slot regardless (renderBINAuditCard handles the null/not-found case)
+        const slot = document.getElementById('bin-audit-slot')
+        if(slot) slot.innerHTML = renderBINAuditCard(audit)
+
+        // Existing behavior: patch the deadlines card once compliance data is in
+        if(!audit) return
         const compliance = audit.officialBINs[0] || null
-        if(!compliance) return
-        const el=document.getElementById('deadlines-stat')
-        if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-        window._reportCompliance=compliance  // keep global in sync for summary blocks
+        if(compliance){
+          const el=document.getElementById('deadlines-stat')
+          if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
+          window._reportCompliance=compliance  // keep global in sync for summary blocks
+          if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
+        }
         window._binCompletionAudit=audit  // store full audit data for report rendering
-        if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
         const cached=_getCached(_ck2)
         if(cached) _setCached(_ck2,{...cached,compliance,audit})
-      }).catch(()=>{})
+      }).catch(e=>{
+        console.warn('[bin-audit] failed:', e)
+      })
     }catch(e){
       if(mySeq!==_searchSeq)return  // ignore errors from superseded requests
       showErr(e.message.replace(/\n/g,'<br>'))
@@ -2744,6 +2788,7 @@
           </div>`
         })()}
       </div>
+      <div id="bin-audit-slot"></div>
       <div class="map-info-grid">
         <div class="card" style="padding:14px">
           <div class="card-title" style="margin-bottom:10px">Building map</div>
@@ -3094,6 +3139,125 @@
         ? `NYC DOB recognizes ${totalOfficial} buildings. Your LL84 filing covers ${coveredByLL84}. Missing: ${missingBINs.map(b => b.bin).join(', ')}`
         : `All ${totalOfficial} buildings included in LL84 filing ✓`
     }
+  }
+
+  // Render the Multi-BIN Compliance Overview card from an audit object.
+  // Handles three states: full audit (with BINs), building not in Google Sheet,
+  // and small building (<25k sqft, LL97 CBL = N).
+  function renderBINAuditCard(audit){
+    if(!audit) return ''
+
+    const total = audit.completeness.total
+    const covered = audit.completeness.covered
+    const missing = audit.completeness.missing
+    const pct = audit.completeness.percentage
+
+    // Categorize BINs by LL97 status for the pathway breakdown
+    const ll97Yes = audit.officialBINs.filter(b => b.ll97 === 'Y')
+    const ll97No  = audit.officialBINs.filter(b => b.ll97 === 'N')
+
+    // Count each CP pathway among Y-subject buildings
+    const cpCounts = {}
+    ll97Yes.forEach(b => {
+      const cp = 'CP' + (b.ll97Pathway ?? '?')
+      cpCounts[cp] = (cpCounts[cp] || 0) + 1
+    })
+
+    // Coverage color (bar + metric)
+    let coverageClass = 'good'
+    let barColor = '#1A6B41'
+    if(pct < 100 && pct >= 60){ coverageClass = 'warn'; barColor = '#B45309' }
+    if(pct < 60){ coverageClass = 'bad'; barColor = '#991b1b' }
+
+    // Alert bar (only when there's something to say)
+    let alertHTML = ''
+    if(total === 0){
+      // Building not in Google Sheet at all
+      alertHTML = `<div class="bin-audit-alert error">
+        <strong>Not found in NYC DOB LL97 records.</strong> This building isn't in the official Article 320 compliance list.
+        Possible reasons: less than 25,000 sq ft (not subject to LL97), exempt property type, or not yet catalogued.
+      </div>`
+    } else if(missing > 0){
+      const missBinList = audit.missingBINs.slice(0,6).map(b => fmtBIN(b.bin)).join(', ')
+      const more = audit.missingBINs.length > 6 ? ` (+${audit.missingBINs.length - 6} more)` : ''
+      alertHTML = `<div class="bin-audit-alert">
+        <strong>${missing} of ${total} buildings on this BBL are missing from the LL84 filing.</strong>
+        The consultant's submission covered ${covered} building${covered!==1?'s':''}, but NYC DOB recognizes ${total}.
+        Missing BINs: ${missBinList}${more}. This can cause your reported EUI to misrepresent actual site performance.
+      </div>`
+    } else if(total > 1){
+      alertHTML = `<div class="bin-audit-alert info">
+        <strong>All ${total} buildings on this BBL are covered in the LL84 filing.</strong>
+        The consultant's submission matches DOB's official building list for this lot.
+      </div>`
+    }
+
+    // If ONLY covered BINs exist and total is 1, this card is low-value — hide it entirely
+    if(total === 1 && missing === 0){
+      return ''
+    }
+
+    // Pathway breakdown chips
+    let cpChipsHTML = ''
+    if(Object.keys(cpCounts).length){
+      cpChipsHTML = Object.entries(cpCounts).sort().map(([cp,n]) =>
+        `<span class="cp-chip"><span class="c-n">${n}</span> on ${cp}</span>`
+      ).join('')
+    }
+    if(ll97No.length){
+      cpChipsHTML += `<span class="cp-chip" style="background:#f3f4f6;color:#6b7280"><span class="c-n">${ll97No.length}</span> not on LL97</span>`
+    }
+
+    // Not-found early return with a lighter card
+    if(total === 0){
+      return `<div class="bin-audit-card">
+        <div class="bin-audit-title">Multi-BIN Compliance Overview <span class="badge">DOB vs. LL84</span></div>
+        ${alertHTML}
+      </div>`
+    }
+
+    // Detailed BIN list (initially hidden)
+    const binListHTML = audit.officialBINs.map(b => {
+      const isMissing = audit.missingBINs.some(m => m.bin === b.bin)
+      const statusIcon = isMissing ? '&#9888; Missing' : '&#10003; In LL84'
+      const cpLabel = b.ll97 === 'Y' ? ('CP'+(b.ll97Pathway ?? '?')) : 'Not LL97'
+      return `<div class="bin-row ${isMissing ? 'missing' : 'covered'}">
+        <span class="b-bin">${fmtBIN(b.bin)}</span>
+        <span class="b-cp">${cpLabel}</span>
+        <span class="b-status">${statusIcon}</span>
+      </div>`
+    }).join('')
+
+    return `<div class="bin-audit-card">
+      <div class="bin-audit-title">Multi-BIN Compliance Overview <span class="badge">DOB vs. LL84</span></div>
+      ${alertHTML}
+      <div class="bin-audit-metrics">
+        <div class="bin-audit-metric">
+          <div class="m-val">${total}</div>
+          <div class="m-lbl">Buildings (BINs) on this BBL</div>
+          <div class="m-sub">Per NYC DOB records</div>
+        </div>
+        <div class="bin-audit-metric">
+          <div class="m-val ${coverageClass}">${covered}<span style="font-size:12px;font-weight:400;color:var(--muted)"> / ${total}</span></div>
+          <div class="m-lbl">Included in LL84 filing</div>
+          <div class="bin-audit-bar"><div class="bin-audit-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>
+          <div class="m-sub">${pct}% coverage</div>
+        </div>
+        <div class="bin-audit-metric">
+          <div class="m-val ${missing>0?'warn':'good'}">${missing}</div>
+          <div class="m-lbl">Missing from LL84</div>
+          <div class="m-sub">${missing>0?'Consultant should re-file':'Filing is complete'}</div>
+        </div>
+        <div class="bin-audit-metric">
+          <div class="m-lbl" style="margin-top:0;margin-bottom:8px">LL97 pathway breakdown</div>
+          <div class="cp-chip-row">${cpChipsHTML || '<span style="font-size:11px;color:var(--muted)">No pathway data</span>'}</div>
+        </div>
+      </div>
+      <button type="button" class="bin-audit-toggle" onclick="const d=this.nextElementSibling;d.classList.toggle('show');this.textContent=d.classList.contains('show')?'Hide BIN detail':'Show all ${total} BINs and their status'">Show all ${total} BINs and their status</button>
+      <div class="bin-audit-details">
+        <div class="bin-list">${binListHTML}</div>
+      </div>
+    </div>`
   }
 
   // Extract BINs from LL84 filing data
