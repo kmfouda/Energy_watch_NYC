@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>NYC Building Energy Intensity — LL84 2024</title>
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <style>
@@ -37,15 +39,22 @@ html,body{min-height:100%;margin:0;padding:0}body{display:flex;flex-direction:co
 .nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
 
 /* ── Content ── */
-/* Map height = 2x the space it used to get (viewport minus header 89px + topbar 52px + nav 44px).
-   Page scrolls; sticky header stays put. Reverts to 1x on narrow screens. */
-.content{display:grid;grid-template-columns:1fr 340px;overflow:hidden;height:calc((100vh - 185px) * 2)}
-@media(max-width:880px){.content{height:calc(100vh - 185px)}}
+/* Map gets a full screen to itself rather than sharing one with the footer:
+   100vh minus the site header (89px), topbar (52px) and borough nav (44px).
+   The footer then sits below the fold and the page scrolls to reach it. */
+.content{display:grid;grid-template-columns:1fr 340px;overflow:hidden;height:calc(100vh - 185px);min-height:520px}
 .map-area{position:relative;overflow:hidden;background:var(--bg)}
-#map-svg{width:100%;height:100%;display:block}
+#map-svg{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#map-svg:active{cursor:grabbing}
+
+/* ── Zoom controls ── */
+.zoom-ctl{position:absolute;bottom:20px;right:16px;display:flex;flex-direction:column;gap:4px;z-index:6}
+.zoom-ctl button{width:32px;height:32px;border:1px solid #D1D5DB;background:#ffffff;border-radius:7px;color:#000000;font-size:16px;font-weight:600;font-family:var(--font);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.zoom-ctl button:hover{background:#eef2f7}
+.zoom-ctl button.reset{font-size:12px}
 
 /* ── ZIP paths ── */
-.zip-path{stroke:#000000;stroke-width:0.5px;cursor:pointer;transition:stroke .1s,stroke-width .1s,filter .1s}
+.zip-path{stroke:#000000;stroke-width:0.5px;cursor:pointer;transition:stroke .1s,stroke-width .1s,filter .1s;vector-effect:non-scaling-stroke}
 .zip-path:hover{stroke:#000000;stroke-width:1.2px;filter:brightness(1.3)}
 .zip-path.selected{stroke:#000000;stroke-width:1.8px;filter:brightness(1.2)}
 .zip-path.dimmed{opacity:0.15}
@@ -229,7 +238,13 @@ header{background:#fff;padding:14px 32px;border-bottom:1px solid #CBD5E0;positio
         <div class="leg-title" id="leg-title">Site EUI &mdash; kBTU/ft²</div>
         <div class="leg-bar" id="leg-bar"></div>
         <div class="leg-ticks" id="leg-ticks"></div>
-        <div class="leg-note">Click any ZIP to inspect</div>
+        <div class="leg-note">Click any ZIP to inspect &middot; scroll to zoom, drag to pan</div>
+      </div>
+
+      <div class="zoom-ctl">
+        <button onclick="mapZoom(1.6)" title="Zoom in" aria-label="Zoom in">+</button>
+        <button onclick="mapZoom(0.625)" title="Zoom out" aria-label="Zoom out">&minus;</button>
+        <button class="reset" onclick="mapZoomReset()" title="Reset zoom" aria-label="Reset zoom">&#8634;</button>
       </div>
     </div>
 
@@ -522,11 +537,15 @@ window.selectZip = function(z){
 
 // ── Map ───────────────────────────────────────────────────────────────────────
 let projFn = null;
+let zoomBehavior = null;   // shared so the +/-/reset buttons can drive it
 
 function renderMap(){
   const svg = d3.select('#map-svg');
   svg.selectAll('*').remove();
   const W = svg.node().clientWidth||800, H = svg.node().clientHeight||600;
+
+  // Everything is drawn inside this layer so zoom/pan transforms it as one unit
+  const g = svg.append('g').attr('class','zoom-layer');
 
   // Filter features for current view
   const inView = view==='all' ? GEO.features
@@ -539,7 +558,7 @@ function renderMap(){
 
   // Draw all NYC outlines dimmed, then overlay borough
   if(view!=='all'){
-    svg.selectAll('.zip-bg')
+    g.selectAll('.zip-bg')
       .data(GEO.features)
       .join('path')
       .attr('d', d3.geoPath(projFn))
@@ -548,7 +567,7 @@ function renderMap(){
       .attr('stroke-width','0.4px');
   }
 
-  svg.selectAll('.zip-path')
+  g.selectAll('.zip-path')
     .data(GEO.features)
     .join('path')
     .attr('class', f=>{
@@ -594,7 +613,7 @@ function renderMap(){
       {n:'STATEN IS.', lon:-74.150,lat:40.579},
     ].forEach(b=>{
       const [px,py]=projFn([b.lon,b.lat]);
-      svg.append('text').attr('x',px).attr('y',py).attr('text-anchor','middle')
+      g.append('text').attr('x',px).attr('y',py).attr('text-anchor','middle')
         .attr('fill','rgba(255,255,255,0.13)').attr('font-family',"'DM Sans',sans-serif")
         .attr('font-size','11px').attr('font-weight','700').attr('letter-spacing','0.12em')
         .attr('pointer-events','none').text(b.n);
@@ -608,12 +627,12 @@ function renderMap(){
       if(!c||isNaN(c[0])) return;
       const b=path.bounds(f), bw=b[1][0]-b[0][0], bh=b[1][1]-b[0][1];
       if(bw<12||bh<9) return;
-      svg.append('text').attr('x',c[0]).attr('y',c[1]-(bw>24&&bh>16?4:0))
+      g.append('text').attr('x',c[0]).attr('y',c[1]-(bw>24&&bh>16?4:0))
         .attr('text-anchor','middle').attr('pointer-events','none')
         .attr('fill','rgba(255,255,255,0.82)').attr('font-family',`'IBM Plex Mono',monospace`)
         .attr('font-size','8px').attr('font-weight','600').text(z);
       if(bw>24&&bh>16)
-        svg.append('text').attr('x',c[0]).attr('y',c[1]+8)
+        g.append('text').attr('x',c[0]).attr('y',c[1]+8)
           .attr('text-anchor','middle').attr('pointer-events','none')
           .attr('fill','rgba(255,255,255,0.50)').attr('font-family',`'IBM Plex Mono',monospace`)
           .attr('font-size','7px').text(fmt(d.eui));
@@ -621,6 +640,27 @@ function renderMap(){
   }
 
   if(selZip) d3.select(`[data-zip="${selZip}"]`).classed('selected',true);
+
+  // ── Zoom / pan ──
+  // Scroll wheel or pinch to zoom, drag to pan. translateExtent keeps the map
+  // from being dragged off-screen. Reset to 1x whenever the view is re-rendered.
+  zoomBehavior = d3.zoom()
+    .scaleExtent([1, 12])
+    .translateExtent([[0,0],[W,H]])
+    .on('zoom', ev => g.attr('transform', ev.transform));
+  svg.call(zoomBehavior);
+  svg.on('dblclick.zoom', null);        // avoid a jarring jump on an accidental double-click
+  svg.call(zoomBehavior.transform, d3.zoomIdentity);
+}
+
+// Zoom controls
+function mapZoom(factor){
+  if(!zoomBehavior) return;
+  d3.select('#map-svg').transition().duration(220).call(zoomBehavior.scaleBy, factor);
+}
+function mapZoomReset(){
+  if(!zoomBehavior) return;
+  d3.select('#map-svg').transition().duration(300).call(zoomBehavior.transform, d3.zoomIdentity);
 }
 
 // ── Event handlers ────────────────────────────────────────────────────────────
