@@ -62,9 +62,16 @@ main{flex:1;padding:48px 24px}
 .chart-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:4px}
 .chart-sub{font-size:11px;color:var(--faint);margin-bottom:12px}
 .chart-box{position:relative;height:380px}
-.chart-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin-top:10px;justify-content:center}
-.chart-legend .lg{display:inline-flex;align-items:center;gap:5px}
-.chart-legend .sw{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--muted);margin-top:10px;justify-content:center;align-items:center}
+.chart-legend .lg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border:1px solid var(--border);border-radius:14px;background:#fff;cursor:pointer;user-select:none;transition:all .15s;font-family:inherit;font-size:11px;color:var(--muted)}
+.chart-legend .lg:hover{border-color:#9db3cc;background:#f6f9fc}
+.chart-legend .lg.off{opacity:.4;background:#f1f5f9}
+.chart-legend .lg.off .sw{background:#cbd5e1!important}
+.chart-legend .sw{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.chart-legend .lg-reset{padding:4px 10px;border:1px solid var(--border);border-radius:14px;background:#fff;cursor:pointer;font-family:inherit;font-size:11px;color:var(--navy);font-weight:600;transition:all .15s}
+.chart-legend .lg-reset:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chart-legend .lg-hint{width:100%;text-align:center;font-size:10.5px;color:var(--faint);margin-top:2px}
+.chart-note{font-size:11px;color:var(--faint);text-align:center;margin-top:6px;min-height:15px}
 .tables{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
 @media(max-width:640px){.tables{grid-template-columns:1fr}}
 .tbl{background:#fafbfd;border:1px solid var(--border);border-radius:10px;padding:16px}
@@ -158,6 +165,7 @@ main{flex:1;padding:48px 24px}
         <div class="chart-sub">Each dot = one ZIP code. Hover for details.</div>
         <div class="chart-box"><canvas id="scatter"></canvas></div>
         <div class="chart-legend" id="scatter-legend"></div>
+        <div class="chart-note" id="scatter-note"></div>
       </div>
 
       <h2>What the data shows</h2>
@@ -491,8 +499,6 @@ function typeFinding(typeRows){
     document.getElementById('finding-lede').classList.remove('loading')
     return
   }
-  console.log('[energy-equity] DATA loaded, ZIP count:', Object.keys(DATA).length)
-
   // Build the analytic frame: one row per ZIP with usable eui + income.
   // Borough gets normalized to our canonical uppercase form so the color
   // lookup and grouping stay consistent regardless of source casing.
@@ -601,7 +607,7 @@ function typeFinding(typeRows){
     pointHoverRadius: 6,
   }))
 
-  new Chart(document.getElementById('scatter'), {
+  const scatterChart = new Chart(document.getElementById('scatter'), {
     type: 'scatter',
     data: { datasets },
     options: {
@@ -637,10 +643,88 @@ function typeFinding(typeRows){
     }
   })
 
+  // ── Interactive legend ──────────────────────────────────────────────────
+  // Click a borough to show/hide it. The correlation under the chart recomputes
+  // from whatever is currently visible, so you can compare any subset directly
+  // (e.g. Bronx vs. Manhattan alone).
   const lg = document.getElementById('scatter-legend')
-  lg.innerHTML = Object.entries(BOROUGH_COLORS).map(([b, c]) =>
-    `<span class="lg"><span class="sw" style="background:${c}"></span>${b.charAt(0)+b.slice(1).toLowerCase()}</span>`
-  ).join('')
+  const note = document.getElementById('scatter-note')
+
+  // Build from the actual datasets array so button index matches dataset index
+  lg.innerHTML = datasets.map((ds, i) =>
+    `<button type="button" class="lg" data-idx="${i}">
+      <span class="sw" style="background:${ds.borderColor}"></span>${ds.label}
+    </button>`
+  ).join('') + `<button type="button" class="lg-reset">Show all</button>
+    <div class="lg-hint">Click a borough to hide it &middot; double-click to isolate</div>`
+
+  function visibleRows(){
+    const shown = datasets
+      .map((ds, i) => scatterChart.isDatasetVisible(i) ? ds.label.toUpperCase() : null)
+      .filter(Boolean)
+    return rows.filter(x => shown.includes(x.borough))
+  }
+
+  function updateNote(){
+    const vis = visibleRows()
+    const shownLabels = datasets
+      .map((ds, i) => scatterChart.isDatasetVisible(i) ? ds.label : null)
+      .filter(Boolean)
+
+    if(vis.length < 3){
+      note.textContent = vis.length === 0
+        ? 'No boroughs selected.'
+        : `Only ${vis.length} ZIP${vis.length===1?'':'s'} selected — too few for a meaningful correlation.`
+      return
+    }
+    const rSub = pearson(vis.map(x => [x.income, x.eui]))
+    const scope = shownLabels.length === datasets.length
+      ? 'All boroughs'
+      : shownLabels.join(' + ')
+    note.innerHTML = `<strong>${scope}</strong> &middot; ${vis.length} ZIPs &middot; correlation <strong>${(rSub>=0?'+':'')+rSub.toFixed(2)}</strong>`
+  }
+
+  function syncLegendState(){
+    lg.querySelectorAll('.lg[data-idx]').forEach(btn => {
+      const i = parseInt(btn.dataset.idx, 10)
+      btn.classList.toggle('off', !scatterChart.isDatasetVisible(i))
+    })
+    updateNote()
+  }
+
+  // Single click toggles; double-click isolates that borough
+  let clickTimer = null
+  lg.querySelectorAll('.lg[data-idx]').forEach(btn => {
+    const i = parseInt(btn.dataset.idx, 10)
+
+    btn.addEventListener('click', () => {
+      if(clickTimer){ clearTimeout(clickTimer); clickTimer = null; return }  // let dblclick win
+      clickTimer = setTimeout(() => {
+        clickTimer = null
+        scatterChart.setDatasetVisibility(i, !scatterChart.isDatasetVisible(i))
+        scatterChart.update()
+        syncLegendState()
+      }, 200)
+    })
+
+    btn.addEventListener('dblclick', () => {
+      if(clickTimer){ clearTimeout(clickTimer); clickTimer = null }
+      const isolated = datasets.every((_, j) =>
+        j === i ? scatterChart.isDatasetVisible(j) : !scatterChart.isDatasetVisible(j))
+      // If already isolated, restore everything; otherwise isolate this one
+      datasets.forEach((_, j) => scatterChart.setDatasetVisibility(j, isolated ? true : j === i))
+      scatterChart.update()
+      syncLegendState()
+    })
+  })
+
+  lg.querySelector('.lg-reset').addEventListener('click', () => {
+    datasets.forEach((_, j) => scatterChart.setDatasetVisibility(j, true))
+    scatterChart.update()
+    syncLegendState()
+  })
+
+  syncLegendState()
 })()
 </script>
 
