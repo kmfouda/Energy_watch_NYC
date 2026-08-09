@@ -2447,7 +2447,18 @@
     // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
     const _ck=bbl||('bin:'+bin)
     const _hit=_getCached(_ck)
-    if(_hit){if(mySeq===_searchSeq)renderDash(_hit);return}
+    if(_hit){
+      if(mySeq===_searchSeq){
+        renderDash(_hit)
+        // Re-apply cached BIN audit so the card/note render on this page too
+        if(_hit.audit){
+          window._binCompletionAudit = _hit.audit
+          if(_hit.compliance) window._reportCompliance = _hit.compliance
+          applyBINAuditToUI(_hit.audit)
+        }
+      }
+      return
+    }
 
     try{
       // Resolve missing BBL/BIN
@@ -2603,7 +2614,18 @@
       // Cache shortcut — skip all API calls if we've searched this BBL/BIN recently
       const _ck=bbl||('bin:'+bin)
       const _hit=_getCached(_ck)
-      if(_hit){if(mySeq===_searchSeq)renderDash(_hit);return}
+      if(_hit){
+        if(mySeq===_searchSeq){
+          renderDash(_hit)
+          // Re-apply cached BIN audit so the card/note render on this page too
+          if(_hit.audit){
+            window._binCompletionAudit = _hit.audit
+            if(_hit.compliance) window._reportCompliance = _hit.compliance
+            applyBINAuditToUI(_hit.audit)
+          }
+        }
+        return
+      }
 
       const [violations,ll84]=await Promise.all([
         (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
