@@ -2452,8 +2452,12 @@
     try{
       // Resolve missing BBL/BIN
       if(bin&&!bbl){
-        const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
-        if(v1[0]) bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+        // Try CBL first (authoritative), then Violations as fallback
+        bbl = await lookupBBLByBIN(bin)
+        if(!bbl){
+          const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
+          if(v1[0]) bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+        }
       }
       if(bbl&&!bin){
         const blockPad=bbl.slice(1,6)
@@ -2565,19 +2569,29 @@
 
       } else {
         bin=raw.replace(/\s/g,'')
-        const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
-        if(v1[0]){
-          // violations: block="04289", lot="00001" — already zero-padded
-          bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+
+        // PRIMARY: Look up the BIN in the CBL Google Sheet first (authoritative DOB source).
+        // Catches BINs that are officially catalogued but have no violations and aren't in
+        // any LL84 filing yet — exactly the case our Multi-BIN audit warns about.
+        bbl = await lookupBBLByBIN(bin)
+
+        // FALLBACK 1: DOB Violations API
+        if(!bbl){
+          const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
+          if(v1[0]){
+            // violations: block="04289", lot="00001" — already zero-padded
+            bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
+            dbLog('ok','BBL resolved from Violations: '+bbl)
+          }
         }
-        // BBL still unknown (BIN has no violations) — resolve from LL84 NOW so
-        // fetchViolations can do a lot-wide BBL search and find violations on sibling BINs
+
+        // FALLBACK 2: LL84 (last resort; also enables lot-wide BBL search in fetchViolations)
         if(!bbl){
           const ds=LL84_DATASETS[LL84_DATASETS.length-1]
           const bq=_binQL(ds,bin)
           const l1=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',1):[]
           if(l1[0]) bbl=normBBL(l1[0][ds.bblField]||'')
-          dbLog(bbl?'ok':'warn',bbl?'BBL resolved from LL84: '+bbl:'BBL unknown after LL84 fallback for BIN '+bin)
+          dbLog(bbl?'ok':'warn',bbl?'BBL resolved from LL84: '+bbl:'BBL unknown after all fallbacks for BIN '+bin)
         }
       }
 
@@ -3068,6 +3082,34 @@
         ll87:(c[5]?.v??'').toString().toUpperCase(),
       }
     }catch(e){dbLog('err','fetchComplianceData: '+e.message);return null}
+  }
+
+  // Resolve BIN → BBL from the CBL Google Sheet (authoritative NYC DOB source).
+  // Returns the 10-digit BBL string, or null if the BIN isn't in the sheet.
+  // Called first during BIN search so users can look up buildings that are in the
+  // official CBL but have no violations and aren't in any LL84 filing yet.
+  async function lookupBBLByBIN(bin){
+    if(!bin)return null
+    try{
+      const binNum=parseInt(bin,10)
+      if(!binNum)return null
+      // Column A = BBL, Column B = BIN
+      const q=encodeURIComponent(`SELECT A WHERE B=${binNum} LIMIT 1`)
+      const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
+      const res=await fetch(url)
+      const text=await res.text()
+      const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
+      const row=json.table?.rows?.[0]
+      if(!row) return null
+      const rawBBL = row.c[0]?.v
+      if(!rawBBL) return null
+      const bbl = normBBL(String(rawBBL))
+      dbLog('ok', `CBL: BIN ${bin} → BBL ${bbl}`)
+      return bbl
+    }catch(e){
+      dbLog('warn', 'lookupBBLByBIN: ' + e.message)
+      return null
+    }
   }
 
   // V2: Returns ALL BINs for a BBL (completeness audit)
