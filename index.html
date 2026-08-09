@@ -2429,6 +2429,76 @@
   }
 
   // ── Shared building data fetch (used by autocomplete pick + doSearch) ────────
+  // ── Shared search tail ───────────────────────────────────────────────────────
+  // Everything both doSearch() and runBuildingSearch() do once BBL/BIN are resolved:
+  // parallel data fetch, field resolution, render, cache, and the background BIN audit.
+  // Keeping this in one place prevents the two search paths from drifting apart —
+  // a bug we hit repeatedly when the audit was only wired into one of them.
+  async function finalizeSearch({bbl, bin, lat, lng, mySeq, addressFallback}){
+    const [violations, ll84] = await Promise.all([
+      (bin||bbl) ? fetchViolations(bin,bbl) : Promise.resolve([]),
+      (bin||bbl) ? fetchLatestLL84(bin,bbl) : Promise.resolve([]),
+    ])
+    window._ll84Data = ll84  // exposed for debugging in console
+
+    // Backfill identifiers from whatever the APIs returned
+    if(!bin && violations[0]) bin = violations[0].bin || ''
+    if(!bbl && violations[0]) bbl = buildBBL(violations[0].boro, violations[0].block, violations[0].lot)
+
+    const ll84last = ll84.length ? ll84[ll84.length-1] : null
+    if(!bbl && ll84last?.bbl) bbl = normBBL(ll84last.bbl)
+
+    const address = ll84last?.address_1_self_reported || addressFallback(bbl, bin)
+    const borough = BORO_NAMES[bbl?.[0]] || ''
+    const zip = ll84last?.postal_code || ''
+
+    if(mySeq !== _searchSeq) return  // user navigated away mid-load — abort silently
+
+    renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+
+    const _ck2 = bbl || ('bin:'+bin)
+    const _addrTok1 = window._printSearchToken || 0
+    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+    _loadHistLL84(bin,bbl,_ck2)
+
+    // BIN Completeness Audit runs in background — patches the deadlines card, populates
+    // the Multi-BIN Compliance Overview slot, updates the BIN row note, and re-renders
+    // the exec summary + recommended actions if they're already visible.
+    const _bbl2 = bbl
+    runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
+      if(window._printSearchToken !== _addrTok1) return
+
+      window._binCompletionAudit = audit  // set before UI patch so builders can read it
+
+      if(audit){
+        const compliance = audit.officialBINs[0] || null
+        if(compliance){
+          const el = document.getElementById('deadlines-stat')
+          if(el) el.outerHTML = rDeadlines(compliance,_bbl2)
+          window._reportCompliance = compliance
+          if(window._printSummaryData) window._printSummaryData.deadlinesHTML = rDeadlines(compliance,_bbl2)
+        }
+        const cached = _getCached(_ck2)
+        if(cached) _setCached(_ck2,{...cached,compliance,audit})
+      }
+
+      applyBINAuditToUI(audit)
+    }).catch(e=>{
+      console.warn('[bin-audit] failed:', e)
+    })
+  }
+
+  // Shared cache-hit handler — restores the audit UI so a cached render looks
+  // identical to a fresh one.
+  function _applyCacheHit(hit){
+    renderDash(hit)
+    if(hit.audit){
+      window._binCompletionAudit = hit.audit
+      if(hit.compliance) window._reportCompliance = hit.compliance
+      applyBINAuditToUI(hit.audit)
+    }
+  }
+
   async function runBuildingSearch({bin,bbl,address,borough,zip,lat,lng}, _inheritedSeq){
     // If called from doSearch with an existing token, inherit it so the post-geocode
     // handoff doesn't re-anoint a superseded request as "current".
@@ -2447,18 +2517,7 @@
     // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
     const _ck=bbl||('bin:'+bin)
     const _hit=_getCached(_ck)
-    if(_hit){
-      if(mySeq===_searchSeq){
-        renderDash(_hit)
-        // Re-apply cached BIN audit so the card/note render on this page too
-        if(_hit.audit){
-          window._binCompletionAudit = _hit.audit
-          if(_hit.compliance) window._reportCompliance = _hit.compliance
-          applyBINAuditToUI(_hit.audit)
-        }
-      }
-      return
-    }
+    if(_hit){ if(mySeq===_searchSeq) _applyCacheHit(_hit); return }
 
     try{
       // Resolve missing BBL/BIN
@@ -2479,48 +2538,9 @@
         bin=v1[0]?.bin||''
       }
 
-      const [violations,ll84]=await Promise.all([
-        (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
-        bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
-      ])
-
-      if(!bin&&violations[0]) bin=violations[0].bin||''
-      if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
-
-      const ll84last=ll84.length?ll84[ll84.length-1]:null
-      if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
-      address=ll84last?.address_1_self_reported||(bin?`BIN ${bin}`:'—')
-      borough=BORO_NAMES[bbl?.[0]]||''
-      zip=ll84last?.postal_code||''
-
-      if(mySeq!==_searchSeq)return  // user navigated away mid-load — abort silently
-      renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
-      const _ck2=bbl||('bin:'+bin)
-      const _addrTok1=window._printSearchToken||0
-      _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
-      _loadHistLL84(bin,bbl,_ck2)
-      // PHASE 3/4: BIN Audit — same logic as doSearch, shared UI patcher.
-      const _bbl2=bbl
-      runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
-        if(window._printSearchToken!==_addrTok1)return
-
-        window._binCompletionAudit = audit
-
-        if(audit){
-          const compliance = audit.officialBINs[0] || null
-          if(compliance){
-            const el=document.getElementById('deadlines-stat')
-            if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-            window._reportCompliance=compliance
-            if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
-          }
-          const cached=_getCached(_ck2)
-          if(cached) _setCached(_ck2,{...cached,compliance,audit})
-        }
-
-        applyBINAuditToUI(audit)
-      }).catch(e=>{
-        console.warn('[bin-audit] failed (runBuildingSearch):', e)
+      await finalizeSearch({
+        bbl, bin, lat, lng, mySeq,
+        addressFallback: (b, n) => n ? `BIN ${n}` : '—'
       })
     }catch(e){
       if(mySeq!==_searchSeq)return  // ignore errors from superseded requests
@@ -2614,65 +2634,11 @@
       // Cache shortcut — skip all API calls if we've searched this BBL/BIN recently
       const _ck=bbl||('bin:'+bin)
       const _hit=_getCached(_ck)
-      if(_hit){
-        if(mySeq===_searchSeq){
-          renderDash(_hit)
-          // Re-apply cached BIN audit so the card/note render on this page too
-          if(_hit.audit){
-            window._binCompletionAudit = _hit.audit
-            if(_hit.compliance) window._reportCompliance = _hit.compliance
-            applyBINAuditToUI(_hit.audit)
-          }
-        }
-        return
-      }
+      if(_hit){ if(mySeq===_searchSeq) _applyCacheHit(_hit); return }
 
-      const [violations,ll84]=await Promise.all([
-        (bin||bbl)?fetchViolations(bin,bbl):Promise.resolve([]),
-        bin||bbl?fetchLatestLL84(bin,bbl):Promise.resolve([]),
-      ])
-      window._ll84Data=ll84  // Store for inspection
-      console.log('🔍 LL84 Data fetched:', ll84.length, 'records')
-
-      if(!bin&&violations[0]) bin=violations[0].bin||''
-      if(!bbl&&violations[0]) bbl=buildBBL(violations[0].boro,violations[0].block,violations[0].lot)
-
-      const ll84last=ll84.length?ll84[ll84.length-1]:null
-      if(!bbl&&ll84last?.bbl) bbl=normBBL(ll84last.bbl)
-      address=ll84last?.address_1_self_reported||(mode==='bbl'?`BBL ${fmtBBL(bbl)}`:`BIN ${bin}`)
-      borough=BORO_NAMES[bbl?.[0]]||''
-      zip=ll84last?.postal_code||''
-
-      if(mySeq!==_searchSeq)return  // user navigated away mid-load — abort silently
-      renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
-      const _ck2=bbl||('bin:'+bin)
-      const _addrTok1=window._printSearchToken||0
-      _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
-      _loadHistLL84(bin,bbl,_ck2)
-      // PHASE 3/4: BIN Audit loads in background — patches deadlines card, populates
-      // Multi-BIN Compliance Overview card slot, updates BIN row note, and re-renders
-      // exec summary + recommended actions when they're already visible.
-      const _bbl2=bbl
-      runBINCompletenessAudit(_bbl2, ll84).then(audit=>{
-        if(window._printSearchToken!==_addrTok1)return
-
-        window._binCompletionAudit = audit  // set before UI patch so builders can read it
-
-        if(audit){
-          const compliance = audit.officialBINs[0] || null
-          if(compliance){
-            const el=document.getElementById('deadlines-stat')
-            if(el) el.outerHTML=rDeadlines(compliance,_bbl2)
-            window._reportCompliance=compliance
-            if(window._printSummaryData)window._printSummaryData.deadlinesHTML=rDeadlines(compliance,_bbl2)
-          }
-          const cached=_getCached(_ck2)
-          if(cached) _setCached(_ck2,{...cached,compliance,audit})
-        }
-
-        applyBINAuditToUI(audit)  // shared UI patching
-      }).catch(e=>{
-        console.warn('[bin-audit] failed:', e)
+      await finalizeSearch({
+        bbl, bin, lat, lng, mySeq,
+        addressFallback: (b, n) => mode==='bbl' ? `BBL ${fmtBBL(b)}` : `BIN ${n}`
       })
     }catch(e){
       if(mySeq!==_searchSeq)return  // ignore errors from superseded requests
@@ -3111,33 +3077,24 @@
   // Called first during BIN search so users can look up buildings that are in the
   // official CBL but have no violations and aren't in any LL84 filing yet.
   async function lookupBBLByBIN(bin){
-    console.log('[CBL-BIN-lookup] called with bin =', bin)
-    if(!bin){ console.log('[CBL-BIN-lookup] bin is empty, returning null'); return null }
+    if(!bin) return null
     try{
       const binNum=parseInt(bin,10)
-      if(!binNum){ console.log('[CBL-BIN-lookup] parseInt failed, returning null'); return null }
+      if(!binNum) return null
       // Column A = BBL, Column B = BIN
       const q=encodeURIComponent(`SELECT A WHERE B=${binNum} LIMIT 1`)
       const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
-      console.log('[CBL-BIN-lookup] querying:', url)
       const res=await fetch(url)
-      console.log('[CBL-BIN-lookup] response status:', res.status)
       const text=await res.text()
-      console.log('[CBL-BIN-lookup] raw response (first 500 chars):', text.substring(0,500))
       const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
-      const rows=json.table?.rows||[]
-      console.log('[CBL-BIN-lookup] rows returned:', rows.length)
-      const row=rows[0]
-      if(!row){ console.log('[CBL-BIN-lookup] no rows, returning null'); return null }
+      const row=json.table?.rows?.[0]
+      if(!row) return null
       const rawBBL = row.c[0]?.v
-      console.log('[CBL-BIN-lookup] rawBBL:', rawBBL, 'type:', typeof rawBBL)
-      if(!rawBBL){ console.log('[CBL-BIN-lookup] rawBBL is empty, returning null'); return null }
+      if(!rawBBL) return null
       const bbl = normBBL(String(rawBBL))
-      console.log('[CBL-BIN-lookup] SUCCESS: BIN', bin, '→ BBL', bbl)
       dbLog('ok', `CBL: BIN ${bin} → BBL ${bbl}`)
       return bbl
     }catch(e){
-      console.error('[CBL-BIN-lookup] ERROR:', e)
       dbLog('warn', 'lookupBBLByBIN: ' + e.message)
       return null
     }
@@ -3178,11 +3135,9 @@
         }
       })
 
-      console.log('🔍 fetchComplianceData_v2 Results:', results)
       return results
     }catch(e){
       dbLog('err','fetchComplianceData_v2: '+e.message)
-      console.error('fetchComplianceData_v2 Error:', e)
       return null
     }
   }
@@ -3386,16 +3341,10 @@
 
   // Extract BINs from LL84 filing data
   function extractLL84BINs(ll84Data){
-    if(!ll84Data || !ll84Data.length){
-      console.log('❌ extractLL84BINs: No LL84 data')
-      return []
-    }
+    if(!ll84Data || !ll84Data.length) return []
     // LL84 has all_bins field with BINs separated by semicolons (e.g. "1077335; 1088314; 1088312")
     const binStr = ll84Data[0]?.all_bins || ''
-    console.log('📝 extractLL84BINs all_bins field:', binStr)
-    const result = binStr.split(';').map(b => b.trim()).filter(b => b)
-    console.log('📝 extractLL84BINs extracted BINs:', result)
-    return result
+    return binStr.split(';').map(b => b.trim()).filter(b => b)
   }
 
   // PRODUCTION: Run completeness audit during search (integrated into doSearch)
@@ -3414,54 +3363,6 @@
       dbLog('err', 'runBINCompletenessAudit: ' + e.message)
       return null
     }
-  }
-
-  // Test function for BIN completeness audit (for console testing)
-  window.testBINCompletenessAudit = async function(bbl) {
-    console.log(`\n📋 Testing BIN Completeness Audit for BBL: ${bbl}`)
-
-    // Step 1: Get official BINs
-    const officialBINs = await fetchComplianceData_v2(bbl)
-    if (!officialBINs || !officialBINs.length) {
-      console.warn('❌ No official BINs found')
-      return null
-    }
-    console.log(`✅ Found ${officialBINs.length} official BINs`)
-
-    // Step 2: Simulate LL84 BINs (for testing — normally from LL84 filing)
-    // Real property: 10 Battery Park has only 3 BINs in LL84 filing
-    const ll84BINs = ['1077335', '1088314', '1088312']
-    console.log(`📝 LL84 filing shows ${ll84BINs.length} BINs: ${ll84BINs.join(', ')}`)
-
-    // Step 3: Build audit
-    const audit = buildBINCompletenessAudit(officialBINs, ll84BINs)
-
-    if (!audit) {
-      console.warn('❌ Audit failed')
-      return null
-    }
-
-    console.log(`\n${'='.repeat(60)}`)
-    console.log('📊 BIN COMPLETENESS AUDIT RESULTS')
-    console.log(`${'='.repeat(60)}`)
-    console.log(`Total Official BINs: ${audit.completeness.total}`)
-    console.log(`Covered by LL84: ${audit.completeness.covered}`)
-    console.log(`Missing: ${audit.completeness.missing}`)
-    console.log(`Coverage: ${audit.completeness.percentage}%`)
-    console.log(`\nData Quality Flags:`)
-    audit.dataQualityFlags.forEach(flag => console.log(`  ${flag}`))
-
-    if (audit.missingBINs.length > 0) {
-      console.log(`\nMissing BINs Details:`)
-      audit.missingBINs.forEach((bin, i) => {
-        console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway})`)
-      })
-    }
-
-    console.log(`\nSummary: ${audit.summaryText}`)
-    console.log(`${'='.repeat(60)}\n`)
-
-    return audit
   }
 
   async function fetchViolations(bin, bbl){
@@ -3495,9 +3396,6 @@
     const benchNorm = bench.map(r=>{
       // Check violation_type field OR violation_number format (YYYY-BIN-FTF-320) to identify LL97320
       const isLL97 = (r.violation_type||'').includes('LL97320') || (r.violation_number||'').includes('FTF-320')
-      if(isLL97 || (r.violation_number||'').includes('FTF-320')){
-        console.log('🔍 LL97320 Violation detected:', {violation_number: r.violation_number, violation_type: r.violation_type, device_type: r.device_type, isLL97})
-      }
       return {
         _source: 'safety',
         violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
@@ -4911,25 +4809,6 @@
       }
     }
   })
-
-  // ─────────────────────────────────────────────────────────────
-  // TEST FUNCTION FOR fetchComplianceData_v2 (Console Testing)
-  // Call from console: testFetchComplianceData_v2('1000030001')
-  // ─────────────────────────────────────────────────────────────
-  window.testFetchComplianceData_v2 = async function(bbl) {
-    console.log(`\n📋 Testing fetchComplianceData_v2 with BBL: ${bbl}`)
-    const result = await fetchComplianceData_v2(bbl)
-    console.log('Result:', result)
-    if (!result) {
-      console.warn('❌ No results found')
-      return
-    }
-    console.log(`✅ Success! Found ${result.length} BINs:`)
-    result.forEach((bin, i) => {
-      console.log(`  [${i+1}] BIN ${bin.bin}: LL97=${bin.ll97} (${bin.ll97Pathway}), LL84=${bin.ll84}, LL88=${bin.ll88}, LL87=${bin.ll87}`)
-    })
-    return result
-  }
 
   </script>
   </body>
