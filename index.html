@@ -3089,24 +3089,33 @@
   // Called first during BIN search so users can look up buildings that are in the
   // official CBL but have no violations and aren't in any LL84 filing yet.
   async function lookupBBLByBIN(bin){
-    if(!bin)return null
+    console.log('[CBL-BIN-lookup] called with bin =', bin)
+    if(!bin){ console.log('[CBL-BIN-lookup] bin is empty, returning null'); return null }
     try{
       const binNum=parseInt(bin,10)
-      if(!binNum)return null
+      if(!binNum){ console.log('[CBL-BIN-lookup] parseInt failed, returning null'); return null }
       // Column A = BBL, Column B = BIN
       const q=encodeURIComponent(`SELECT A WHERE B=${binNum} LIMIT 1`)
       const url=`https://docs.google.com/spreadsheets/d/${GSHEET_ID}/gviz/tq?tqx=out:json&tq=${q}`
+      console.log('[CBL-BIN-lookup] querying:', url)
       const res=await fetch(url)
+      console.log('[CBL-BIN-lookup] response status:', res.status)
       const text=await res.text()
+      console.log('[CBL-BIN-lookup] raw response (first 500 chars):', text.substring(0,500))
       const json=JSON.parse(text.replace(/^[^{]+/,'').replace(/\);?\s*$/,''))
-      const row=json.table?.rows?.[0]
-      if(!row) return null
+      const rows=json.table?.rows||[]
+      console.log('[CBL-BIN-lookup] rows returned:', rows.length)
+      const row=rows[0]
+      if(!row){ console.log('[CBL-BIN-lookup] no rows, returning null'); return null }
       const rawBBL = row.c[0]?.v
-      if(!rawBBL) return null
+      console.log('[CBL-BIN-lookup] rawBBL:', rawBBL, 'type:', typeof rawBBL)
+      if(!rawBBL){ console.log('[CBL-BIN-lookup] rawBBL is empty, returning null'); return null }
       const bbl = normBBL(String(rawBBL))
+      console.log('[CBL-BIN-lookup] SUCCESS: BIN', bin, '→ BBL', bbl)
       dbLog('ok', `CBL: BIN ${bin} → BBL ${bbl}`)
       return bbl
     }catch(e){
+      console.error('[CBL-BIN-lookup] ERROR:', e)
       dbLog('warn', 'lookupBBLByBIN: ' + e.message)
       return null
     }
