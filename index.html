@@ -22,6 +22,9 @@
     "logo": "https://nycenergy.watch/favicon.png"
   }
   </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
   /* ═══════════════════════════════════════════════════════════════
@@ -603,6 +606,37 @@
   @media(max-width:900px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
   @media(max-width:500px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
 
+  /* ── Fuel Flow (alluvial) chart ── */
+  :root{
+    --rule-mid:#CBD5E0;
+    --ff-elec:#4E5B27;      --ff-elec-t:#414D1F;
+    --ff-steam:#5B7A99;     --ff-steam-t:#41607F;
+    --ff-gas:#C8912A;       --ff-gas-t:#A87B23;
+    --ff-oil2:#8C4A2F;      --ff-oil2-t:#7A3F28;
+    --ff-oil4:#6E3A24;      --ff-oil4-t:#5C301E;
+    --ff-warn:#B23333;
+  }
+  .ff-card{background:#fff;border:1px solid var(--rule-mid);border-radius:4px;margin-bottom:14px;overflow:hidden}
+  .ff-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--rule-mid);flex-wrap:wrap}
+  .ff-title{font-family:'Saira',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:#10263C}
+  .ff-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9FB3C6}
+  .ff-body{padding:6px 10px 14px}
+  .ff-svg-wrap{width:100%;overflow-x:auto}
+  .ff-svg{width:100%;height:auto;display:block;min-width:560px}
+  .ff-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;border:1px solid var(--rule-mid);border-radius:4px;padding:9px 13px;margin:4px 8px 0}
+  .ff-leg-item{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#54606D}
+  .ff-leg-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  .ff-leg-note{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#9FB3C6;margin-left:auto}
+  .ff-note{border-left:3px solid #10263C;background:#F7F9FC;padding:10px 14px;margin:12px 8px 0;font-size:12.5px;color:#334155;line-height:1.6}
+  .ff-note strong{color:#10263C;font-weight:600}
+  .ff-flag{border-left:3px solid var(--ff-warn);background:#FEF2F2;padding:10px 14px;margin:10px 8px 0;font-size:12.5px;color:#8A2626;line-height:1.6}
+  .ff-flag strong{font-weight:600}
+  .ff-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:520px){
+    .ff-legend{gap:9px;padding:8px 10px}
+    .ff-leg-note{margin-left:0;width:100%}
+  }
+
   /* ── Multi-BIN Compliance Overview Card ── */
   .bin-audit-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;box-shadow:var(--shadow-sm)}
   .bin-audit-title{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy);margin-bottom:12px}
@@ -899,11 +933,17 @@
     .map-print-img{display:block!important;width:100%!important;height:auto!important;max-height:280px;object-fit:cover;border-radius:8px}
     #map{height:auto!important}
     .ll84-section{break-before:page}
+    .fuel-flow-section{break-before:page;break-inside:avoid}
     .ll84-details-section{break-before:page}
     .ll95-section{break-before:page}
     .violations-section{break-inside:avoid;break-before:avoid}
+    /* SVG chart must not be split across pages */
+    .ff-card{break-inside:avoid;page-break-inside:avoid}
+    .ff-svg-wrap{overflow:visible!important}
+    .ff-svg{min-width:0!important}
     /* One-page PDF mode — no breaks, footer at end of content */
     body.print-one-page .ll84-section,
+    body.print-one-page .fuel-flow-section,
     body.print-one-page .ll84-details-section,
     body.print-one-page .ll95-section,
     body.print-one-page .violations-section{break-before:avoid!important;page-break-before:avoid!important}
@@ -1490,6 +1530,72 @@
     return window._ll97SummaryData||null
   }
 
+  // ── Article 321 (CP3) pathway screen ──────────────────────────────────────
+  // Article 321 buildings file a one-time compliance report by 12/31/2029 and
+  // choose between two routes:
+  //   Performance Pathway  — demonstrate emissions below the 2030–2034 limit
+  //   Prescriptive Pathway — install the prescribed ECMs (PECMs) instead
+  //
+  // Screen: compare the building's current reported emissions against the
+  // 2030–2034 threshold. Clearing it now means the Performance Pathway is
+  // realistically available; missing it points to the Prescriptive route.
+  //
+  // Returns null unless the building is actually on CP3.
+  function screenArticle321(){
+    const comp = window._reportCompliance || null
+    if(!comp || comp.ll97 === 'N') return null
+    const pw = comp.ll97Pathway != null ? Number(comp.ll97Pathway) : null
+    if(pw !== 3) return null
+
+    const d = getExistingLL97SummaryData()
+    if(!d || !d.emissions || !d.thresholds) return null
+
+    const current   = d.emissions[0]    // as reported today
+    const threshold = d.thresholds[1]   // 2030–2034 limit
+    if(current == null || threshold == null) return null
+
+    const meets  = current <= threshold
+    const gap    = current - threshold                       // positive = over
+    const gapPct = threshold > 0 ? (gap / threshold) * 100 : null
+
+    return {
+      current: +current.toFixed(1),
+      threshold: +threshold.toFixed(1),
+      meets,
+      gap: +Math.abs(gap).toFixed(1),
+      gapPct: gapPct != null ? +Math.abs(gapPct).toFixed(1) : null,
+      pathway: meets ? 'Performance' : 'Prescriptive',
+      period: d.periods[1],
+    }
+  }
+
+  // Callout block for the executive summary
+  function renderArticle321Screen(){
+    const s = screenArticle321()
+    if(!s) return ''
+
+    if(s.meets){
+      return `<div style="margin-top:10px;padding:10px 12px;background:#EDFAF3;border-left:3px solid #1A6B41;border-radius:0 6px 6px 0;font-size:12px;color:#14532d;line-height:1.6">
+        <strong style="display:block;margin-bottom:3px">Article 321 — Performance Pathway appears available</strong>
+        Current reported emissions of <strong>${s.current} tCO<sub>2</sub>e</strong> are below the
+        <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong>, with
+        ${s.gap} tCO<sub>2</sub>e of headroom. On this basis the building can likely satisfy its
+        one-time Article 321 report by demonstrating performance, rather than installing the
+        prescribed conservation measures. Verify against the reporting year's actual data before committing.
+      </div>`
+    }
+
+    return `<div style="margin-top:10px;padding:10px 12px;background:#FFFBEB;border-left:3px solid #F59E0B;border-radius:0 6px 6px 0;font-size:12px;color:#92400E;line-height:1.6">
+      <strong style="display:block;margin-bottom:3px">Article 321 — Prescriptive Pathway likely required</strong>
+      Current reported emissions of <strong>${s.current} tCO<sub>2</sub>e</strong> exceed the
+      <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong> by
+      <strong>${s.gap} tCO<sub>2</sub>e</strong>${s.gapPct != null ? ` (${s.gapPct}%)` : ''}.
+      Unless emissions are reduced below that limit, the one-time Article 321 report will need to
+      follow the Prescriptive Pathway and install the prescribed conservation measures (PECMs).
+      Closing the gap before the 12/31/2029 deadline would restore the Performance option.
+    </div>`
+  }
+
   // Build future risk warning comparing existing period penalties only
   function buildFutureRiskWarning(d){
     if(!d) return''
@@ -1581,10 +1687,12 @@
     }
 
     const riskHtml=buildFutureRiskWarning(d)
+    const art321Html=renderArticle321Screen()
     return`<div class="exec-summary">
       <div class="exec-summary-title">Executive Summary</div>
       <p style="font-size:13px;color:#374151;line-height:1.65;margin:0">${statusTxt}</p>
       ${pathwayHtml}
+      ${art321Html}
       ${binAuditHtml}
       ${missedFilingHtml}
       ${riskHtml}
@@ -2905,6 +3013,7 @@
         <div id="rec-actions-block"></div>
 
         <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
+        <div class="fuel-flow-section" style="margin-bottom:14px">${rFuelFlow(ll84)}</div>
         <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
         <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
         <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
@@ -3541,20 +3650,29 @@
       </tr>`
     }).reverse().join('')
 
-    // Detail table: all other fields, inside a <details> dropdown
-    const detailHeaders=["Year","Property Use (GFA)","Natural Gas (kBtu)","Electricity (kWh)","Fuel Oil #2 (kBtu)","Fuel Oil #4 (kBtu)","Steam (kBtu)","Total GHG (mtCO₂e)","Direct GHG (mtCO₂e)","Indirect GHG (mtCO₂e)","Natl Median GHG (mtCO₂e)"]
+    // Fuel columns are dropped when no year reports them. Electricity is kept
+    // regardless — a blank there signals an incomplete filing, not an absent fuel.
+    const fuelCols=[
+      ['Electricity (kWh)',   r=>r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase, true],
+      ['Natural Gas (kBtu)',  r=>r.natural_gas_use_kbtu,       false],
+      ['Fuel Oil #2 (kBtu)',  r=>r.fuel_oil_2_use_kbtu,        false],
+      ['Fuel Oil #4 (kBtu)',  r=>r.fuel_oil_4_use_kbtu,        false],
+      ['Steam (kBtu)',        r=>r.district_steam_use_kbtu,    false],
+    ].filter(([,get,alwaysShow])=>alwaysShow||sorted.some(r=>hasEnergyValue(get(r))))
+
+    const ghgCols=[
+      ['Total GHG (mtCO₂e)',       r=>r.total_location_based_ghg],
+      ['Direct GHG (mtCO₂e)',      r=>r.direct_ghg_emissions_metric],
+      ['Indirect GHG (mtCO₂e)',    r=>r.indirect_location_based_ghg],
+      ['Natl Median GHG (mtCO₂e)', r=>r.national_median_total_location],
+    ]
+
+    const detailHeaders=["Year","Property Use (GFA)",...fuelCols.map(c=>c[0]),...ghgCols.map(c=>c[0])]
     const detailRows=sorted.map(r=>`<tr>
       <td style="font-weight:600;color:#6a8e4e">${r.report_year}</td>
       <td>${r.list_of_all_property_use||'—'}</td>
-      <td style="text-align:right">${fn2(r.natural_gas_use_kbtu)}</td>
-      <td style="text-align:right">${fn2(r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase)}</td>
-      <td style="text-align:right">${fn2(r.fuel_oil_2_use_kbtu)}</td>
-      <td style="text-align:right">${fn2(r.fuel_oil_4_use_kbtu)}</td>
-      <td style="text-align:right">${fn2(r.district_steam_use_kbtu)}</td>
-      <td style="text-align:right">${fn2(r.total_location_based_ghg)}</td>
-      <td style="text-align:right">${fn2(r.direct_ghg_emissions_metric)}</td>
-      <td style="text-align:right">${fn2(r.indirect_location_based_ghg)}</td>
-      <td style="text-align:right">${fn2(r.national_median_total_location)}</td>
+      ${fuelCols.map(([,get])=>`<td style="text-align:right">${fnInt(get(r))}</td>`).join('')}
+      ${ghgCols.map(([,get])=>`<td style="text-align:right">${fn2(get(r))}</td>`).join('')}
     </tr>`).reverse().join('')
 
     return`<div class="card">
@@ -3598,6 +3716,243 @@
     </div>`
   }
 
+  // ══════════════════════════════════════════════════════════════════════════
+  // FUEL FLOW — multi-year alluvial chart of site energy by fuel
+  //
+  // Column heights scale with ABSOLUTE total site energy, not normalised to
+  // 100%. The tallest year fills the chart; others scale by their share of it.
+  // That is deliberate: the reader must see total consumption move, not just
+  // composition. There is no percentage toggle.
+  // ══════════════════════════════════════════════════════════════════════════
+
+  // Fixed stack order, top to bottom. Cleanest first so fossil fuels sit low.
+  const FF_FUELS=[
+    {key:'elec',  label:'ELECTRICITY',   band:'#4E5B27', text:'#414D1F'},
+    {key:'steam', label:'DISTRICT STEAM',band:'#5B7A99', text:'#41607F'},
+    {key:'gas',   label:'NATURAL GAS',   band:'#C8912A', text:'#A87B23'},
+    {key:'oil2',  label:'FUEL OIL #2',   band:'#8C4A2F', text:'#7A3F28'},
+    {key:'oil4',  label:'FUEL OIL #4',   band:'#6E3A24', text:'#5C301E'},
+  ]
+
+  const FF_GEO={VB_W:800,VB_H:452,TOP:74,BOTTOM:352,H:278,NODE_W:16,GAP:5,MIN_SEG:2.5,LEFT:96,RIGHT:640}
+
+  const _ffNum=v=>{
+    if(v==null||v===''||v==='Not Available')return 0
+    const n=parseFloat(String(v).replace(/,/g,''))
+    return isNaN(n)||n<0?0:n
+  }
+  const _ffM=v=>{
+    if(v>=1e6)return (v/1e6).toFixed(1)+'M'
+    if(v>=1e3)return (v/1e3).toFixed(1)+'K'
+    return Math.round(v).toLocaleString()
+  }
+
+  // Pure: LL84 rows → per-year fuel totals in kBtu. Electricity converts at
+  // 3.412 Btu/kWh; every other fuel is already kBtu and must not be converted.
+  function ffToKBtu(ll84){
+    return ll84.map(r=>{
+      const elec=_ffNum(r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase)*3.412
+      const f={
+        elec,
+        steam:_ffNum(r.district_steam_use_kbtu),
+        gas:  _ffNum(r.natural_gas_use_kbtu),
+        oil2: _ffNum(r.fuel_oil_2_use_kbtu),
+        oil4: _ffNum(r.fuel_oil_4_use_kbtu),
+      }
+      const total=Object.values(f).reduce((a,b)=>a+b,0)
+      return {year:parseInt(r.report_year), fuels:f, total}
+    })
+    .filter(y=>y.total>0 && !isNaN(y.year))      // a year with no usable fuel data is skipped
+    .sort((a,b)=>a.year-b.year)
+  }
+
+  // Pure geometry. No DOM. Returns everything needed to draw.
+  function ffGeometry(years){
+    if(!years.length) return null
+    const G=FF_GEO
+    // Only fuels present in at least one year — no empty legend rows or zero bands
+    const active=FF_FUELS.filter(f=>years.some(y=>y.fuels[f.key]>0))
+    if(!active.length) return null
+
+    const maxTotal=Math.max(...years.map(y=>y.total))
+    const n=years.length
+    const xs=n===1?[G.LEFT]:years.map((_,i)=>G.LEFT+i*(G.RIGHT-G.LEFT)/(n-1))
+
+    const cols=years.map((y,i)=>{
+      const colH=G.H*(y.total/maxTotal)
+      const top0=G.TOP+(G.H-colH)/2
+      const present=active.filter(f=>y.fuels[f.key]>0)
+      const avail=colH-G.GAP*(present.length-1)
+      let cursor=top0
+      const segs=present.map(f=>{
+        const val=y.fuels[f.key]
+        const h=Math.max(avail*(val/y.total),G.MIN_SEG)
+        const seg={key:f.key,label:f.label,band:f.band,text:f.text,
+                   y:cursor,h,val,share:(val/y.total)*100}
+        cursor+=h+G.GAP
+        return seg
+      })
+      return {year:y.year,x:xs[i],total:y.total,colH,segs}
+    })
+
+    // Ribbons connect the same fuel between adjacent columns. Gaps in the year
+    // range are bridged rather than fabricated.
+    const ribbons=[]
+    for(let i=0;i<cols.length-1;i++){
+      const a=cols[i],b=cols[i+1]
+      active.forEach(f=>{
+        const s1=a.segs.find(s=>s.key===f.key), s2=b.segs.find(s=>s.key===f.key)
+        if(!s1||!s2)return
+        const x1=a.x+G.NODE_W, x2=b.x
+        const c1=x1+0.45*(x2-x1), c2=x1+0.55*(x2-x1)
+        ribbons.push({key:f.key,band:f.band,
+          d:`M ${x1},${s1.y} C ${c1},${s1.y} ${c2},${s2.y} ${x2},${s2.y} `+
+            `L ${x2},${s2.y+s2.h} C ${c2},${s2.y+s2.h} ${c1},${s1.y+s1.h} ${x1},${s1.y+s1.h} Z`})
+      })
+    }
+    return {cols,ribbons,active,maxTotal}
+  }
+
+  // Trend narrative, computed from the data rather than written by hand.
+  function ffNarrative(years,active){
+    if(years.length<2)return ''
+    const first=years[0], last=years[years.length-1]
+    const shareOf=(y,k)=>y.total>0?(y.fuels[k]/y.total)*100:0
+    const bits=[]
+
+    if(active.some(f=>f.key==='elec')){
+      const d=shareOf(last,'elec')-shareOf(first,'elec')
+      bits.push(`Electricity moved from <strong>${shareOf(first,'elec').toFixed(1)}%</strong> to <strong>${shareOf(last,'elec').toFixed(1)}%</strong> of site energy`+
+        (Math.abs(d)<0.5?', essentially flat':`, ${d>0?'a rise':'a fall'} of ${Math.abs(d).toFixed(1)} points`))
+    }
+    // Largest non-electric fuel in the most recent year
+    const fossil=active.filter(f=>f.key!=='elec')
+      .map(f=>({f,v:last.fuels[f.key]})).sort((a,b)=>b.v-a.v)[0]
+    if(fossil&&fossil.v>0){
+      const k=fossil.f.key
+      const d=shareOf(last,k)-shareOf(first,k)
+      bits.push(`${fossil.f.label.toLowerCase()} went from <strong>${shareOf(first,k).toFixed(1)}%</strong> to <strong>${shareOf(last,k).toFixed(1)}%</strong>`+
+        (Math.abs(d)<0.5?'':` (${d>0?'+':'−'}${Math.abs(d).toFixed(1)} pts)`))
+    }
+    const td=last.total-first.total
+    const tPct=first.total>0?(td/first.total)*100:0
+    bits.push(`total site energy ${Math.abs(tPct)<1?'held near':td>0?'rose to':'fell to'} <strong>${_ffM(last.total)} kBtu</strong> from ${_ffM(first.total)} kBtu`+
+      (Math.abs(tPct)<1?'':` (${td>0?'+':'−'}${Math.abs(tPct).toFixed(1)}%)`))
+
+    return `<div class="ff-note">Between ${first.year} and ${last.year}, ${bits.join('; ')}.</div>`
+  }
+
+  // Flags a probable reporting or unit error: a fuel swinging more than 3x
+  // year over year while total site energy barely moves.
+  function ffDataQualityFlag(years){
+    if(years.length<2)return ''
+    const hits=[]
+    for(let i=0;i<years.length-1;i++){
+      const a=years[i],b=years[i+1]
+      const totalChange=a.total>0?Math.abs(b.total-a.total)/a.total:0
+      if(totalChange>=0.25)continue
+      FF_FUELS.forEach(f=>{
+        const v1=a.fuels[f.key],v2=b.fuels[f.key]
+        if(v1<=0||v2<=0)return
+        const ratio=v2>v1?v2/v1:v1/v2
+        if(ratio>3) hits.push({label:f.label,y1:a.year,y2:b.year,v1,v2,ratio})
+      })
+    }
+    if(!hits.length)return ''
+    const lines=hits.map(h=>
+      `<strong>${h.label}</strong> changed ${h.ratio.toFixed(1)}× between ${h.y1} and ${h.y2} `+
+      `(${_ffM(h.v1)} → ${_ffM(h.v2)} kBtu) while total site energy moved less than 25%.`
+    ).join('<br>')
+    return `<div class="ff-flag"><strong>Possible reporting error in the filed LL84 data.</strong><br>${lines}<br>
+      A swing this large without a matching change in total consumption usually indicates a unit or data entry problem rather than real operational change. Worth verifying before relying on these figures.</div>`
+  }
+
+  function rFuelFlow(ll84){
+    if(!ll84||!ll84.length)return ''
+    const years=ffToKBtu(ll84)
+    if(!years.length)return ''
+    const geo=ffGeometry(years)
+    if(!geo)return ''
+    const G=FF_GEO
+    const {cols,ribbons,active}=geo
+    const esc=s=>String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))
+
+    const ribbonSvg=ribbons.map(r=>
+      `<path d="${r.d}" fill="${r.band}" fill-opacity="0.30"/>`).join('')
+
+    const nodeSvg=cols.map(c=>c.segs.map(s=>
+      `<rect x="${c.x.toFixed(1)}" y="${s.y.toFixed(1)}" width="${G.NODE_W}" height="${s.h.toFixed(1)}" fill="${s.band}"/>`
+    ).join('')).join('')
+
+    // Year headers + totals
+    const headSvg=cols.map(c=>{
+      const cx=c.x+G.NODE_W/2
+      return `<text x="${cx.toFixed(1)}" y="42" text-anchor="middle" font-family="Saira,sans-serif" font-weight="700" font-size="21" fill="#10263C">${c.year}</text>`+
+             `<text x="${cx.toFixed(1)}" y="58" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#9FB3C6">${_ffM(c.total)} kBtu</text>`
+    }).join('')
+
+    // Share labels. Small fuels drop below the column with a leader line rather
+    // than trying to centre text on a 3px band.
+    let leaderIdx=0
+    const labelSvg=cols.map((c,ci)=>c.segs.map(s=>{
+      const isFirst=ci===0
+      const pct=s.share.toFixed(1)+'%'
+      if(s.share<2){
+        const cx=c.x+G.NODE_W/2
+        const ly=G.BOTTOM+18+(leaderIdx++%2)*14
+        return `<line x1="${cx.toFixed(1)}" y1="${(s.y+s.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(ly-9).toFixed(1)}" stroke="${s.text}" stroke-width="1"/>`+
+               `<text x="${cx.toFixed(1)}" y="${ly}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="${s.text}">${pct}</text>`
+      }
+      const tx=isFirst?c.x-7:c.x+G.NODE_W+7
+      const anchor=isFirst?'end':'start'
+      const w=pct.length*8.6+6
+      const rx=isFirst?tx-w+3:tx-3
+      const my=(s.y+s.h/2)
+      return `<rect x="${rx.toFixed(1)}" y="${(my-8).toFixed(1)}" width="${w.toFixed(1)}" height="16" fill="#fff" fill-opacity="0.82"/>`+
+             `<text x="${tx.toFixed(1)}" y="${(my+5).toFixed(1)}" text-anchor="${anchor}" font-family="'IBM Plex Mono',monospace" font-weight="600" font-size="15" fill="${s.text}">${pct}</text>`
+    }).join('')).join('')
+
+    // Fuel names beside the final column only
+    const lastCol=cols[cols.length-1]
+    const nameSvg=lastCol.segs.map(s=>{
+      const nx=lastCol.x+G.NODE_W+58
+      const my=s.y+s.h/2
+      return `<text x="${nx}" y="${(my-1).toFixed(1)}" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#54606D">${s.label}</text>`+
+             `<text x="${nx}" y="${(my+11).toFixed(1)}" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#9FB3C6">${_ffM(s.val)} kBtu</text>`
+    }).join('')
+
+    const legend=active.map(f=>
+      `<span class="ff-leg-item"><span class="ff-leg-sw" style="background:${f.band}"></span>${f.label}</span>`).join('')
+
+    // Accessible summary + hidden data table
+    const firstY=years[0], lastY=years[years.length-1]
+    const aria=`Site energy by fuel, ${firstY.year} to ${lastY.year}. Total moved from `+
+      `${_ffM(firstY.total)} to ${_ffM(lastY.total)} kBtu. `+
+      active.map(f=>`${f.label.toLowerCase()} ${((lastY.fuels[f.key]/lastY.total)*100).toFixed(1)} percent in ${lastY.year}`).join(', ')+'.'
+
+    const srTable=`<table class="ff-sr"><caption>Site energy by fuel and year, kBtu</caption>
+      <thead><tr><th>Year</th>${active.map(f=>`<th>${f.label}</th>`).join('')}<th>Total</th></tr></thead>
+      <tbody>${years.map(y=>`<tr><td>${y.year}</td>${active.map(f=>`<td>${Math.round(y.fuels[f.key]).toLocaleString()}</td>`).join('')}<td>${Math.round(y.total).toLocaleString()}</td></tr>`).join('')}</tbody></table>`
+
+    return `<div class="ff-card">
+      <div class="ff-head">
+        <div class="ff-title">Site energy by fuel</div>
+        <div class="ff-sub">${firstY.year}&ndash;${lastY.year} &middot; column height = total site energy</div>
+      </div>
+      <div class="ff-body">
+        <div class="ff-svg-wrap">
+          <svg class="ff-svg" viewBox="0 0 ${G.VB_W} ${G.VB_H}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg">
+            ${ribbonSvg}${nodeSvg}${headSvg}${labelSvg}${nameSvg}
+          </svg>
+        </div>
+        ${srTable}
+        <div class="ff-legend">${legend}<span class="ff-leg-note">Electricity converted at 3,412 Btu/kWh</span></div>
+        ${ffNarrative(years,active)}
+        ${ffDataQualityFlag(years)}
+      </div>
+    </div>`
+  }
+
   function rLL84Details(ll84){
     if(!ll84.length) return''
     const sorted=[...ll84].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
@@ -3610,9 +3965,15 @@
         return m?{type:m[1].trim(),gfa:Math.round(parseFloat(m[2]))}:null
       }).filter(Boolean).sort((a,b)=>b.gfa-a.gfa)
     }
+    // Only render a property-use tier if at least one year actually reports it.
+    // A building with a single use shouldn't show empty 2nd and 3rd rows.
+    const maxUseTiers = sorted.reduce((max, r) =>
+      Math.max(max, parseUses(r.list_of_all_property_use).length), 0)
+
     const useLabels=['Largest Property Use Type','Largest Use GFA (ft²)','2nd Largest Property Use','2nd Largest GFA (ft²)','3rd Largest Property Use','3rd Largest GFA (ft²)']
     const useRows=useLabels.map((label,i)=>{
       const idx=Math.floor(i/2), isGfa=i%2===1
+      if(idx >= maxUseTiers) return ''          // tier never populated — skip both its rows
       return'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
         sorted.map(r=>{
           const uses=parseUses(r.list_of_all_property_use)
@@ -3621,17 +3982,35 @@
           return'<td style="text-align:right;font-size:12px">'+(val||'—')+'</td>'
         }).join('')+'</tr>'
     }).join('')
+
+    // A fuel row only appears if at least one year carries a non-zero value.
+    // Buildings rarely use all five fuels; showing empty rows implies data we
+    // don't have and makes the table harder to read.
+    const hasAnyValue = field => sorted.some(r => {
+      const raw = r[field]
+      if(raw == null || raw === '' || raw === 'Not Available') return false
+      const n = parseFloat(String(raw).replace(/,/g,''))
+      return !isNaN(n) && n !== 0
+    })
+
+    // isFuel drives integer formatting; alwaysShow keeps a row visible even when
+    // empty. Electricity is always shown because a blank row there means the
+    // filing is incomplete, which is worth surfacing rather than hiding.
     const dataRows=[
-      ['Natural Gas (kBtu)',       'natural_gas_use_kbtu'],
-      ['Electricity (kWh)',         'electricity_use_grid_purchase'],
-      ['Steam (kBtu)',              'district_steam_use_kbtu'],
-      ['Fuel Oil #2 (kBtu)',        'fuel_oil_2_use_kbtu'],
-      ['Fuel Oil #4 (kBtu)',        'fuel_oil_4_use_kbtu'],
-      ['Total GHG (mtCO₂e)',        'total_location_based_ghg'],
-      ['Natl Median GHG (mtCO₂e)', 'national_median_total_location'],
-    ].map(([label,field])=>'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
-      sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fn2(r[field])||'—')+'</td>').join('')+'</tr>'
-    ).join('')
+      ['Electricity (kWh)',         'electricity_use_grid_purchase',   true,  true],
+      ['Natural Gas (kBtu)',       'natural_gas_use_kbtu',            true,  false],
+      ['Steam (kBtu)',              'district_steam_use_kbtu',         true,  false],
+      ['Fuel Oil #2 (kBtu)',        'fuel_oil_2_use_kbtu',             true,  false],
+      ['Fuel Oil #4 (kBtu)',        'fuel_oil_4_use_kbtu',             true,  false],
+      ['Total GHG (mtCO₂e)',        'total_location_based_ghg',        false, true],
+      ['Natl Median GHG (mtCO₂e)', 'national_median_total_location',  false, true],
+    ].map(([label,field,isFuel,alwaysShow])=>{
+      if(!alwaysShow && !hasAnyValue(field)) return ''   // fuel absent across all years
+      // Energy quantities are whole numbers; GHG keeps one decimal.
+      const fmt = isFuel ? fnInt : fn2
+      return'<tr><td style="font-size:12px;color:#374151;white-space:nowrap">'+label+'</td>'+
+        sorted.map(r=>'<td style="text-align:right;font-size:12px">'+(fmt(r[field])||'—')+'</td>').join('')+'</tr>'
+    }).join('')
     return`<div class="card">
       <div class="card-title">LL84 — Full Utility Data &nbsp;·&nbsp; <span class="cc">${yrs} year${yrs!==1?'s':''}${span}</span></div>
       <div style="font-size:11px;color:#9ca3af;margin-bottom:14px">Annual energy consumption reported under Local Law 84 — NYC Energy Benchmarking</div>
@@ -3652,6 +4031,24 @@
     const n=parseFloat(String(v).replace(/,/g,''))
     if(isNaN(n))return v
     return n%1===0?n.toLocaleString():n.toLocaleString(undefined,{maximumFractionDigits:1})
+  }
+
+  // Whole-number formatter for energy quantities. Reported precision on kBtu
+  // and kWh figures is spurious — nobody meters to a tenth of a kBtu.
+  function fnInt(v){
+    if(v==null||v===''||v==='Not Available')return'—'
+    const n=parseFloat(String(v).replace(/,/g,''))
+    if(isNaN(n))return v
+    return Math.round(n).toLocaleString()
+  }
+
+  // True when a reported figure is present and non-zero. Used to decide whether
+  // a fuel is worth showing at all — a building that burns no oil shouldn't
+  // display an oil row full of dashes.
+  function hasEnergyValue(v){
+    if(v==null||v===''||v==='Not Available')return false
+    const n=parseFloat(String(v).replace(/,/g,''))
+    return !isNaN(n) && n!==0
   }
 
   function rLL95(ll84){
@@ -3813,7 +4210,7 @@
     const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
     // Fuel emission coefficients per period — updated per latest LL97 GHG coefficient table
     // Electricity: tCO2e per kWh.  Other fuels: tCO2e per kBtu.
-    const ELEC_COEFF =[0.000288962,0.000145,0.000097,0.000048,0]
+    const ELEC_COEFF =[0.000288962,0.000145,0.0000866886,0,0]
     const GAS_COEFF  =0.00005311  // constant across all periods
 
     function getFactors(type){
@@ -4021,7 +4418,7 @@
     const oil2  = parseFloat(L.fuel_oil_2_use_kbtu)||0
     const oil4  = parseFloat(L.fuel_oil_4_use_kbtu)||0
     const steam = parseFloat(L.district_steam_use_kbtu)||0
-    const ELEC_C =[0.000288962,0.000145,0.000097,0.000048,0]
+    const ELEC_C =[0.000288962,0.000145,0.0000866886,0,0]
     const STEAM_C=[0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
     const GAS_C=0.00005311, OIL2_C=0.00007421, OIL4_C=0.00007529
     const PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
@@ -4196,7 +4593,7 @@
     'Worship Facility':[0.00574,0.001230602,0.000866921,0.000549306,0],
   }
   const _SP_PERIODS=['2024–2029','2030–2034','2035–2039','2040–2049','2050+']
-  const _SP_ELEC_C =[0.000288962,0.000145,0.000097,0.000048,0]
+  const _SP_ELEC_C =[0.000288962,0.000145,0.0000866886,0,0]
   const _SP_STEAM_C=[0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
   const _SP_GAS_C=0.00005311,_SP_OIL2_C=0.00007421,_SP_OIL4_C=0.00007529
 
@@ -4205,6 +4602,7 @@
     for(const[k,v]of Object.entries(_SP_LL97)){if(type.toLowerCase().includes(k.toLowerCase()))return v}
     return[0.00758,0.002690852,0.00165234,0.000581893,0]
   }
+
   function openScenarioPlanner(){
     const d=window._ll97ScenarioData
     if(!d){alert('Please search for a building first.');return}
