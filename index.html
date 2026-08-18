@@ -22,9 +22,6 @@
     "logo": "https://nycenergy.watch/favicon.png"
   }
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <style>
   /* ═══════════════════════════════════════════════════════════════
@@ -608,7 +605,6 @@
 
   /* ── Fuel Flow (alluvial) chart ── */
   :root{
-    --rule-mid:#CBD5E0;
     --ff-elec:#4E5B27;      --ff-elec-t:#414D1F;
     --ff-steam:#5B7A99;     --ff-steam-t:#41607F;
     --ff-gas:#C8912A;       --ff-gas-t:#A87B23;
@@ -616,24 +612,19 @@
     --ff-oil4:#6E3A24;      --ff-oil4-t:#5C301E;
     --ff-warn:#B23333;
   }
-  .ff-card{background:#fff;border:1px solid var(--rule-mid);border-radius:4px;margin-bottom:14px;overflow:hidden}
-  .ff-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--rule-mid);flex-wrap:wrap}
-  .ff-title{font-family:'Saira',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px;color:#10263C}
-  .ff-sub{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#9FB3C6}
-  .ff-body{padding:6px 10px 14px}
   .ff-svg-wrap{width:100%;overflow-x:auto}
-  .ff-svg{width:100%;height:auto;display:block;min-width:560px}
-  .ff-legend{display:flex;flex-wrap:wrap;align-items:center;gap:14px;border:1px solid var(--rule-mid);border-radius:4px;padding:9px 13px;margin:4px 8px 0}
-  .ff-leg-item{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:#54606D}
-  .ff-leg-sw{width:10px;height:10px;border-radius:2px;flex-shrink:0}
-  .ff-leg-note{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#9FB3C6;margin-left:auto}
-  .ff-note{border-left:3px solid #10263C;background:#F7F9FC;padding:10px 14px;margin:12px 8px 0;font-size:12.5px;color:#334155;line-height:1.6}
-  .ff-note strong{color:#10263C;font-weight:600}
-  .ff-flag{border-left:3px solid var(--ff-warn);background:#FEF2F2;padding:10px 14px;margin:10px 8px 0;font-size:12.5px;color:#8A2626;line-height:1.6}
+  .ff-svg{width:100%;height:auto;display:block;min-width:520px}
+  .ff-legend{display:flex;flex-wrap:wrap;align-items:center;gap:13px;border:1px solid var(--border);border-radius:6px;padding:8px 12px;margin-top:6px}
+  .ff-leg-item{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+  .ff-leg-sw{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+  .ff-leg-note{font-size:10px;color:var(--faint);margin-left:auto}
+  .ff-note{border-left:3px solid #123E6E;background:#F7F9FC;padding:9px 13px;margin-top:11px;font-size:12px;color:#334155;line-height:1.6}
+  .ff-note strong{color:#123E6E;font-weight:600}
+  .ff-flag{border-left:3px solid var(--ff-warn);background:#FEF2F2;padding:9px 13px;margin-top:9px;font-size:12px;color:#8A2626;line-height:1.6}
   .ff-flag strong{font-weight:600}
   .ff-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   @media(max-width:520px){
-    .ff-legend{gap:9px;padding:8px 10px}
+    .ff-legend{gap:9px;padding:7px 10px}
     .ff-leg-note{margin-left:0;width:100%}
   }
 
@@ -938,7 +929,7 @@
     .ll95-section{break-before:page}
     .violations-section{break-inside:avoid;break-before:avoid}
     /* SVG chart must not be split across pages */
-    .ff-card{break-inside:avoid;page-break-inside:avoid}
+    .fuel-flow-section .card{break-inside:avoid;page-break-inside:avoid}
     .ff-svg-wrap{overflow:visible!important}
     .ff-svg{min-width:0!important}
     /* One-page PDF mode — no breaks, footer at end of content */
@@ -3734,7 +3725,9 @@
     {key:'oil4',  label:'FUEL OIL #4',   band:'#6E3A24', text:'#5C301E'},
   ]
 
-  const FF_GEO={VB_W:800,VB_H:452,TOP:74,BOTTOM:352,H:278,NODE_W:16,GAP:5,MIN_SEG:2.5,LEFT:96,RIGHT:640}
+  // Scaled to ~80% of the original 452px canvas so the card sits lower.
+  // Header band 0–58, columns 58–280, footer 280–362 for leader labels.
+  const FF_GEO={VB_W:800,VB_H:362,TOP:58,BOTTOM:280,H:222,NODE_W:14,GAP:4,MIN_SEG:2.5,LEFT:96,RIGHT:640}
 
   const _ffNum=v=>{
     if(v==null||v===''||v==='Not Available')return 0
@@ -3885,10 +3878,11 @@
     ).join('')).join('')
 
     // Year headers + totals
+    const FONT="Inter,-apple-system,'Segoe UI',sans-serif"
     const headSvg=cols.map(c=>{
       const cx=c.x+G.NODE_W/2
-      return `<text x="${cx.toFixed(1)}" y="42" text-anchor="middle" font-family="Saira,sans-serif" font-weight="700" font-size="21" fill="#10263C">${c.year}</text>`+
-             `<text x="${cx.toFixed(1)}" y="58" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="10" fill="#9FB3C6">${_ffM(c.total)} kBtu</text>`
+      return `<text x="${cx.toFixed(1)}" y="30" text-anchor="middle" font-family="${FONT}" font-weight="700" font-size="17" fill="#123E6E">${c.year}</text>`+
+             `<text x="${cx.toFixed(1)}" y="45" text-anchor="middle" font-family="${FONT}" font-size="10" fill="#8EA4B8">${_ffM(c.total)} kBtu</text>`
     }).join('')
 
     // Share labels. Small fuels drop below the column with a leader line rather
@@ -3899,26 +3893,26 @@
       const pct=s.share.toFixed(1)+'%'
       if(s.share<2){
         const cx=c.x+G.NODE_W/2
-        const ly=G.BOTTOM+18+(leaderIdx++%2)*14
-        return `<line x1="${cx.toFixed(1)}" y1="${(s.y+s.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(ly-9).toFixed(1)}" stroke="${s.text}" stroke-width="1"/>`+
-               `<text x="${cx.toFixed(1)}" y="${ly}" text-anchor="middle" font-family="'IBM Plex Mono',monospace" font-size="12" fill="${s.text}">${pct}</text>`
+        const ly=G.BOTTOM+16+(leaderIdx++%2)*13
+        return `<line x1="${cx.toFixed(1)}" y1="${(s.y+s.h).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(ly-8).toFixed(1)}" stroke="${s.text}" stroke-width="1"/>`+
+               `<text x="${cx.toFixed(1)}" y="${ly}" text-anchor="middle" font-family="${FONT}" font-size="10.5" fill="${s.text}">${pct}</text>`
       }
-      const tx=isFirst?c.x-7:c.x+G.NODE_W+7
+      const tx=isFirst?c.x-6:c.x+G.NODE_W+6
       const anchor=isFirst?'end':'start'
-      const w=pct.length*8.6+6
+      const w=pct.length*7.1+6
       const rx=isFirst?tx-w+3:tx-3
       const my=(s.y+s.h/2)
-      return `<rect x="${rx.toFixed(1)}" y="${(my-8).toFixed(1)}" width="${w.toFixed(1)}" height="16" fill="#fff" fill-opacity="0.82"/>`+
-             `<text x="${tx.toFixed(1)}" y="${(my+5).toFixed(1)}" text-anchor="${anchor}" font-family="'IBM Plex Mono',monospace" font-weight="600" font-size="15" fill="${s.text}">${pct}</text>`
+      return `<rect x="${rx.toFixed(1)}" y="${(my-7).toFixed(1)}" width="${w.toFixed(1)}" height="14" fill="#fff" fill-opacity="0.82"/>`+
+             `<text x="${tx.toFixed(1)}" y="${(my+4).toFixed(1)}" text-anchor="${anchor}" font-family="${FONT}" font-weight="600" font-size="12.5" fill="${s.text}">${pct}</text>`
     }).join('')).join('')
 
     // Fuel names beside the final column only
     const lastCol=cols[cols.length-1]
     const nameSvg=lastCol.segs.map(s=>{
-      const nx=lastCol.x+G.NODE_W+58
+      const nx=lastCol.x+G.NODE_W+54
       const my=s.y+s.h/2
-      return `<text x="${nx}" y="${(my-1).toFixed(1)}" font-family="'IBM Plex Mono',monospace" font-size="10.5" fill="#54606D">${s.label}</text>`+
-             `<text x="${nx}" y="${(my+11).toFixed(1)}" font-family="'IBM Plex Mono',monospace" font-size="9.5" fill="#9FB3C6">${_ffM(s.val)} kBtu</text>`
+      return `<text x="${nx}" y="${(my-1).toFixed(1)}" font-family="${FONT}" font-weight="600" font-size="10" fill="#4A6278">${s.label}</text>`+
+             `<text x="${nx}" y="${(my+10).toFixed(1)}" font-family="${FONT}" font-size="9.5" fill="#8EA4B8">${_ffM(s.val)} kBtu</text>`
     }).join('')
 
     const legend=active.map(f=>
@@ -3934,22 +3928,17 @@
       <thead><tr><th>Year</th>${active.map(f=>`<th>${f.label}</th>`).join('')}<th>Total</th></tr></thead>
       <tbody>${years.map(y=>`<tr><td>${y.year}</td>${active.map(f=>`<td>${Math.round(y.fuels[f.key]).toLocaleString()}</td>`).join('')}<td>${Math.round(y.total).toLocaleString()}</td></tr>`).join('')}</tbody></table>`
 
-    return `<div class="ff-card">
-      <div class="ff-head">
-        <div class="ff-title">Site energy by fuel</div>
-        <div class="ff-sub">${firstY.year}&ndash;${lastY.year} &middot; column height = total site energy</div>
+    return `<div class="card">
+      <div class="card-title">Site energy by fuel <span class="cc">${firstY.year}&ndash;${lastY.year} &middot; column height = total site energy</span></div>
+      <div class="ff-svg-wrap">
+        <svg class="ff-svg" viewBox="0 0 ${G.VB_W} ${G.VB_H}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg">
+          ${ribbonSvg}${nodeSvg}${headSvg}${labelSvg}${nameSvg}
+        </svg>
       </div>
-      <div class="ff-body">
-        <div class="ff-svg-wrap">
-          <svg class="ff-svg" viewBox="0 0 ${G.VB_W} ${G.VB_H}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg">
-            ${ribbonSvg}${nodeSvg}${headSvg}${labelSvg}${nameSvg}
-          </svg>
-        </div>
-        ${srTable}
-        <div class="ff-legend">${legend}<span class="ff-leg-note">Electricity converted at 3,412 Btu/kWh</span></div>
-        ${ffNarrative(years,active)}
-        ${ffDataQualityFlag(years)}
-      </div>
+      ${srTable}
+      <div class="ff-legend">${legend}<span class="ff-leg-note">Electricity converted at 3,412 Btu/kWh</span></div>
+      ${ffNarrative(years,active)}
+      ${ffDataQualityFlag(years)}
     </div>`
   }
 
