@@ -1551,14 +1551,17 @@
 
     const meets  = current <= threshold
     const gap    = current - threshold                       // positive = over
-    const gapPct = threshold > 0 ? (gap / threshold) * 100 : null
+    // Share of CURRENT emissions that would have to be eliminated. More useful
+    // to an owner than gap-over-threshold, which reads as an inflated percentage.
+    const cutPct = current > 0 ? (gap / current) * 100 : null
 
     return {
       current: +current.toFixed(1),
       threshold: +threshold.toFixed(1),
       meets,
       gap: +Math.abs(gap).toFixed(1),
-      gapPct: gapPct != null ? +Math.abs(gapPct).toFixed(1) : null,
+      cutPct: cutPct != null ? +Math.abs(cutPct).toFixed(1) : null,
+      headroomPct: !meets ? null : (threshold > 0 ? +(((threshold-current)/threshold)*100).toFixed(1) : null),
       pathway: meets ? 'Performance' : 'Prescriptive',
       period: d.periods[1],
     }
@@ -1569,14 +1572,23 @@
     const s = screenArticle321()
     if(!s) return ''
 
+    // Shared explanation of what the two routes actually require, so the
+    // pathway names mean something to a reader who isn't an energy engineer.
+    const primer = `<div style="margin-top:7px;padding-top:7px;border-top:1px solid rgba(0,0,0,.08);font-size:11.5px;opacity:.92">
+      <strong>Performance Pathway:</strong> file evidence that the building's emissions are at or below the ${s.period} limit. No specific equipment is mandated; you are judged on the result.<br>
+      <strong>Prescriptive Pathway:</strong> install the full set of prescribed energy conservation measures (PECMs) defined by DOB, whatever your emissions turn out to be.
+    </div>`
+
     if(s.meets){
       return `<div style="margin-top:10px;padding:10px 12px;background:#EDFAF3;border-left:3px solid #1A6B41;border-radius:0 6px 6px 0;font-size:12px;color:#14532d;line-height:1.6">
         <strong style="display:block;margin-bottom:3px">Article 321 — Performance Pathway appears available</strong>
-        Current reported emissions of <strong>${s.current} tCO<sub>2</sub>e</strong> are below the
-        <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong>, with
-        ${s.gap} tCO<sub>2</sub>e of headroom. On this basis the building can likely satisfy its
-        one-time Article 321 report by demonstrating performance, rather than installing the
-        prescribed conservation measures. Verify against the reporting year's actual data before committing.
+        Current reported emissions of <strong>${s.current} tCO<sub>2</sub>e</strong> are already below the
+        <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong>, leaving
+        <strong>${s.gap} tCO<sub>2</sub>e</strong> of headroom${s.headroomPct!=null?` (${s.headroomPct}% under)`:''}.
+        The pathway is chosen at filing based on the data filed, so this is an indication rather than a
+        guarantee: the building must still be under the limit in the year it reports. Consumption that
+        drifts upward before <strong>12/31/2029</strong> could close that headroom.
+        ${primer}
       </div>`
     }
 
@@ -1584,10 +1596,14 @@
       <strong style="display:block;margin-bottom:3px">Article 321 — Prescriptive Pathway likely required</strong>
       Current reported emissions of <strong>${s.current} tCO<sub>2</sub>e</strong> exceed the
       <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong> by
-      <strong>${s.gap} tCO<sub>2</sub>e</strong>${s.gapPct != null ? ` (${s.gapPct}%)` : ''}.
-      Unless emissions are reduced below that limit, the one-time Article 321 report will need to
-      follow the Prescriptive Pathway and install the prescribed conservation measures (PECMs).
-      Closing the gap before the 12/31/2029 deadline would restore the Performance option.
+      <strong>${s.gap} tCO<sub>2</sub>e</strong>. To qualify for the Performance Pathway instead, actual
+      emissions would need to fall by roughly
+      <strong>${s.cutPct!=null?s.cutPct+'%':'that amount'}</strong> before the building files.
+      That is a physical reduction through retrofit or operational change, not a reporting adjustment.
+      Nothing is locked in today: the pathway is determined by the figures filed by
+      <strong>12/31/2029</strong>, so a building that gets under the limit before then can still report
+      on performance.
+      ${primer}
     </div>`
   }
 
@@ -2307,6 +2323,12 @@
   function _getCached(k){const e=_sCache.get(k);if(!e||Date.now()-e.ts>_CACHE_TTL){_sCache.delete(k);return null}return e}
   function _setCached(k,d){_sCache.set(k,{...d,ts:Date.now()})}
 
+  // Key on BOTH identifiers. Keying on BBL alone made every BIN on a lot share
+  // one entry, so searching a specific BIN could return a sibling BIN's cached
+  // report — a collision that became common once BIN search started resolving
+  // to a BBL through the CBL.
+  function _cacheKey(bbl,bin){ return (bbl||'')+'|'+(bin||'') }
+
   // Build BIN WHERE clause (handles semicolon-separated multi-BIN fields in LL84)
   function _binQL(ds,bin){
     if(!bin)return null
@@ -2329,35 +2351,40 @@
 
   // Fast path: fetch only 5zyy-y8am (covers 2022, 2023, 2024) — runs before render
   // Limit 30: some BBLs have multiple filings per year; dedup picks the one with most BINs
+  //
+  // BIN and BBL queries are UNIONED, not tried in sequence. A building's filing
+  // BIN can change between years — DOB reassigns BINs on alteration or merge,
+  // and consultants sometimes pick a different BIN off the same lot. Falling
+  // back only when the BIN query came up empty silently dropped every year
+  // filed under a different BIN. The BBL query is self-validating: any row it
+  // returns has already declared this BBL as its own.
   async function fetchLatestLL84(bin,bbl){
     const ds=LL84_DATASETS[LL84_DATASETS.length-1]
     try{
       const bq=_binQL(ds,bin)
-      let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30):[]
-      if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',30)
+      const [byBin,byBbl]=await Promise.all([
+        bq  ? nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30).catch(()=>[]) : Promise.resolve([]),
+        bbl ? nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',30).catch(()=>[]) : Promise.resolve([]),
+      ])
+      const rows=[...byBin,...byBbl]
       return _dedupeLL84(rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
     }catch(e){return[]}
   }
 
-  // Background: fetch 2019-2021 datasets after render, merge into cache silently
-  // Special-case BIN aliases: when searching the "primary" BIN, also pull historical
-  // LL84 records filed under a legacy BIN for the same building.
-  const _BIN_ALIASES={'1087268':'1813351'}
-
+  // Background: fetch 2019-2021 datasets after render, merge into cache silently.
+  // Same union-not-fallback rule as fetchLatestLL84 — a building's filing BIN
+  // can differ year to year, so both queries always run and the results merge.
+  // This replaced a hardcoded _BIN_ALIASES map that patched one building by hand.
   async function _loadHistLL84(bin,bbl,cacheKey){
-    const aliasBin=bin?_BIN_ALIASES[bin]:null
     try{
       const hist=(await Promise.all(LL84_DATASETS.slice(0,-1).map(async ds=>{
         try{
           const bq=_binQL(ds,bin)
-          let rows=bq?await nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10):[]
-          if(!rows.length&&bbl)rows=await nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',10)
-          // Special case: also fetch from alias BIN (e.g. legacy BIN for same building)
-          if(aliasBin){
-            const bq2=_binQL(ds,aliasBin)
-            if(bq2){const r2=await nycFetch(ds.id+'.json',bq2,ds.schema.year+' DESC',10);rows=[...rows,...r2]}
-          }
-          return rows.map(r=>normalizeLL84(r,ds.schema,ds.bblField))
+          const [byBin,byBbl]=await Promise.all([
+            bq  ? nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',10).catch(()=>[]) : Promise.resolve([]),
+            bbl ? nycFetch(ds.id+'.json',_bblQL(ds.bblField,bbl),ds.schema.year+' DESC',10).catch(()=>[]) : Promise.resolve([]),
+          ])
+          return [...byBin,...byBbl].map(r=>normalizeLL84(r,ds.schema,ds.bblField))
         }catch(e){return[]}
       }))).flat()
       if(!hist.length)return
@@ -2563,7 +2590,7 @@
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
 
-    const _ck2 = bbl || ('bin:'+bin)
+    const _ck2 = _cacheKey(bbl,bin)
     const _addrTok1 = window._printSearchToken || 0
     _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     _loadHistLL84(bin,bbl,_ck2)
@@ -2622,7 +2649,7 @@
     _startLoadMsgs()
 
     // Cache check — bbl is resolved by geocodeByAddress (LL84) before this call
-    const _ck=bbl||('bin:'+bin)
+    const _ck=_cacheKey(bbl,bin)
     const _hit=_getCached(_ck)
     if(_hit){ if(mySeq===_searchSeq) _applyCacheHit(_hit); return }
 
@@ -2739,7 +2766,7 @@
       }
 
       // Cache shortcut — skip all API calls if we've searched this BBL/BIN recently
-      const _ck=bbl||('bin:'+bin)
+      const _ck=_cacheKey(bbl,bin)
       const _hit=_getCached(_ck)
       if(_hit){ if(mySeq===_searchSeq) _applyCacheHit(_hit); return }
 
@@ -3255,7 +3282,7 @@
   // Compares official DOB BINs against LL84 filing to identify missing submissions
   // ─────────────────────────────────────────────────────────────────────────────
 
-  function buildBINCompletenessAudit(officialBINsArray, ll84BINsArray){
+  function buildBINCompletenessAudit(officialBINsArray, ll84BINsArray, ll84BinsByYear){
     if(!officialBINsArray || !officialBINsArray.length) return null
 
     // Convert LL84 BINs to standardized format (remove dashes, ensure consistency)
@@ -3271,11 +3298,36 @@
     const missingBINs = officialBINsArray.filter(binObj =>
       !ll84BINsNorm.includes(normOf(binObj.bin)))
 
-    // Direction 2 — in the LL84 filing but absent from the CBL for this BBL.
+    // Direction 2 — in an LL84 filing but absent from the CBL for this BBL.
     // Different problem entirely: the filing claims a building DOB doesn't
     // list on this lot. Usually a mistyped BIN, a demolished or merged
     // building, or a BIN that belongs to a neighbouring lot.
-    const extraBINs = ll84BINsNorm.filter(b => !officialNorm.includes(b))
+    //
+    // Scanned across EVERY year, not just the newest. A building's filing BIN
+    // can change, so a stray can sit in an older filing and be absent from the
+    // latest one. Recording which years each stray appeared in tells a
+    // consultant where to go looking.
+    const extraMap = new Map()   // normalised BIN → Set of years
+    if(ll84BinsByYear && typeof ll84BinsByYear === 'object'){
+      Object.entries(ll84BinsByYear).forEach(([yr, bins]) => {
+        (bins||[]).forEach(b => {
+          const nb = normOf(b)
+          if(!nb || officialNorm.includes(nb)) return
+          if(!extraMap.has(nb)) extraMap.set(nb, new Set())
+          extraMap.get(nb).add(String(yr))
+        })
+      })
+    }
+    // Fall back to the latest-filing view if no per-year data was supplied
+    ll84BINsNorm.forEach(b => {
+      if(!officialNorm.includes(b) && !extraMap.has(b)) extraMap.set(b, new Set())
+    })
+
+    const extraBINs = [...extraMap.keys()]
+    const extraDetail = [...extraMap.entries()].map(([bin, yrs]) => ({
+      bin,
+      years: [...yrs].sort(),
+    }))
 
     // Calculate completeness metrics
     const totalOfficial = officialBINsArray.length
@@ -3312,6 +3364,7 @@
       },
       missingBINs: missingBINs,
       extraBINs: extraBINs,
+      extraDetail: extraDetail,     // [{bin, years:[...]}] — which filings carried each stray
       dataQualityFlags: dataQualityFlags,
       summaryText: missingBINs.length > 0
         ? `NYC DOB recognizes ${totalOfficial} buildings. Your LL84 filing covers ${coveredByLL84}. Missing: ${missingBINs.map(b => b.bin).join(', ')}`
@@ -3397,11 +3450,17 @@
     // Shown in addition to the above, since a filing can be both incomplete
     // and contain BINs that don't belong.
     const extra = audit.extraBINs || []
+    const extraDet = audit.extraDetail || []
     if(extra.length){
+      const listed = extraDet.length
+        ? extraDet.map(e => e.years.length
+            ? `${fmtBIN(e.bin)} <span style="opacity:.75">(filed ${e.years.join(', ')})</span>`
+            : fmtBIN(e.bin)).join(', ')
+        : extra.map(b=>fmtBIN(b)).join(', ')
       alertHTML += `<div class="bin-audit-alert">
-        <strong>${extra.length} BIN${extra.length!==1?'s':''} in the LL84 filing ${extra.length!==1?'are':'is'} not on DOB's list for this BBL:</strong>
-        ${extra.map(b=>fmtBIN(b)).join(', ')}.
-        This usually means a mistyped BIN, a building that has since been demolished or merged, or a BIN belonging to an adjacent lot. Energy reported against these BINs may not belong to this property.
+        <strong>${extra.length} BIN${extra.length!==1?'s':''} in the LL84 filings ${extra.length!==1?'are':'is'} not on DOB's list for this BBL:</strong>
+        ${listed}.
+        This usually means a mistyped BIN, a building since demolished or merged, or a BIN belonging to an adjacent lot. Energy reported against ${extra.length!==1?'these BINs':'this BIN'} may not belong to this property.
       </div>`
     }
 
@@ -3441,11 +3500,11 @@
         <span class="b-cp">${cpLabel}</span>
         <span class="b-status">${statusIcon}</span>
       </div>`
-    }).join('') + extra.map(b => `
+    }).join('') + (extraDet.length ? extraDet : extra.map(b=>({bin:b,years:[]}))).map(e => `
       <div class="bin-row extra">
-        <span class="b-bin">${fmtBIN(b)}</span>
+        <span class="b-bin">${fmtBIN(e.bin)}</span>
         <span class="b-cp">Not on CBL</span>
-        <span class="b-status">&#9888; Extra</span>
+        <span class="b-status">&#9888; ${e.years.length?e.years.join(', '):'Extra'}</span>
       </div>`).join('')
 
     return `<div class="bin-audit-card">
@@ -3493,14 +3552,28 @@
   // If the newest filing has no all_bins value, walk backwards to the most
   // recent one that does rather than returning nothing.
   function extractLL84BINs(ll84Data){
-    if(!ll84Data || !ll84Data.length) return {bins:[], year:null}
+    if(!ll84Data || !ll84Data.length) return {bins:[], year:null, byYear:{}}
+
+    // Per-year BIN lists. A building's filing BIN can change between years, so
+    // a stray BIN may appear in an older filing and be absent from the newest.
+    // Scanning every year catches those and tells us which year introduced them.
+    const byYear = {}
+    ll84Data.forEach(r => {
+      const raw = r?.all_bins
+      if(!raw) return
+      const bins = String(raw).split(';').map(b => b.trim()).filter(Boolean)
+      if(bins.length && r.report_year) byYear[r.report_year] = bins
+    })
+
+    // Coverage is judged against the most recent filing that reports any BINs.
+    let bins = [], year = null
     for(let i = ll84Data.length - 1; i >= 0; i--){
       const raw = ll84Data[i]?.all_bins
       if(!raw) continue
-      const bins = String(raw).split(';').map(b => b.trim()).filter(Boolean)
-      if(bins.length) return {bins, year: ll84Data[i].report_year || null}
+      const parsed = String(raw).split(';').map(b => b.trim()).filter(Boolean)
+      if(parsed.length){ bins = parsed; year = ll84Data[i].report_year || null; break }
     }
-    return {bins:[], year:null}
+    return {bins, year, byYear}
   }
 
   // PRODUCTION: Run completeness audit during search (integrated into doSearch)
@@ -3510,11 +3583,12 @@
       const officialBINs = await fetchComplianceData_v2(bbl)
       if(!officialBINs || !officialBINs.length) return null
 
-      // Get LL84 BINs from the most recent filing that reports any
-      const {bins: ll84BINs, year: ll84Year} = extractLL84BINs(ll84Data)
+      // Coverage is judged against the newest filing; stray BINs are hunted
+      // across every year, since an older filing can carry a BIN the latest
+      // one dropped.
+      const {bins: ll84BINs, year: ll84Year, byYear} = extractLL84BINs(ll84Data)
 
-      // Build audit
-      const audit = buildBINCompletenessAudit(officialBINs, ll84BINs)
+      const audit = buildBINCompletenessAudit(officialBINs, ll84BINs, byYear)
       if(audit) audit.ll84FilingYear = ll84Year   // so the UI can say which year it compared
       return audit
     }catch(e){
