@@ -3,7 +3,7 @@
 Compliance dashboard for NYC building energy laws (LL84, LL87, LL88, LL95, LL97).
 Static site deployed on Netlify. No build step — `index.html` is a single self-contained file.
 
-Last updated: August 2026
+Last updated: August 2026 (LL84 union fix, Article 321 screen, fuel flow chart)
 
 ---
 
@@ -128,12 +128,47 @@ The callers differ only in:
 - how they resolve BBL/BIN from user input
 - the `addressFallback` function passed to `finalizeSearch()`
 
+### LL84 fetching: union, never fallback
+
+`fetchLatestLL84()` and `_loadHistLL84()` each run **both** the BIN query and the BBL
+query in parallel and concatenate the results. `_dedupeLL84()` then collapses by year,
+keeping the record with the most BINs.
+
+This is not an optimisation — it is correctness. A building's filing BIN can change
+between years: DOB reassigns BINs on alteration or merge, and consultants sometimes
+pick a different BIN off the same lot. The old code ran the BBL query only when the
+BIN query returned nothing, so **any year filed under a different BIN vanished**.
+
+Worked example, BBL `1009950033`:
+
+| Years | Filed under |
+|---|---|
+| 2019–2023 | BIN 1813351 (not on the CBL) |
+| 2024 | BIN 1087268 (the CBL BIN) |
+
+Searching BIN 1087268 returned 2024, which is non-empty, so the BBL query never fired
+and 2022–2023 disappeared. The older years only survived because of a hardcoded
+`_BIN_ALIASES = {'1087268':'1813351'}` map patching this one building by hand. The
+union fix handles this and every similar building generically; the alias map is gone.
+
+The BBL query is self-validating: any row it returns has already declared this BBL as
+its own, so unioning cannot pull in another property's data.
+
 ---
 
 ## Multi-BIN completeness audit
 
-Compares DOB's official BIN list for a BBL against the BINs actually covered in the
-LL84 filing, and surfaces the gap.
+Cross-references DOB's official BIN list for a BBL against the BINs appearing in the
+LL84 filings. Checks **both directions**, because they are different problems.
+
+| Direction | Meaning |
+|---|---|
+| In CBL, not in LL84 | Consultant under-reported. Real buildings never benchmarked. |
+| In LL84, not in CBL | The filing claims a building DOB doesn't list on this lot. Mistyped BIN, demolished or merged building, or a BIN from an adjacent lot. |
+
+Coverage is judged against the **most recent** filing that reports any BINs.
+Stray BINs are hunted across **every** year, since a building's filing BIN can change
+and a stray can sit in an older filing while the latest one looks clean.
 
 ### Functions
 
@@ -141,9 +176,9 @@ LL84 filing, and surfaces the gap.
 |---|---|
 | `fetchComplianceData_v2(bbl)` | Returns **all** BINs for a BBL from the CBL sheet. Returns an array. |
 | `fetchComplianceData(bbl)` | **Legacy.** Single BIN (`LIMIT 1`). Kept as fallback; not used in the search path. |
-| `lookupBBLByBIN(bin)` | Reverse lookup, BIN → BBL, from the CBL sheet. |
-| `extractLL84BINs(ll84Data)` | Parses the `all_bins` field (semicolon-separated) from an LL84 record. |
-| `buildBINCompletenessAudit(official, ll84)` | Diffs the two lists. Returns the audit object. |
+| `lookupBBLByBIN(bin)` | Reverse lookup, BIN → BBL, from the CBL sheet. Tried first on BIN search. |
+| `extractLL84BINs(ll84Data)` | Returns `{bins, year, byYear}` — the newest filing's BINs, its year, and a per-year map. |
+| `buildBINCompletenessAudit(official, ll84, byYear)` | Diffs both directions. Returns the audit object. |
 | `runBINCompletenessAudit(bbl, ll84)` | Orchestrates the above. Called from `finalizeSearch()`. |
 | `renderBINAuditCard(audit)` | Builds the Compliance Overview card HTML. |
 | `applyBINAuditToUI(audit)` | Injects the card, the BIN row note, and re-renders summary blocks. |
@@ -154,8 +189,11 @@ LL84 filing, and surfaces the gap.
 {
   officialBINs: [ { bin, ll97, ll97Pathway, ll84, ll88, ll87 }, ... ],
   ll84BINsCovered: ['1077335', '1088314'],
-  completeness: { total, covered, missing, percentage },
+  completeness: { total, covered, missing, extra, percentage },
   missingBINs: [ ...same shape as officialBINs ],
+  extraBINs:   ['1813351'],                          // in LL84, not on CBL
+  extraDetail: [ { bin:'1813351', years:['2022','2023'] } ],
+  ll84FilingYear: '2024',                            // which filing coverage was judged against
   dataQualityFlags: ['⚠️ 6 of 9 buildings missing...'],
   summaryText: '...'
 }
@@ -166,19 +204,28 @@ Stored globally as `window._binCompletionAudit` and cached alongside the search 
 ### Where it surfaces
 
 1. **Building Info card** — orange note under the BIN(s) row
-2. **Executive Summary** — amber "Data quality note" paragraph
+2. **Executive Summary** — amber "Data quality note" paragraph, covering both directions
 3. **Multi-BIN Compliance Overview card** — full breakdown, sits between the exec summary
    and recommended actions inside `#full-report`
 4. **Recommended Actions** — red "Immediate" item to review the filing with the consultant
 
-The card hides itself when `total === 1 && missing === 0` — nothing worth showing.
+The card hides itself only when `total === 1 && missing === 0 && extra === 0`.
+A stray BIN on a single-BIN lot still warrants showing it.
 
-### Worked example
+### Worked examples
 
-BBL `1000030001` (10 Battery Park):
+**Under-reporting.** BBL `1000030001` (10 Battery Park):
 - CBL lists **9 BINs** — three on CP4, six on CP0
-- LL84 filing covers **3 BINs**
+- Most recent LL84 filing covers **3 BINs**
 - Audit reports **6 missing, 33% coverage**
+
+**Stray BIN.** BBL `1009950033`:
+- CBL lists **one BIN**, 1087268
+- 2024 filed under 1087268; 2019–2023 filed under **1813351**, which is not on the CBL
+- Audit reports **1 extra**, naming the years it appeared in
+
+The second case is the better demonstration of the tool: five of six filings used a BIN
+DOB doesn't associate with the lot, and nothing in the filing process flagged it.
 
 ---
 
@@ -227,17 +274,76 @@ Source: [NYC DOB — Property Types & Emission Limit Groups](https://web.archive
 A hotel is allowed ~46% more than multifamily; retail ~75% more. Comparing a building
 against its ZIP average rather than its property-type baseline gives misleading results.
 
+### Article 321 pathway screen (CP3 only)
+
+`screenArticle321()` fires only when the CBL reports pathway 3. Article 321 buildings
+file a one-time report by 12/31/2029 and choose between:
+
+- **Performance Pathway** — demonstrate emissions at or below the 2030–2034 limit
+- **Prescriptive Pathway** — install the prescribed measures (PECMs) regardless of outcome
+
+The screen compares **current reported emissions** (`emissions[0]`) against the
+**2030–2034 threshold** (`thresholds[1]`) and reports which route looks available,
+plus the percentage cut needed to reach Performance.
+
+Renders via `renderArticle321Screen()` in the Executive Summary only, not in
+Recommended Actions.
+
+> **Open question.** Comparing today's emissions against a future threshold is the
+> conservative reading. The alternative is comparing `emissions[1]` against
+> `thresholds[1]`, since the grid coefficient halves by 2030 and an electricity-heavy
+> building's calculated emissions fall without any work being done. Same building,
+> potentially opposite advice. Currently deliberately conservative.
+
+---
+
+## Fuel flow chart
+
+`rFuelFlow(ll84)` renders an alluvial diagram of site energy by fuel, one column per
+reporting year, ribbons connecting the same fuel between years. Sits between the LL84
+benchmarking card and the full utility table.
+
+**Column heights scale with absolute total site energy, not normalised to 100%.**
+The tallest year fills the canvas; others scale by `yearTotal / maxYearTotal`. This is
+deliberate — the reader must see consumption rise and fall, not just composition.
+Do not add a percentage toggle.
+
+| Function | Role |
+|---|---|
+| `ffToKBtu(ll84)` | LL84 rows → per-year fuel totals in kBtu. Pure. |
+| `ffGeometry(years)` | Column positions, segment heights, ribbon paths. Pure, no DOM. |
+| `ffNarrative(years, active)` | Trend sentence, computed from the data. |
+| `ffDataQualityFlag(years)` | Flags a fuel swinging >3× YoY while total moves <25%. |
+| `rFuelFlow(ll84)` | Assembles the card. |
+
+Electricity converts at 3.412 Btu/kWh. Every other fuel is already kBtu — do not
+convert again. Only fuels non-zero in at least one year are drawn.
+
+Canvas height is computed per render from the lowest drawn element, so there is no
+dead space when a building has no sub-2% fuels needing leader labels.
+
+Currently covers five fuels: electricity, gas, oil #2, oil #4, steam. Oil #5/6, diesel
+and propane are in the spec but absent from the Socrata schema — add to `FF_FUELS` and
+`ffToKBtu()` if they ever appear.
+
 ---
 
 ## Caching
 
-In-memory `Map`, 10-minute TTL, keyed on BBL (or `bin:<n>` when no BBL is known).
+In-memory `Map`, 10-minute TTL, keyed on **both** identifiers via `_cacheKey(bbl, bin)`
+which returns `"<bbl>|<bin>"`.
 
 ```js
-_getCached(key)   // null if absent or expired
+_cacheKey(bbl, bin)  // "1009950033|1087268"
+_getCached(key)      // null if absent or expired
 _setCached(key, data)
 _applyCacheHit(hit)  // renderDash + restore audit UI
 ```
+
+**Why both identifiers.** The key used to be BBL alone, falling back to `bin:<n>`.
+Once BIN search started resolving BIN → BBL through the CBL, every BIN on a lot
+collapsed onto one cache entry — so searching a specific BIN could return a sibling
+BIN's report. Keying on the pair keeps each entry point distinct.
 
 **Cache hits skip all API calls, including the audit.** Anything the audit callback
 does to the DOM must also happen in `_applyCacheHit()`, or a cached render will look
@@ -367,3 +473,23 @@ No build step. `index.html` ships as written.
   v2 has proven itself in production.
 - **Violation penalty amounts are hardcoded in two places** — the reducer in `doSearch`
   and the `vr()` display function. They must be kept in sync manually.
+- **LL97 emission coefficients live in three arrays** — `ELEC_COEFF`, `ELEC_C`, and
+  `_SP_ELEC_C`, plus a single inline value in the stat card. A DOB revision means four
+  edits. Worth consolidating into one `LL97_COEFFICIENTS` object.
+- **`rLL97()` and the scenario planner pick their source record with**
+  `sorted.find(r => r.electricity_use_grid_purchase && r.natural_gas_use_kbtu)`.
+  A building whose newest filing has electricity and oil but no gas silently falls back
+  to an **older** year, and the penalty is then calculated from stale consumption with
+  no indication on screen. Affects exactly the buildings doing fuel-switching work.
+- **No test framework.** `ffGeometry()`, `ffToKBtu()` and `buildBINCompletenessAudit()`
+  are pure and take plain arguments, so they are ready for tests whenever one is added.
+
+---
+
+## Deployment gotchas
+
+- Netlify Functions read environment variables **at deploy time**. Adding a var requires
+  a redeploy before it takes effect.
+- The report only renders on the live site, since it depends on
+  `/.netlify/functions/query-nyc-data`. Opening `index.html` as a local file will not
+  work. Use a branch deploy or `netlify dev` to test before merging to `main`.

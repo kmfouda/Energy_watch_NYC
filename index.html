@@ -493,6 +493,36 @@
     border:1px solid var(--border-lt);padding:20px;
     display:flex;align-items:center;justify-content:center;
     min-height:280px;
+    position:relative;
+  }
+  .heatmap-preview-link{display:block;text-decoration:none;transition:transform .18s ease}
+  .heatmap-preview-link:hover{transform:translateY(-2px)}
+  .heatmap-preview-link:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:12px}
+  .heatmap-preview-link .heatmap-preview-box{transition:border-color .18s,box-shadow .18s}
+  .heatmap-preview-link:hover .heatmap-preview-box{
+    border-color:var(--blue);box-shadow:0 10px 24px rgba(18,62,110,.14);
+  }
+  .heatmap-preview-overlay{
+    position:absolute;inset:20px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(18,62,110,0);transition:background .18s;pointer-events:none;
+  }
+  .heatmap-preview-link:hover .heatmap-preview-overlay{background:rgba(18,62,110,.28)}
+  .heatmap-preview-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 18px;border-radius:24px;
+    background:#fff;color:var(--navy);
+    font-size:13px;font-weight:700;white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.18);
+    opacity:0;transform:translateY(6px);
+    transition:opacity .18s,transform .18s;
+  }
+  .heatmap-preview-link:hover .heatmap-preview-pill,
+  .heatmap-preview-link:focus-visible .heatmap-preview-pill{opacity:1;transform:translateY(0)}
+  /* Touch devices get no hover, so keep the affordance permanently visible */
+  @media(hover:none){
+    .heatmap-preview-overlay{background:rgba(18,62,110,.22)}
+    .heatmap-preview-pill{opacity:1;transform:none}
   }
 
   /* ── FINAL CTA ── */
@@ -1400,9 +1430,17 @@
             </a>
           </div>
           <div class="heatmap-feature-visual">
-            <div class="heatmap-preview-box">
-              <img src="/heatmap-preview.png" alt="NYC Energy Intensity Heatmap" style="width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 8px 16px rgba(18,62,110,.12)"/>
-            </div>
+            <a href="/nycenergymap.html" class="heatmap-preview-link" aria-label="Open the NYC Energy Map">
+              <div class="heatmap-preview-box">
+                <img src="/heatmap-preview.png" alt="NYC Energy Intensity Heatmap" style="width:100%;height:100%;object-fit:cover;border-radius:12px;box-shadow:0 8px 16px rgba(18,62,110,.12)"/>
+                <span class="heatmap-preview-overlay">
+                  <span class="heatmap-preview-pill">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    Open the Energy Map
+                  </span>
+                </span>
+              </div>
+            </a>
           </div>
         </div>
       </section>
