@@ -231,7 +231,7 @@ DOB doesn't associate with the lot, and nothing in the filing process flagged it
 
 ## Violations
 
-Two datasets, five violation types, five penalty amounts.
+Two datasets, six violation codes, five penalty amounts.
 
 | Code | Dataset | Display name | Penalty |
 |---|---|---|---|
@@ -239,11 +239,12 @@ Two datasets, five violation types, five penalty amounts.
 | EARCX | `3h2n-5cm9` | Energy Audit / Retro-commissioning — LL87 | $5,000 |
 | BENCH | `855j-jady` | Benchmarking — LL84 | $500 |
 | LL97320 | `855j-jady` | GHG Emissions — LL97 (Article 320) | **$0** |
-| LL97321 | `855j-jady` (`FTF-EN-LL97321`) | GHG Emissions — LL97 (Article 321) | **$10,000** |
+| LL97321 | `855j-jady` (`FTF-EN-LL97321`, number `VIO-FTF-EN-2025LL97321-…`) | GHG Emissions — LL97 (Article 321) | **$10,000** |
+| LL97321N | `855j-jady` (`FTF-EN-LL97321`, number `YYYY-BIN-FTF-321`) | GHG Emissions — LL97 (Article 321) notice | **$0** |
 
 LL97320 violations carry no fine — they're notices, not penalties.
 
-**LL97321 penalty is an assumption.** The $10,000 is set by the site owner; the `855j-jady` data does not state a penalty amount for any violation.
+**LL97321 penalty comes from DOB's violation page, not the dataset.** The `855j-jady` data states no penalty amounts. DOB's page shows Civil Penalty Due $10,000 for `VIO-FTF-EN-2025LL97321-…` numbers, and No Civil Penalty / $0.00 for the `YYYY-BIN-FTF-321` notice for the same building, so only the first is counted.
 
 **LL33 moved to `855j-jady`.** The classic dataset's newest EGRADE record is dated 2025-09-03; `855j-jady` also carries violations issued since (e.g. the 2026-03-06 batch). Every classic EGRADE record sampled also existed in `855j-jady`, under a differently formatted violation number, so with a BIN we read LL33 only from `855j-jady` to avoid double-counting.
 

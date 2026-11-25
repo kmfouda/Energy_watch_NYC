@@ -3633,14 +3633,16 @@
   }
 
   // Single source of truth for civil penalties. Keep display (vr) and totals (doSearch, rViolations) on this.
-  // LL97321 ($10,000) is NOT stated in the 855j-jady data; it is an assumed amount set by the site owner.
+  // LL97321 ($10,000) is NOT stated in the 855j-jady data; it is an amount set by the site owner, confirmed
+  // against DOB's violation page (VIO-… numbers show Civil Penalty Due $10,000). The legacy notice format
+  // (YYYY-BIN-FTF-321) shows No Civil Penalty / $0.00, so it gets its own code, LL97321N.
   function violationPenalty(code){
     code=(code||'').toUpperCase()
     if(code.includes('EGRADE')) return 1250
     if(code.includes('EARCX')) return 5000
     if(code==='LL97321') return 10000
     if(code==='BENCH') return 500
-    return 0   // LL97320 is a notice, no fine
+    return 0   // LL97320 and LL97321N are notices, no fine
   }
 
   async function fetchViolations(bin, bbl){
@@ -3680,14 +3682,17 @@
       // Check violation_type field OR violation_number format to identify each code.
       // LL97320 also matches the legacy number format (YYYY-BIN-FTF-320).
       const vt = r.violation_type||'', vn = r.violation_number||''
-      const isLL97321 = vt.includes('LL97321') || vn.includes('LL97321')
-      const isLL97320 = !isLL97321 && (vt.includes('LL97320') || vn.includes('LL97320') || vn.includes('FTF-320'))
+      const isLL97321any = vt.includes('LL97321') || vn.includes('LL97321') || /^\d{4}-\d+-FTF-321/.test(vn)
+      // Notice format (YYYY-BIN-FTF-321) carries no civil penalty; the VIO-…LL97321… format is the $10,000 violation.
+      const isLL97321N = isLL97321any && /^\d{4}-\d+-FTF-321/.test(vn)
+      const isLL97321 = isLL97321any && !isLL97321N
+      const isLL97320 = !isLL97321any && (vt.includes('LL97320') || vn.includes('LL97320') || vn.includes('FTF-320'))
       const isEgrade  = vt.includes('EGRDEA') || vn.includes('EGRDEA') || vn.includes('EGRADE')
-      const code = isLL97321 ? 'LL97321' : isLL97320 ? 'LL97320' : isEgrade ? 'EGRADE' : 'BENCH'
+      const code = isLL97321 ? 'LL97321' : isLL97321N ? 'LL97321N' : isLL97320 ? 'LL97320' : isEgrade ? 'EGRADE' : 'BENCH'
       return {
         _source: 'safety',
         violation_type_code: code,
-        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97320 ? 'GHG Emissions - LL97' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
+        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97321N ? 'GHG Emissions - LL97 (Article 321) - Notice' : isLL97320 ? 'GHG Emissions - LL97' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
@@ -3760,8 +3765,9 @@
       const isEarcx=code.includes('EARCX')
       const isLL97320=code==='LL97320'
       const isLL97321=code==='LL97321'
+      const isLL97321N=code==='LL97321N'
       const badgeCls=isEgrade||isEarcx||isLL97321?'br':'by'
-      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
       const civilPenalty='$'+violationPenalty(code).toLocaleString()
       const issued=fmtIssueDate(v.issue_date)
       const days=daysSince(v.issue_date)
