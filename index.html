@@ -1565,7 +1565,7 @@
 
   // ── Article 321 (CP3) pathway screen ──────────────────────────────────────
   // Article 321 buildings file a one-time compliance report (no annual filing) and
-  // choose between two routes. The site intentionally shows no filing date for CP3:
+  // choose between two routes. The panel text intentionally shows no filing date:
   //   Performance Pathway  — demonstrate emissions below the 2030–2034 limit
   //   Prescriptive Pathway — install the prescribed ECMs (PECMs) instead
   //
@@ -3199,7 +3199,7 @@
     0:{ label:'CP0 — Article 320 (Standard Buildings)',              deadline:null,          ext:true,  sub:'First report due 5/1/2025 · Annual filing required' },
     1:{ label:'CP1 — Article 320 (Delayed Start Group)',             deadline:'5/1/2027', ext:false, sub:'First report due 5/1/2027 · Annual filing from 2027' },
     2:{ label:'CP2 — Article 320 (Long Deferral Group)',             deadline:'5/1/2036', ext:false, sub:'First report due 5/1/2036 · Annual filing from 2036' },
-    3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:null,          ext:true,  sub:'One-time compliance report · Performance Pathway or Prescriptive Pathway (PECMs)' },
+    3:{ label:'CP3 — Article 321 (Affordable / Houses of Worship)',  deadline:'5/1/2025', ext:false, sub:'One-time compliance report · Performance Pathway or Prescriptive Pathway (PECMs)' },
     4:{ label:'CP4 — City-Owned Portfolio Pathway',                  deadline:null,          ext:true,  sub:'Portfolio-level compliance · Annual 5/1 reporting applies' },
   }
 
@@ -3724,9 +3724,12 @@
     } else {
       const pInfo=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||null:null
       const dl=pInfo?.deadline||may1
+      const isArt321=Number(compliance?.ll97Pathway)===3   // one-time filing: no annual cycle, no Article 320 grace period
       const extStr=(pInfo?.ext!==false&&mayYear==='2026')?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span>`:''
       const subHtml=pInfo?`<br><span style="font-size:10px;color:#6b7280;font-weight:600">${pInfo.label}</span><br><span style="font-size:10px;color:#6b7280">${pInfo.sub}</span>`:''
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Grace Period through 6/30/2026)</span>${subHtml}</div>`)
+      lines.push(isArt321
+        ? `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Article 321 Compliance Report <span style="color:#6b7280;font-style:italic">(One-time filing · unless extended by DOB)</span>${subHtml}</div>`
+        : `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Grace Period through 6/30/2026)</span>${subHtml}</div>`)
     }
 
     // LL88

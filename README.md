@@ -263,7 +263,7 @@ separate places and have drifted before.
 CP0 — Article 320 standard.        First report due 5/1/2025, annual thereafter.
 CP1 — Article 320 delayed start.   First report due 5/1/2027.
 CP2 — Article 320 long deferral.   First report due 5/1/2036.
-CP3 — Article 321 (affordable /    One-time report (DOB: due 5/1/2025 unless extended).
+CP3 — Article 321 (affordable /    One-time report, due 5/1/2025 unless extended by DOB.
       houses of worship)            Performance or Prescriptive (PECM) pathway.
 CP4 — City-owned portfolio.        Portfolio-level, annual 5/1 filing.
 ```
@@ -285,7 +285,7 @@ against its ZIP average rather than its property-type baseline gives misleading 
 ### Article 321 pathway screen (CP3 only)
 
 `screenArticle321()` fires only when the CBL reports pathway 3. Article 321 buildings
-file a one-time report (DOB's deadline was 5/1/2025 unless extended; the site deliberately shows no filing date for CP3) and choose between:
+file a one-time report (DOB's deadline was 5/1/2025 unless extended; shown only in the Next Important Deadlines box, not in the Article 321 panel text) and choose between:
 
 - **Performance Pathway** — demonstrate emissions at or below the 2030–2034 limit
 - **Prescriptive Pathway** — install the prescribed measures (PECMs) regardless of outcome
