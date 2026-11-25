@@ -56,8 +56,8 @@ each with its own LL97 pathway. LL97 follows the BIN. LL84 is filed per BBL.
 
 | Dataset | ID | Used for |
 |---|---|---|
-| DOB Violations | `3h2n-5cm9` | EGRADE, EARCX violations |
-| DOB Safety Violations | `855j-jady` | FTF-EN-BENCH, FTF-EN-LL97320 |
+| DOB Violations | `3h2n-5cm9` | EARCX violations (and EGRADE only as a BBL fallback when no BIN) |
+| DOB Safety Violations | `855j-jady` | FTF-EN-BENCH, FTP-EN-EGRDEA (LL33), FTF-EN-LL97320, FTF-EN-LL97321 |
 | LL84 Benchmarking | `5zyy-y8am` (+ older years) | EUI, ENERGY STAR score, GFA, `all_bins` |
 
 LL84 data is **consultant-submitted and error-prone**. Filings routinely omit BINs,
@@ -231,16 +231,23 @@ DOB doesn't associate with the lot, and nothing in the filing process flagged it
 
 ## Violations
 
-Two datasets, four violation types, four penalty amounts.
+Two datasets, five violation types, five penalty amounts.
 
 | Code | Dataset | Display name | Penalty |
 |---|---|---|---|
-| EGRADE | `3h2n-5cm9` | Energy Grade — LL33 | $1,250 |
+| EGRADE | `855j-jady` (`FTP-EN-EGRDEA`) | Energy Grade — LL33 | $1,250 |
 | EARCX | `3h2n-5cm9` | Energy Audit / Retro-commissioning — LL87 | $5,000 |
 | BENCH | `855j-jady` | Benchmarking — LL84 | $500 |
-| LL97320 | `855j-jady` | GHG Emissions — LL97 | **$0** |
+| LL97320 | `855j-jady` | GHG Emissions — LL97 (Article 320) | **$0** |
+| LL97321 | `855j-jady` (`FTF-EN-LL97321`) | GHG Emissions — LL97 (Article 321) | **$10,000** |
 
 LL97320 violations carry no fine — they're notices, not penalties.
+
+**LL97321 penalty is an assumption.** The $10,000 is set by the site owner; the `855j-jady` data does not state a penalty amount for any violation.
+
+**LL33 moved to `855j-jady`.** The classic dataset's newest EGRADE record is dated 2025-09-03; `855j-jady` also carries violations issued since (e.g. the 2026-03-06 batch). Every classic EGRADE record sampled also existed in `855j-jady`, under a differently formatted violation number, so with a BIN we read LL33 only from `855j-jady` to avoid double-counting.
+
+Penalty amounts live in one function, `violationPenalty()` in `index.html`. Change them there.
 
 **Detection gotcha:** the API's `violation_type` field isn't reliable for LL97320.
 Detection also checks the `violation_number` format (`YYYY-BIN-FTF-320`). Both the

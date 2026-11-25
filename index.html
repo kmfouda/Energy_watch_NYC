@@ -2859,10 +2859,7 @@
     logSearch(mode, document.getElementById('q').value.trim(), address, borough)
     const btn=document.getElementById('sbtn');btn.disabled=false;btn.textContent='Search'
     const openV=violations.length
-    const civilPenaltyTotal=violations.reduce((sum,v)=>{
-      const code=(v.violation_type_code||'').toUpperCase()
-      return sum+(code.includes('EGRADE')?1250:code.includes('EARCX')?5000:code==='BENCH'?500:code==='LL97320'?0:0)
-    },0)
+    const civilPenaltyTotal=violations.reduce((sum,v)=>sum+violationPenalty(v.violation_type_code),0)
     // Store globally so summary blocks can read them after unlock
     window._reportOpenViolations=openV
     window._reportCivilPenaltyTotal=civilPenaltyTotal
@@ -3635,15 +3632,30 @@
     }
   }
 
+  // Single source of truth for civil penalties. Keep display (vr) and totals (doSearch, rViolations) on this.
+  // LL97321 ($10,000) is NOT stated in the 855j-jady data; it is an assumed amount set by the site owner.
+  function violationPenalty(code){
+    code=(code||'').toUpperCase()
+    if(code.includes('EGRADE')) return 1250
+    if(code.includes('EARCX')) return 5000
+    if(code==='LL97321') return 10000
+    if(code==='BENCH') return 500
+    return 0   // LL97320 is a notice, no fine
+  }
+
   async function fetchViolations(bin, bbl){
-    // Query 1: classic DOB Violations — EGRADE + EARCX, no disposition date
+    // Query 1: classic DOB Violations — EARCX (LL87), no disposition date.
+    // LL33 (EGRADE) now comes from DOB Safety Violations (855j-jady, Query 2), which carries
+    // violations issued after Sep 2025 that the classic dataset lacks. EGRADE is only read here
+    // as a fallback when no BIN is available (Query 2 is BIN-only); with a BIN we skip it to
+    // avoid double-counting the same violation under two different violation numbers.
     // BIN is preferred: the same building can have violations recorded under different lot numbers
     // in DOB's database, so BBL-based lot queries miss cross-lot records. BIN is the reliable key.
     // Fall back to BBL lot-path only when no BIN is available.
     let egradeP
     if(bin){
       egradeP=nycFetch('3h2n-5cm9.json',
-        `bin='${bin}' AND (violation_type_code LIKE '%EGRADE%' OR violation_type_code LIKE '%EARCX%') AND (disposition_date IS NULL OR disposition_date='')`,
+        `bin='${bin}' AND violation_type_code LIKE '%EARCX%' AND (disposition_date IS NULL OR disposition_date='')`,
         'issue_date DESC', 200)
     } else if(bbl&&bbl.length>=10){
       const boroCode=bbl[0], blockPad=bbl.slice(1,6), lotPad5=bbl.slice(6).padStart(5,'0')
@@ -3654,22 +3666,28 @@
       egradeP=Promise.resolve([])
     }
 
-    // Query 2: DOB Safety Violations — violation_type contains FTF-EN-BENCH or FTF-EN-LL97320 + Active status (BIN only)
+    // Query 2: DOB Safety Violations — Active status, BIN only. Types captured:
+    //   FTF-EN-BENCH (LL84), FTP-EN-EGRDEA (LL33), FTF-EN-LL97320 (LL97 Art. 320), FTF-EN-LL97321 (LL97 Art. 321)
     // Both queries fire in parallel — they are independent of each other
     const benchP = bin ? nycFetch('855j-jady.json',
-      `bin='${bin}' AND violation_status='Active' AND (violation_type LIKE '%FTF-EN-BENCH%' OR violation_type LIKE '%FTF-EN-LL97320%')`,
+      `bin='${bin}' AND violation_status='Active' AND (violation_type LIKE '%FTF-EN-BENCH%' OR violation_type LIKE '%FTP-EN-EGRDEA%' OR violation_type LIKE '%FTF-EN-LL97320%' OR violation_type LIKE '%FTF-EN-LL97321%')`,
       'violation_issue_date DESC', 50) : Promise.resolve([])
 
     const [egrades, bench] = await Promise.all([egradeP, benchP])
 
     // Normalize bench records to match classic violation shape
     const benchNorm = bench.map(r=>{
-      // Check violation_type field OR violation_number format (YYYY-BIN-FTF-320) to identify LL97320
-      const isLL97 = (r.violation_type||'').includes('LL97320') || (r.violation_number||'').includes('FTF-320')
+      // Check violation_type field OR violation_number format to identify each code.
+      // LL97320 also matches the legacy number format (YYYY-BIN-FTF-320).
+      const vt = r.violation_type||'', vn = r.violation_number||''
+      const isLL97321 = vt.includes('LL97321') || vn.includes('LL97321')
+      const isLL97320 = !isLL97321 && (vt.includes('LL97320') || vn.includes('LL97320') || vn.includes('FTF-320'))
+      const isEgrade  = vt.includes('EGRDEA') || vn.includes('EGRDEA') || vn.includes('EGRADE')
+      const code = isLL97321 ? 'LL97321' : isLL97320 ? 'LL97320' : isEgrade ? 'EGRADE' : 'BENCH'
       return {
         _source: 'safety',
-        violation_type_code: isLL97 ? 'LL97320' : 'BENCH',
-        violation_type: isLL97 ? 'GHG Emissions - LL97' : (r.device_type||r.violation_type||'Benchmarking - LL84'),  // Override device_type for LL97320
+        violation_type_code: code,
+        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97320 ? 'GHG Emissions - LL97' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
@@ -3733,7 +3751,7 @@
   }
 
   function rViolations(violations){
-    // Filtered at fetch: violation_type_code BENCH or EGRADE, disposition_date IS NULL
+    // Filtered at fetch: Active safety violations (BENCH, EGRADE, LL97320, LL97321) + open EARCX
     if(!violations.length) return`<div class="card"><div class="card-title">DOB violations (Energy Related) — active</div><div class="ep">No Energy Related Violations (LL84, LL33, or LL87)</div></div>`
 
     const vr=v=>{
@@ -3741,9 +3759,10 @@
       const isEgrade=code.includes('EGRADE')
       const isEarcx=code.includes('EARCX')
       const isLL97320=code==='LL97320'
-      const badgeCls=isEgrade||isEarcx?'br':'by'
-      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
-      const civilPenalty=isEarcx?'$5,000':isEgrade?'$1,250':isLL97320?'$0':'$500'
+      const isLL97321=code==='LL97321'
+      const badgeCls=isEgrade||isEarcx||isLL97321?'br':'by'
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
+      const civilPenalty='$'+violationPenalty(code).toLocaleString()
       const issued=fmtIssueDate(v.issue_date)
       const days=daysSince(v.issue_date)
       const daysHtml=days!==null
@@ -3779,10 +3798,7 @@
       </div>`
     }
 
-    const totalPenalty = violations.reduce((sum,v)=>{
-      const code=(v.violation_type_code||'').toUpperCase()
-      return sum + (code.includes('EGRADE') ? 1250 : code.includes('EARCX') ? 5000 : code==='BENCH' ? 500 : 0)
-    }, 0)
+    const totalPenalty = violations.reduce((sum,v)=>sum+violationPenalty(v.violation_type_code), 0)
     const penaltyHtml = totalPenalty > 0
       ? `<span style="font-size:12px;font-weight:600;color:#dc2626">$${totalPenalty.toLocaleString()} due</span>`
       : ''
