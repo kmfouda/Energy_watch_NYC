@@ -1564,8 +1564,8 @@
   }
 
   // ── Article 321 (CP3) pathway screen ──────────────────────────────────────
-  // Article 321 buildings file a one-time compliance report by 12/31/2029 and
-  // choose between two routes:
+  // Article 321 buildings file a one-time compliance report (no annual filing) and
+  // choose between two routes. The site intentionally shows no filing date for CP3:
   //   Performance Pathway  — demonstrate emissions below the 2030–2034 limit
   //   Prescriptive Pathway — install the prescribed ECMs (PECMs) instead
   //
@@ -1624,8 +1624,7 @@
         <strong>${s.period}</strong> limit of <strong>${s.threshold} tCO<sub>2</sub>e</strong>, leaving
         <strong>${s.gap} tCO<sub>2</sub>e</strong> of headroom${s.headroomPct!=null?` (${s.headroomPct}% under)`:''}.
         The pathway is chosen at filing based on the data filed, so this is an indication rather than a
-        guarantee: the building must still be under the limit in the year it reports. Consumption that
-        drifts upward before <strong>12/31/2029</strong> could close that headroom.
+        guarantee: the building must still be under the limit in the year it reports.
         ${primer}
       </div>`
     }
@@ -1638,9 +1637,6 @@
       emissions would need to fall by roughly
       <strong>${s.cutPct!=null?s.cutPct+'%':'that amount'}</strong> before the building files.
       That is a physical reduction through retrofit or operational change, not a reporting adjustment.
-      Nothing is locked in today: the pathway is determined by the figures filed by
-      <strong>12/31/2029</strong>, so a building that gets under the limit before then can still report
-      on performance.
       ${primer}
     </div>`
   }
@@ -1739,7 +1735,8 @@
       </div>`
     }
 
-    const riskHtml=buildFutureRiskWarning(d)
+    // Article 321 (CP3) is a one-time filing, so projected future-period penalties don't apply.
+    const riskHtml=pw===3?'':buildFutureRiskWarning(d)
     const art321Html=renderArticle321Screen()
     return`<div class="exec-summary">
       <div class="exec-summary-title">Executive Summary</div>
@@ -1803,13 +1800,14 @@
       else if(pw===2)
         actions.push({b:'Planning',c:'rec-badge--blue',t:'This building qualifies for the <strong>CP2 long-deferral pathway</strong> — compliance begins in 2035. Use this window to evaluate cost-effective retrofit options well ahead of the <strong>5/1/2036</strong> first report.'})
       else if(pw===3)
-        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — a <strong>one-time compliance report</strong> is required by <strong>12/31/2029</strong> via either the Performance Pathway or Prescriptive Pathway (PECMs). Confirm your pathway selection and begin the compliance process now.'})
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — a <strong>one-time compliance report</strong> is required via either the Performance Pathway or Prescriptive Pathway (PECMs). Confirm your pathway selection and begin the compliance process now.'})
       else if(pw===4)
         actions.push({b:'Planning',c:'rec-badge--blue',t:'This building is part of the <strong>City-Owned Portfolio Pathway (CP4)</strong> — compliance is tracked at the portfolio level. Coordinate with your agency\'s LL97 compliance lead and ensure annual 5/1 filings are submitted.'})
     }
 
     // ── Future-period escalation (CP0 / no pathway) ──────────────────────────
-    if(!notSubject&&pw!==1&&pw!==2){
+    // Skipped for CP3: Article 321 is a one-time filing with no projected future-period penalties.
+    if(!notSubject&&pw!==1&&pw!==2&&pw!==3){
       if(p0===0&&p1>0)
         actions.push({b:'Near-Term',c:'rec-badge--amber',t:`Plan for tighter 2030 LL97 thresholds — projected penalty rises to approximately <strong>${fmtD(p1)}/year</strong> in ${d.periods[1]}.`})
       else if(p1>p0*1.5&&p1>0)
