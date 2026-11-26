@@ -2861,6 +2861,7 @@
     // Store globally so summary blocks can read them after unlock
     window._reportOpenViolations=openV
     window._reportCivilPenaltyTotal=civilPenaltyTotal
+    const penaltyPending=violations.some(v=>penaltyPendingOATH(v.violation_type_code))
     window._reportCompliance=compliance||null
     const L84=ll84.length?ll84[ll84.length-1]:null  // most recent year
     window._printPropertyName=L84?.property_name||null
@@ -2938,7 +2939,7 @@
       const _scoreN=parseInt(L84?.energy_star_score||0)
       const _scoreColor=isNaN(_scoreN)||_scoreN===0?'#6b7280':_scoreN>=85?'#065f46':_scoreN>=70?'#854d0e':_scoreN>=55?'#d97706':'#991b1b'
       window._printSummaryData={
-        openViolations:openV, civilPenalty:civilPenaltyTotal,
+        openViolations:openV, civilPenalty:civilPenaltyTotal, penaltyPending,
         energyStarScore:L84?.energy_star_score||null, energyStarYear:L84?.report_year||null, energyStarColor:_scoreColor,
         ll97Building:ll97Stats.building, ll97Threshold:ll97Stats.threshold, ll97Penalty2024:ll97Penalty2024,
         ll97Pct:_pct!==null?_pct.toFixed(1)+'%':'—', ll97PctVal:_pct,
@@ -2954,7 +2955,7 @@
         <div class="stat" style="background:${openV>0||civilPenaltyTotal>0?'#fef2f2':'#f9fafb'};border:1px solid ${openV>0||civilPenaltyTotal>0?'#fecaca':'#e5e7eb'}">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
             <div><div class="stat-label">Open Violations (Energy)</div><div class="stat-val" style="color:${openV>0?'#991b1b':'#111'}">${openV}</div><div class="stat-sub">${violations.length} total</div></div>
-            <div style="text-align:right"><div class="stat-label">Civil Penalty</div><div class="stat-val" style="color:${civilPenaltyTotal>0?'#991b1b':'#059669'};font-size:${civilPenaltyTotal>0?'14px':'19px'}">${civilPenaltyTotal>0?'$'+civilPenaltyTotal.toLocaleString():'$0'}</div><div class="stat-sub">${civilPenaltyTotal>0?'due':''}</div></div>
+            <div style="text-align:right"><div class="stat-label">Civil Penalty</div><div class="stat-val" style="color:${civilPenaltyTotal>0?'#991b1b':penaltyPending?'#b45309':'#059669'};font-size:${civilPenaltyTotal>0?'14px':'19px'}">${civilPenaltyTotal>0?'$'+civilPenaltyTotal.toLocaleString():penaltyPending?'TBD':'$0'}</div><div class="stat-sub">${[civilPenaltyTotal>0?'due':'',penaltyPending?'+ OATH-set':''].filter(Boolean).join(' ')}</div></div>
           </div>
         </div>
         ${rDeadlines(compliance,bbl)}
@@ -3640,8 +3641,14 @@
     if(code.includes('EARCX')) return 5000
     if(code==='LL97321') return 10000
     if(code==='BENCH') return 500
-    return 0   // LL97320 and LL97321N are notices, no fine
+    return 0   // LL97320 and LL97321N are notices, no fine counted
   }
+
+  // LL97320 (incl. FTX-EN-LL97320) is a Notice of Violation referred to OATH, the NYC Office of
+  // Administrative Trials and Hearings. DOB states no amount: the penalty is set by OATH after a hearing,
+  // so it is "not yet determined", not $0. (LL97321N is different: DOB's page shows No Civil Penalty, $0.00.)
+  function penaltyPendingOATH(code){ return (code||'').toUpperCase()==='LL97320' }
+  const OATH_NAME='NYC Office of Administrative Trials and Hearings (OATH)'
 
   async function fetchViolations(bin, bbl){
     // Query 1: classic DOB Violations — EARCX (LL87), no disposition date.
@@ -3771,6 +3778,7 @@
       const isLL97321N=code==='LL97321N'
       const badgeCls=isEgrade||isEarcx||isLL97321?'br':'by'
       const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
+      const pendingOATH=penaltyPendingOATH(code)
       const civilPenalty='$'+violationPenalty(code).toLocaleString()
       const issued=fmtIssueDate(v.issue_date)
       const days=daysSince(v.issue_date)
@@ -3799,7 +3807,9 @@
           ${violNum}
           ${binRow}
           <div class="row"><span class="k">Compliance type</span><span class="v">${complianceType}</span></div>
-          <div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>
+          ${pendingOATH
+            ? `<div class="row"><span class="k">Civil penalty</span><span class="v" style="color:#b45309;font-weight:600;text-align:right;max-width:65%;font-size:12px">Set by ${OATH_NAME} after a hearing</span></div>`
+            : `<div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>`}
           ${desc}
           ${dispDate}
           ${dispComments}
@@ -3814,6 +3824,9 @@
     return`<div class="card">
       <div class="card-title">DOB violations (Energy Related) — active <span style="display:flex;gap:8px;align-items:center"><span class="cc">${violations.length} record${violations.length!==1?'s':''}</span>${penaltyHtml}</span></div>
       ${violations.map(vr).join('')}
+      ${violations.some(v=>penaltyPendingOATH(v.violation_type_code))
+        ? `<div style="margin-top:6px;font-size:11px;color:#6b7280;line-height:1.5">The total above excludes LL97 Article 320 Notices of Violation. Their penalty is set by the ${OATH_NAME} after a hearing, so it isn't determined yet.</div>`
+        : ''}
     </div>`
   }
 
@@ -4974,7 +4987,7 @@
       <div style="font-size:22px;font-weight:700;color:${openV>0?'#991b1b':'#111'};line-height:1">${openV}</div>
       <div style="margin-top:6px;display:flex;justify-content:space-between">
         <span style="font-size:8px;color:#6b7280">Civil Penalty</span>
-        <span style="font-size:11px;font-weight:700;color:${civP>0?'#991b1b':'#059669'}">${civP>0?fmtD(civP):'$0'}</span>
+        <span style="font-size:11px;font-weight:700;color:${civP>0?'#991b1b':sd.penaltyPending?'#b45309':'#059669'}">${civP>0?fmtD(civP):sd.penaltyPending?'TBD':'$0'}</span>
       </div>
     </div>`
     const sc2=sd.deadlinesHTML||'<div></div>'
