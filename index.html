@@ -1661,6 +1661,35 @@
     return`<div class="risk-warn"><div style="font-size:15px;flex-shrink:0;margin-top:2px">⚠</div><div class="risk-warn-text"><strong>Future Exposure:</strong> ${warnTxt}</div></div>`
   }
 
+  // Counts of the LL97 violation types that need immediate attention (from the active violations list)
+  function llViolationCounts(){
+    const vs=window._reportViolations||[]
+    const c=code=>vs.filter(v=>(v.violation_type_code||'').toUpperCase()===code)
+    const nod=c('LL97320')
+    return {
+      nod, nodFtf:nod.filter(v=>v.variant!=='FTX').length, nodFtx:nod.filter(v=>v.variant==='FTX').length,
+      n320:c('LL97320N'), v321:c('LL97321'), n321:c('LL97321N')
+    }
+  }
+  function buildViolationAlerts(){
+    const k=llViolationCounts()
+    const box=(tone,html)=>`<div style="margin-top:10px;padding:9px 11px;background:${tone.bg};border-left:3px solid ${tone.bd};border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:${tone.fg}">${html}</div>`
+    let out=''
+    if(k.v321.length){
+      const amt=(k.v321.length*10000).toLocaleString()
+      out+=box(RED_TONE,`<strong>LL97 Article 321 violation: $${amt} civil penalty due.</strong> ${k.v321.length===1?'DOB lists':'DOB lists'} $10,000 per violation for failing to file the one-time compliance report. File the report and resolve the violation with DOB.`)
+    }
+    if(k.nod.length){
+      const kinds=[k.nodFtf?`${k.nodFtf} failure-to-file`:'',k.nodFtx?`${k.nodFtx} emissions-limit`:''].filter(Boolean).join(' and ')
+      out+=box(RED_TONE,`<strong>LL97 Article 320 Notice${k.nod.length!==1?'s':''} of Violation (${kinds}): penalty to be set by OATH.</strong> DOB shows $0.00 with the penalty status <strong>Due</strong>, but the amount is set by the ${OATH_NAME} at a hearing, so the real exposure is not yet known. Watch for the hearing notice and do not miss the date.`)
+    }
+    if(k.n321.length||k.n320.length){
+      const parts=[k.n321.length?`${k.n321.length} Article 321`:'',k.n320.length?`${k.n320.length} Article 320`:''].filter(Boolean).join(' and ')
+      out+=box(AMBER_TONE,`<strong>${parts} notice${(k.n321.length+k.n320.length)!==1?'s':''} on record.</strong> A notice carries no fine itself, but it is the step before a violation. Resolve it before DOB escalates.`)
+    }
+    return out
+  }
+
   // Build executive summary using existing LL97 values + compliance pathway
   function buildExecutiveSummary(openV,civilPenaltyTotal){
     const d=getExistingLL97SummaryData()
@@ -1735,12 +1764,15 @@
       </div>`
     }
 
+    // Violation alerts: OATH-bound Article 320 NODs and $10,000 Article 321 violations belong at the top.
+    const alertHtml=buildViolationAlerts()
     // Article 321 (CP3) is a one-time filing, so projected future-period penalties don't apply.
     const riskHtml=pw===3?'':buildFutureRiskWarning(d)
     const art321Html=renderArticle321Screen()
     return`<div class="exec-summary">
       <div class="exec-summary-title">Executive Summary</div>
       <p style="font-size:13px;color:#374151;line-height:1.65;margin:0">${statusTxt}</p>
+      ${alertHtml}
       ${pathwayHtml}
       ${art321Html}
       ${binAuditHtml}
@@ -1792,6 +1824,19 @@
     // ── Active violations ────────────────────────────────────────────────────
     if(openV>0)
       actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` ($${civilPenaltyTotal.toLocaleString()} civil penalty)`:''} with NYC DOB.`})
+
+    // ── LL97 violation-specific actions (OATH / $10,000) ─────────────────────
+    {
+      const k=llViolationCounts()
+      if(k.v321.length)
+        actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve the <strong>LL97 Article 321 violation${k.v321.length!==1?'s':''} ($${(k.v321.length*10000).toLocaleString()} civil penalty due)</strong>: file the one-time Article 321 compliance report (Performance or Prescriptive Pathway) and settle the violation with DOB.`})
+      if(k.nodFtf)
+        actions.push({b:'Immediate',c:'rec-badge--red',t:`Respond to the <strong>LL97 Article 320 Notice of Violation (failure to file)</strong>: file the overdue annual emissions report with DOB and watch for the ${OATH_NAME} hearing notice. The penalty is set at that hearing, not by DOB.`})
+      if(k.nodFtx)
+        actions.push({b:'Immediate',c:'rec-badge--red',t:`Respond to the <strong>LL97 Article 320 Notice of Violation (emissions limit exceeded)</strong>: have your Registered Design Professional re-check the reported emissions and limit, and prepare for the ${OATH_NAME} hearing where the penalty is set.`})
+      if(k.n321.length||k.n320.length)
+        actions.push({b:'Immediate',c:'rec-badge--amber',t:`Clear the <strong>LL97 notice${(k.n321.length+k.n320.length)!==1?'s':''}</strong> on record before DOB escalates ${(k.n321.length+k.n320.length)!==1?'them':'it'} to a violation (Article 321 violations carry $10,000; Article 320 violations go to OATH).`})
+    }
 
     // ── Pathway-specific deadline actions ────────────────────────────────────
     if(!notSubject){
@@ -2860,6 +2905,7 @@
     const civilPenaltyTotal=violations.reduce((sum,v)=>sum+violationPenalty(v.violation_type_code),0)
     // Store globally so summary blocks can read them after unlock
     window._reportOpenViolations=openV
+    window._reportViolations=violations
     window._reportCivilPenaltyTotal=civilPenaltyTotal
     const penaltyPending=violations.some(v=>penaltyPendingOATH(v.violation_type_code))
     window._reportCompliance=compliance||null
@@ -3650,6 +3696,51 @@
   function penaltyPendingOATH(code){ return (code||'').toUpperCase()==='LL97320' }
   const OATH_NAME='NYC Office of Administrative Trials and Hearings (OATH)'
 
+  // Typical DOB remark text per violation-number pattern (taken from DOB's own violation pages), with a plain
+  // explanation and a suggested action / warning. Matched by code + variant (FTF = failure to file, FTX = limit exceeded).
+  //   NOD-FTF-EN-…LL97320-…  Article 320 Notice of Violation, failure to file  -> OATH sets penalty
+  //   NOD-FTX-EN-…LL97320-…  Article 320 Notice of Violation, limit exceeded   -> OATH sets penalty
+  //   YYYY-BIN-FTF/FTX-320   Article 320 notice (precedes the NOD)
+  //   VIO-FTF-EN-…LL97321-…  Article 321 violation, $10,000
+  //   YYYY-BIN-FTF-321       Article 321 notice, No Civil Penalty
+  const RED_TONE={bg:'#FEF2F2',bd:'#DC2626',fg:'#7F1D1D'}
+  const AMBER_TONE={bg:'#FFFBEB',bd:'#F59E0B',fg:'#92400E'}
+  function violationGuide(v){
+    const code=(v.violation_type_code||'').toUpperCase()
+    const fx=(v.variant||'')==='FTX'
+    if(code==='LL97320' && !fx) return {...RED_TONE,
+      remark:'Failure to file an annual buildings emissions report as required by Ad Code Sec. 28-320.3.7 in accordance with 1 RCNY § 103-14.',
+      title:'LL97 Article 320 · Notice of Violation (failure to file)',
+      explain:`The annual LL97 emissions report was not filed. DOB shows the civil penalty as $0.00 but marks the penalty status <strong>Due</strong>: the case goes to ${OATH_NAME}, which sets the amount at a hearing. <strong>$0.00 does not mean no penalty.</strong>`,
+      adviceLabel:'Suggested action',
+      advice:'File the overdue emissions report with DOB, and respond to the OATH hearing notice by its date. Missing the hearing can result in a default decision.'}
+    if(code==='LL97320' && fx) return {...RED_TONE,
+      remark:'Failure to comply with annual building emissions limit as per Ad Code Sec. 28-320.3.',
+      title:'LL97 Article 320 · Notice of Violation (emissions limit exceeded)',
+      explain:`DOB is citing reported emissions above this building's annual LL97 limit. DOB shows $0.00 but marks the penalty status <strong>Due</strong>: ${OATH_NAME} sets the amount at a hearing. <strong>$0.00 does not mean no penalty.</strong>`,
+      adviceLabel:'Suggested action',
+      advice:'Have your Registered Design Professional re-check the reported emissions, the limit applied and any available adjustments, then prepare for the OATH hearing. Do not ignore the hearing notice.'}
+    if(code==='LL97320N') return {...AMBER_TONE,
+      remark:'Not available (notice record).',
+      title:'LL97 Article 320 · Notice (before a violation)',
+      explain:'A notice, not yet a Notice of Violation. It is the step before DOB issues an NOD that goes to OATH.',
+      adviceLabel:'Warning',
+      advice:'Resolve the underlying issue now (file the missing report, or address the emissions limit) before DOB escalates this to an NOD. The notice\'s civil penalty amount has not been verified against DOB\'s page for this record.'}
+    if(code==='LL97321') return {...RED_TONE,
+      remark:'Failure to file a compliance report as required by Ad Code Sec. 28-321.3 in accordance with 1 RCNY § 103-17(B).',
+      title:'LL97 Article 321 · Violation, $10,000 civil penalty due',
+      explain:'Article 321 applies to certain affordable housing and house-of-worship buildings and requires a one-time compliance report. This building did not file it, and DOB lists a <strong>$10,000.00</strong> civil penalty with status <strong>Due</strong>.',
+      adviceLabel:'Suggested action',
+      advice:'File the Article 321 compliance report (Performance or Prescriptive Pathway) and resolve the violation with DOB. The penalty stays due until it is resolved.'}
+    if(code==='LL97321N') return {...AMBER_TONE,
+      remark:'Not available (notice record).',
+      title:'LL97 Article 321 · Notice, no civil penalty yet',
+      explain:'DOB lists this notice as <strong>No Civil Penalty ($0.00)</strong>. It is a warning, not a fine.',
+      adviceLabel:'Warning',
+      advice:'Notices come before violations: a large share of buildings that received this notice have since been issued the $10,000 Article 321 violation. File the one-time compliance report now.'}
+    return null
+  }
+
   async function fetchViolations(bin, bbl){
     // Query 1: classic DOB Violations — EARCX (LL87), no disposition date.
     // LL33 (EGRADE) now comes from DOB Safety Violations (855j-jady, Query 2), which carries
@@ -3693,13 +3784,18 @@
       // Notice format (YYYY-BIN-FTF-321) carries no civil penalty; the VIO-…LL97321… format is the $10,000 violation.
       const isLL97321N = isLL97321any && /^\d{4}-\d+-FTF-321/.test(vn)
       const isLL97321 = isLL97321any && !isLL97321N
-      const isLL97320 = !isLL97321any && (vt.includes('LL97320') || vn.includes('LL97320') || vn.includes('FTF-320'))
+      const isLL97320any = !isLL97321any && (vt.includes('LL97320') || vn.includes('LL97320') || /FT[FX]-320/.test(vn))
+      // Notice format (YYYY-BIN-FTF-320 / FTX-320) comes before the NOD-… Notice of Violation, which is the one sent to OATH.
+      const isLL97320N = isLL97320any && /^\d{4}-\d+-FT[FX]-320/.test(vn)
+      const isLL97320 = isLL97320any && !isLL97320N
+      const variant = /FTX/.test(vt) || /FTX/.test(vn) ? 'FTX' : /FTF/.test(vt) || /FTF/.test(vn) ? 'FTF' : ''
       const isEgrade  = vt.includes('EGRDEA') || vn.includes('EGRDEA') || vn.includes('EGRADE')
-      const code = isLL97321 ? 'LL97321' : isLL97321N ? 'LL97321N' : isLL97320 ? 'LL97320' : isEgrade ? 'EGRADE' : 'BENCH'
+      const code = isLL97321 ? 'LL97321' : isLL97321N ? 'LL97321N' : isLL97320 ? 'LL97320' : isLL97320N ? 'LL97320N' : isEgrade ? 'EGRADE' : 'BENCH'
       return {
         _source: 'safety',
         violation_type_code: code,
-        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97321N ? 'GHG Emissions - LL97 (Article 321) - Notice' : isLL97320 ? 'GHG Emissions - LL97' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
+        variant,
+        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97321N ? 'GHG Emissions - LL97 (Article 321) - Notice' : isLL97320 ? 'GHG Emissions - LL97 (Article 320)' : isLL97320N ? 'GHG Emissions - LL97 (Article 320) - Notice' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
@@ -3776,8 +3872,14 @@
       const isLL97320=code==='LL97320'
       const isLL97321=code==='LL97321'
       const isLL97321N=code==='LL97321N'
+      const isLL97320N=code==='LL97320N'
       const badgeCls=isEgrade||isEarcx||isLL97321?'br':'by'
-      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97':'Benchmarking - LL84'
+      const guide=violationGuide(v)
+      const remarkRow=guide
+        ? `<div class="row"><span class="k">Typical DOB remark</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${guide.remark}</span></div>` : ''
+      const guideBox=guide
+        ? `<div style="margin-top:10px;padding:9px 11px;background:${guide.bg};border-left:3px solid ${guide.bd};border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:${guide.fg}"><strong>${guide.title}</strong><br>${guide.explain}<br><strong>${guide.adviceLabel}:</strong> ${guide.advice}</div>` : ''
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97 (Article 320)':isLL97320N?'GHG Emissions - LL97 (Article 320) - Notice':'Benchmarking - LL84'
       const pendingOATH=penaltyPendingOATH(code)
       const civilPenalty='$'+violationPenalty(code).toLocaleString()
       const issued=fmtIssueDate(v.issue_date)
@@ -3811,9 +3913,11 @@
             ? `<div class="row"><span class="k">Civil penalty</span><span class="v" style="color:#b45309;font-weight:600;text-align:right;max-width:65%;font-size:12px">Set by ${OATH_NAME} after a hearing</span></div>`
             : `<div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>`}
           ${desc}
+          ${remarkRow}
           ${dispDate}
           ${dispComments}
         </div>
+        ${guideBox}
       </div>`
     }
 
