@@ -1684,7 +1684,7 @@
       out+=box(RED_TONE,`<strong>LL97 Article 320 Notice${k.nod.length!==1?'s':''} of Violation (${kinds}): penalty to be set by OATH.</strong> DOB shows $0.00 with the penalty status <strong>Due</strong>, but the amount is set by the ${OATH_NAME} at a hearing, so the real exposure is not yet known. Watch for the hearing notice and do not miss the date.`)
     }
     if(k.n320.length){
-      out+=box(RED_TONE,`<strong>${k.n320.length} LL97 Article 320 violation${k.n320.length!==1?'s':''} for an earlier reporting year: penalty Due, amount not yet listed.</strong> DOB shows $0.00 with the penalty status <strong>Due</strong>. Each reporting year is a separate violation, so filing the current year does not clear this one.`)
+      out+=box(RED_TONE,`<strong>${k.n320.length} LL97 Article 320 violation${k.n320.length!==1?'s':''} (non-NOD record): penalty Due, amount not yet listed.</strong> DOB shows $0.00 with the penalty status <strong>Due</strong>. Each reporting year is a separate violation, so filing the current year does not clear this one.`)
     }
     if(k.n321.length){
       out+=box(AMBER_TONE,`<strong>LL97 Article 321 notice on record (no civil penalty yet).</strong> A notice carries no fine itself, but it is the step before the $10,000 Article 321 violation. File the one-time compliance report before DOB escalates.`)
@@ -1837,7 +1837,7 @@
       if(k.nodFtx)
         actions.push({b:'Immediate',c:'rec-badge--red',t:`Respond to the <strong>LL97 Article 320 Notice of Violation (emissions limit exceeded)</strong>: have your Registered Design Professional re-check the reported emissions and limit, and prepare for the ${OATH_NAME} hearing where the penalty is set.`})
       if(k.n320.length)
-        actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve the <strong>LL97 Article 320 violation${k.n320.length!==1?'s':''} for an earlier reporting year</strong> (penalty Due, amount not yet listed by DOB): file the missing report for that year. Each year is a separate violation.`})
+        actions.push({b:'Immediate',c:'rec-badge--red',t:`Resolve the <strong>LL97 Article 320 violation${k.n320.length!==1?'s':''}</strong> (penalty Due, amount not yet listed by DOB): file the missing report for that year. Each year is a separate violation.`})
       if(k.n321.length)
         actions.push({b:'Immediate',c:'rec-badge--amber',t:`Clear the <strong>LL97 Article 321 notice</strong> before DOB escalates it to the <strong>$10,000 Article 321 violation</strong>: file the one-time compliance report now.`})
     }
@@ -3729,10 +3729,10 @@
       advice:'Have your Registered Design Professional re-check the reported emissions, the limit applied and any available adjustments, then prepare for the OATH hearing. Do not ignore the hearing notice.'}
     if(code==='LL97320N') return {...RED_TONE,
       remark:'Not available on DOB\'s page for this record format.',
-      title:fx?'LL97 Article 320 · Violation for an earlier reporting year (emissions limit)':'LL97 Article 320 · Violation for an earlier reporting year (failure to file)',
-      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but shows $0.00 because no amount has been set yet. This record format usually covers an earlier reporting year (e.g. 2025); a separate NOD-… record covers a later year, so a building can carry both.',
+      title:fx?'LL97 Article 320 · Violation (emissions limit), penalty Due':'LL97 Article 320 · Violation (failure to file), penalty Due',
+      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but shows $0.00 because no amount has been set yet. Each record covers one reporting year (check DOB's Applicable YearMonth), so a building can carry this and a separate NOD-… record for a different year.',
       adviceLabel:'Suggested action',
-      advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Filing the current year does not clear an earlier year.'}
+      advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Each reporting year is a separate violation.'}
     if(code==='LL97321') return {...RED_TONE,
       remark:'Failure to file a compliance report as required by Ad Code Sec. 28-321.3 in accordance with 1 RCNY § 103-17(B).',
       title:'LL97 Article 321 · Violation, $10,000 civil penalty due',
@@ -3802,7 +3802,7 @@
         _source: 'safety',
         violation_type_code: code,
         variant,
-        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97321N ? 'GHG Emissions - LL97 (Article 321) - Notice' : isLL97320 ? 'GHG Emissions - LL97 (Article 320)' : isLL97320N ? 'GHG Emissions - LL97 (Article 320) - Earlier reporting year' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
+        violation_type: isLL97321 ? 'GHG Emissions - LL97 (Article 321)' : isLL97321N ? 'GHG Emissions - LL97 (Article 321) - Notice' : isLL97320 ? 'GHG Emissions - LL97 (Article 320)' : isLL97320N ? 'GHG Emissions - LL97 (Article 320)' : isEgrade ? 'Energy Grade - LL33' : (r.device_type||r.violation_type||'Benchmarking - LL84'),
         violation_number: r.violation_number||'',
         bin: r.bin||bin||'',
         issue_date: r.violation_issue_date||'',
@@ -3886,7 +3886,7 @@
         ? `<div class="row"><span class="k">Typical DOB remark</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${guide.remark}</span></div>` : ''
       const guideBox=guide
         ? `<div style="margin-top:10px;padding:9px 11px;background:${guide.bg};border-left:3px solid ${guide.bd};border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:${guide.fg}"><strong>${guide.title}</strong><br>${guide.explain}<br><strong>${guide.adviceLabel}:</strong> ${guide.advice}</div>` : ''
-      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97 (Article 320)':isLL97320N?'GHG Emissions - LL97 (Article 320) - Earlier reporting year':'Benchmarking - LL84'
+      const complianceType=isEarcx?'Energy Audit / Retro-commissioning - LL87':isEgrade?'Energy Grade - LL33':isLL97321?'GHG Emissions - LL97 (Article 321)':isLL97321N?'GHG Emissions - LL97 (Article 321) - Notice':isLL97320?'GHG Emissions - LL97 (Article 320)':isLL97320N?'GHG Emissions - LL97 (Article 320)':'Benchmarking - LL84'
       const pendingOATH=penaltyPendingOATH(code)
       const civilPenalty='$'+violationPenalty(code).toLocaleString()
       const issued=fmtIssueDate(v.issue_date)
