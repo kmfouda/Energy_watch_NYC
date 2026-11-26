@@ -239,7 +239,7 @@ Two datasets, six violation codes, five penalty amounts.
 | EARCX | `3h2n-5cm9` | Energy Audit / Retro-commissioning — LL87 | $5,000 |
 | BENCH | `855j-jady` | Benchmarking — LL84 | $500 |
 | LL97320 (number `NOD-FTF/FTX-EN-…LL97320-…`) | `855j-jady` | GHG Emissions — LL97 (Article 320) | **Not determined** — Notice of Violation; the penalty is set by OATH (NYC Office of Administrative Trials and Hearings) after a hearing. Shown as "Set by OATH" / "TBD", counted as $0 in totals |
-| LL97320N | `855j-jady` (`FTF/FTX-EN-LL97320`, number `YYYY-BIN-FTF-320` / `YYYY-BIN-FTX-320`) | GHG Emissions — LL97 (Article 320), non-NOD record | **Not determined** — DOB's page shows Civil Penalty Status *Due* with $0.00 listed (verified on `2025-5122734-FTF-320`). Not a warning-only notice. Counted as $0 in totals; shown as "Due · amount not yet listed". |
+| LL97320N | `855j-jady` (`FTF/FTX-EN-LL97320`, number `YYYY-BIN-FTF-320` / `YYYY-BIN-FTX-320`) | GHG Emissions — LL97 (Article 320), non-NOD record | **Not determined** — DOB's page shows Civil Penalty Status *Due*; the amount varies and is not in open data ($0.00 on `2025-5122734-FTF-320`, **$21,175.33** on `2025-1001011-FTX-320`). Not a warning-only notice. Counted as $0 in totals; card says to check DOB's page. |
 | LL97321 | `855j-jady` (`FTF-EN-LL97321`, number `VIO-FTF-EN-2025LL97321-…`) | GHG Emissions — LL97 (Article 321) | **$10,000** |
 | LL97321N | `855j-jady` (`FTF-EN-LL97321`, number `YYYY-BIN-FTF-321`) | GHG Emissions — LL97 (Article 321) notice | **$0** |
 
