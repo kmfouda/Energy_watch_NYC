@@ -239,7 +239,7 @@ Two datasets, six violation codes, five penalty amounts.
 | EARCX | `3h2n-5cm9` | Energy Audit / Retro-commissioning — LL87 | $5,000 |
 | BENCH | `855j-jady` | Benchmarking — LL84 | $500 |
 | LL97320 (number `NOD-FTF/FTX-EN-…LL97320-…`) | `855j-jady` | GHG Emissions — LL97 (Article 320) | **Not determined** — Notice of Violation; the penalty is set by OATH (NYC Office of Administrative Trials and Hearings) after a hearing. Shown as "Set by OATH" / "TBD", counted as $0 in totals |
-| LL97320N | `855j-jady` (`FTF/FTX-EN-LL97320`, number `YYYY-BIN-FTF-320` / `YYYY-BIN-FTX-320`) | GHG Emissions — LL97 (Article 320) notice | **$0** (notice stage; amount not yet verified against DOB's page) |
+| LL97320N | `855j-jady` (`FTF/FTX-EN-LL97320`, number `YYYY-BIN-FTF-320` / `YYYY-BIN-FTX-320`) | GHG Emissions — LL97 (Article 320), earlier reporting year | **Not determined** — DOB's page shows Civil Penalty Status *Due* with $0.00 listed (verified on `2025-5122734-FTF-320`). Not a warning-only notice. Counted as $0 in totals; shown as "Due · amount not yet listed". |
 | LL97321 | `855j-jady` (`FTF-EN-LL97321`, number `VIO-FTF-EN-2025LL97321-…`) | GHG Emissions — LL97 (Article 321) | **$10,000** |
 | LL97321N | `855j-jady` (`FTF-EN-LL97321`, number `YYYY-BIN-FTF-321`) | GHG Emissions — LL97 (Article 321) notice | **$0** |
 
@@ -249,7 +249,7 @@ LL97320 violations are Notices of Violation: DOB states no amount because the pe
 
 **Executive Summary and Recommended Actions.** `buildViolationAlerts()` and `llViolationCounts()` read `window._reportViolations` and surface: Article 321 violations (count x $10,000), Article 320 NODs (penalty set by OATH, status Due), and notices of either article (warning that they precede violations).
 
-**Article 320 has the same two number formats as Article 321:** `NOD-…` are Notices of Violation sent to OATH; `YYYY-BIN-FTF/FTX-320` are earlier notices.
+**Article 320 has two number formats, but unlike Article 321 both carry a penalty:** `NOD-…` are Notices of Violation sent to OATH (applicable year 2026 so far); `YYYY-BIN-FTF/FTX-320` records cover an earlier reporting year (2025) and DOB marks their penalty Due. A building can have both.
 
 **LL97321 penalty comes from DOB's violation page, not the dataset.** The `855j-jady` data states no penalty amounts. DOB's page shows Civil Penalty Due $10,000 for `VIO-FTF-EN-2025LL97321-…` numbers, and No Civil Penalty / $0.00 for the `YYYY-BIN-FTF-321` notice for the same building, so only the first is counted.
 
