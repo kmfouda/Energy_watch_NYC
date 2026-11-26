@@ -57,7 +57,7 @@ each with its own LL97 pathway. LL97 follows the BIN. LL84 is filed per BBL.
 | Dataset | ID | Used for |
 |---|---|---|
 | DOB Violations | `3h2n-5cm9` | EARCX violations (and EGRADE only as a BBL fallback when no BIN) |
-| DOB Safety Violations | `855j-jady` | FTF-EN-BENCH, FTP-EN-EGRDEA (LL33), FTF-EN-LL97320, FTF-EN-LL97321 |
+| DOB Safety Violations | `855j-jady` | Matched by `EN-BENCH` (LL84), `EN-EGRDEA` (LL33), `EN-LL97320`, `EN-LL97321`, with no FTF/FTP/DQ/FTX prefix, since DOB uses several prefixes per law (e.g. `FTF-EN-BENCH` and `DQ-EN-BENCH`, `FTF-EN-LL97320` and `FTX-EN-LL97320`) |
 | LL84 Benchmarking | `5zyy-y8am` (+ older years) | EUI, ENERGY STAR score, GFA, `all_bins` |
 
 LL84 data is **consultant-submitted and error-prone**. Filings routinely omit BINs,

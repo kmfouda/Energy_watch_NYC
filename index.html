@@ -3667,10 +3667,12 @@
     }
 
     // Query 2: DOB Safety Violations — Active status, BIN only. Types captured:
-    //   FTF-EN-BENCH (LL84), FTP-EN-EGRDEA (LL33), FTF-EN-LL97320 (LL97 Art. 320), FTF-EN-LL97321 (LL97 Art. 321)
+    //   EN-BENCH (LL84), EN-EGRDEA (LL33), EN-LL97320 (LL97 Art. 320), EN-LL97321 (LL97 Art. 321)
+    // Matched WITHOUT the FTF/FTP/DQ/FTX prefix on purpose: DOB uses several prefixes for the same law
+    // (e.g. FTF-EN-BENCH and DQ-EN-BENCH, FTF-EN-LL97320 and FTX-EN-LL97320).
     // Both queries fire in parallel — they are independent of each other
     const benchP = bin ? nycFetch('855j-jady.json',
-      `bin='${bin}' AND violation_status='Active' AND (violation_type LIKE '%FTF-EN-BENCH%' OR violation_type LIKE '%FTP-EN-EGRDEA%' OR violation_type LIKE '%FTF-EN-LL97320%' OR violation_type LIKE '%FTF-EN-LL97321%')`,
+      `bin='${bin}' AND violation_status='Active' AND (violation_type LIKE '%EN-BENCH%' OR violation_type LIKE '%EN-EGRDEA%' OR violation_type LIKE '%EN-LL97320%' OR violation_type LIKE '%EN-LL97321%')`,
       'violation_issue_date DESC', 50) : Promise.resolve([])
 
     const [egrades, bench] = await Promise.all([egradeP, benchP])
