@@ -2037,13 +2037,15 @@
     const bbl  = window._printBBL || ''
     const ll87yr = nextLL87Year(bbl)
     const propLine = addr + (bbl ? ', BBL: ' + bbl : '')
+    const shareLink = shareUrlFor(bbl, window._printBIN) || ''
     const subject = encodeURIComponent('Energy & Compliance Services – ' + addr)
     const to = encodeURIComponent('info@nycenergy.watch')
     const cc = encodeURIComponent('info@nrg-concepts.com')
     const body = encodeURIComponent(
       'Hello,\n\n' +
       'I am reaching out regarding the energy compliance status of the following property:\n' +
-      '  Property Address: ' + propLine + '\n\n' +
+      '  Property Address: ' + propLine + '\n' +
+      (shareLink ? '  Report link: ' + shareLink + '\n' : '') + '\n' +
       'I recently reviewed the NYCenergy.watch report for this building and would like to discuss:\n' +
       '  - LL84 Energy Benchmarking compliance\n' +
       '  - LL95 Energy Grade\n' +
