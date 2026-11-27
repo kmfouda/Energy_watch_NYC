@@ -3819,8 +3819,12 @@
   }
 
   function rDeadlines(compliance,bbl){
-    const may1='5/1/2026'
-    const mayYear='2026'
+    // Roll forward automatically: the next May 1st (today or later) and the next Oct 1st.
+    const may1=nextMay1()
+    const mayYear=may1.split('/')[2]
+    const oct1=(()=>{const n=new Date();const y=(n.getMonth()<9||(n.getMonth()===9&&n.getDate()<=1))?n.getFullYear():n.getFullYear()+1;return`10/1/${y}`})()
+    // DOB's 6/30 grace period has only been confirmed for the 2026 filing; don't assume it for later years.
+    const GRACE_CONFIRMED={'2026':'6/30/2026'}
     const lines=[]
 
     // LL84
@@ -3837,22 +3841,23 @@
       const pInfo=compliance?.ll97Pathway!=null?LL97_PATHWAY[compliance.ll97Pathway]||null:null
       const dl=pInfo?.deadline||may1
       const isArt321=Number(compliance?.ll97Pathway)===3   // one-time filing: no annual cycle, no Article 320 grace period
-      const extStr=(pInfo?.ext!==false&&mayYear==='2026')?` <span style="color:#6b7280;font-style:italic">(Ext. 6/30/2026)</span>`:''
+      const grace=GRACE_CONFIRMED[mayYear]
+      const dlPast=(()=>{const m=/^(\d+)\/(\d+)\/(\d{4})$/.exec(dl||'');if(!m)return false;return new Date(+m[3],+m[1]-1,+m[2],23,59)<new Date()})()
       const subHtml=pInfo?`<br><span style="font-size:10px;color:#6b7280;font-weight:600">${pInfo.label}</span><br><span style="font-size:10px;color:#6b7280">${pInfo.sub}</span>`:''
       lines.push(isArt321
-        ? `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Article 321 Compliance Report <span style="color:#6b7280;font-style:italic">(One-time filing · unless extended by DOB)</span>${subHtml}</div>`
-        : `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report <span style="color:#6b7280;font-style:italic">(Grace Period through 6/30/2026)</span>${subHtml}</div>`)
+        ? `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Article 321 Compliance Report <span style="color:#6b7280;font-style:italic">(One-time filing${dlPast?' · <strong style="color:#991b1b;font-style:normal">overdue if not filed</strong>':''} · unless extended by DOB)</span>${subHtml}</div>`
+        : `<div><span style="font-weight:600;color:#991b1b">${dl}</span> — LL97 Carbon Report${grace&&dl===may1?` <span style="color:#6b7280;font-style:italic">(Grace Period through ${grace})</span>`:''}${subHtml}</div>`)
     }
 
     // LL88
     if(compliance?.ll88==='N'){
       lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL88</em></div>`)
     } else {
-      lines.push(`<div><span style="font-weight:600;color:#991b1b">${may1}</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(If LL88 wasn't filed in 2025)</span></div>`)
+      lines.push(`<div><span style="font-weight:600;color:#991b1b">5/1/2026</span> — LL88 Lighting Cert. &amp; Submetering <span style="color:#6b7280;font-style:italic">(If LL88 wasn't filed in 2025)</span></div>`)
     }
 
     // LL95 — always shown
-    lines.push(`<div><span style="font-weight:600;color:#b45309">10/1/2026</span> — LL95 Energy Grade Posting</div>`)
+    lines.push(`<div><span style="font-weight:600;color:#b45309">${oct1}</span> — LL95 Energy Grade Posting</div>`)
 
     // LL87
     if(compliance?.ll87==='Y'){
