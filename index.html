@@ -2633,7 +2633,58 @@
   let _searchSeq = 0
 
   // ── Return to landing page (preserves SPA state, no reload) ────────────────
+  // ── Shareable building links: nycenergy.watch/?bbl=XXXXXXXXXX (or ?bin=XXXXXXX) ──
+  // Opening the link re-runs the live search, so it always shows current data.
+  // Query params (not /b/… paths) keep the site's relative asset paths working.
+  function shareUrlFor(bbl,bin){
+    const b=String(bbl||'').replace(/\D/g,''), n=String(bin||'').replace(/\D/g,'')
+    if(/^\d{10}$/.test(b)&&b!=='0000000000') return location.origin+'/?bbl='+b
+    if(/^\d{7}$/.test(n)) return location.origin+'/?bin='+n
+    return ''
+  }
+  function updateShareUrl(bbl,bin){
+    try{
+      const url=shareUrlFor(bbl,bin); if(!url) return
+      if(location.href===url) return
+      const st={bbl:bbl||'',bin:bin||''}
+      if(window._restoringFromUrl){ history.replaceState(st,'',url); window._restoringFromUrl=false }
+      else history.pushState(st,'',url)
+    }catch(e){}
+  }
+  function readShareParams(){
+    const p=new URLSearchParams(location.search)
+    const b=(p.get('bbl')||'').replace(/\D/g,''), n=(p.get('bin')||'').replace(/\D/g,'')
+    if(/^\d{10}$/.test(b)) return {m:'bbl',v:b}
+    if(/^\d{7}$/.test(n)) return {m:'bin',v:n}
+    return null
+  }
+  function runFromShareParams(){
+    const sp=readShareParams(); if(!sp) return false
+    window._restoringFromUrl=true
+    setMode(sp.m)
+    document.getElementById('q').value=sp.v
+    doSearch()
+    return true
+  }
+  async function copyShareLink(btn){
+    const url=shareUrlFor(window._printBBL,window._printBIN)||location.href
+    let ok=false
+    try{ await navigator.clipboard.writeText(url); ok=true }catch(e){
+      try{ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); ok=document.execCommand('copy'); t.remove() }catch(_){}
+    }
+    if(btn){ const old=btn.innerHTML; btn.innerHTML=ok?'✓ Link copied':url; setTimeout(()=>{btn.innerHTML=old},2500) }
+    try{fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'Copied Share Link',sheet:'Activity Log',timestamp:new Date().toLocaleString('en-US'),email:(typeof userEmail!=='undefined'?userEmail:'')||'',address:window._printAddress||'',bbl:window._printBBL||'',bin:window._printBIN||''})}).catch(()=>{})}catch(e){}
+  }
+  window.addEventListener('popstate',()=>{
+    if(readShareParams()) { window._restoringFromUrl=true; runFromShareParams() }
+    else if(document.body.classList.contains('has-results')) { window._fromPopstate=true; goHome(); window._fromPopstate=false }
+  })
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',runFromShareParams)
+  else setTimeout(runFromShareParams,0)
+
   function goHome(){
+    if(!window._fromPopstate&&location.search){ try{history.pushState({},'',location.pathname)}catch(e){} }
+    window._restoringFromUrl=false
     _searchSeq++  // invalidate any in-flight search so late completions can't overwrite UI
     document.body.classList.remove('has-results','report-unlocked')
     const r=document.getElementById('results')
@@ -2899,6 +2950,7 @@
     window._printAddress=address+(borough?', '+borough:'')
     window._printBBL=bbl||''
     window._printBIN=bin||''
+    updateShareUrl(bbl,bin)
     window._printLat=lat||null
     window._printLng=lng||null
     window._printMapSrc=null   // clear stale map from any previous search
@@ -3136,6 +3188,9 @@
         </button>
         <button onclick="contactExpert()" style="padding:12px 28px;background:#fff;color:#6a8e4e;border:2px solid #6a8e4e;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
           💬 Contact an Expert
+        </button>
+        <button onclick="copyShareLink(this)" title="Copy a link to this building's live report" style="padding:12px 28px;background:#fff;color:#1D5F8C;border:2px solid #1D5F8C;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:8px">
+          🔗 Copy Share Link
         </button>
       </div>
     `
