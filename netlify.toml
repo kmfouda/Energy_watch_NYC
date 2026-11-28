@@ -32,6 +32,11 @@
   to = "/insights/ll97-chp-combined-heat-power.html"
   status = 200
 
+[[redirects]]
+  from = "/insights/ll97-enforcement-first-year-violations"
+  to = "/insights/ll97-enforcement-first-year-violations.html"
+  status = 200
+
 [[headers]]
   for = "/*"
   [headers.values]
