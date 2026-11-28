@@ -301,6 +301,17 @@ const RESOURCES = [
     slug: 'insights/energy-equity-eui-income',
     fileId: ''
   },
+  {
+    id: 'll97-enforcement-first-year',
+    type: 'Blog',
+    title: 'LL97 Enforcement Is Here: What 4,000+ Violations Tell NYC Building Owners',
+    description: 'DOB\'s first wave of LL97 violations, by the numbers: 4,100+ buildings under Article 320, 371 Article 321 penalties of $10,000, and why $0.00 on DOB NOW rarely means nothing is owed. Live charts.',
+    date: 'Oct–Nov 2026',
+    readTime: '8 min read',
+    icon: 'alert',
+    slug: 'insights/ll97-enforcement-first-year-violations',
+    fileId: ''
+  },
   // ── ADD NEW ENTRIES BELOW ──────────────────────────────────────
 ]
  
@@ -469,5 +480,7 @@ function copyToClipboard(text) {
 }
 
 renderResources()
+// Deep link: /insights.html?resource=<id> opens that resource's download form
+try{const _rid=new URLSearchParams(location.search).get('resource');if(_rid&&RESOURCES.some(r=>r.id===_rid&&r.fileId))openResModal(_rid)}catch(e){}
 </script>
 </body>
