@@ -2663,11 +2663,22 @@
   }
   function runFromShareParams(){
     const sp=readShareParams(); if(!sp) return false
+    logShareSource(sp)
     window._restoringFromUrl=true
     setMode(sp.m)
     document.getElementById('q').value=sp.v
     doSearch()
     return true
+  }
+  // Letters carry QR links like /?bbl=...&src=letter. Log each scan once per tab to the Activity Log sheet.
+  function logShareSource(sp){
+    try{
+      const src=(new URLSearchParams(location.search).get('src')||'').toLowerCase()
+      if(!/^[a-z0-9-]{1,30}$/.test(src)) return
+      const key='srcLogged:'+src+':'+sp.v
+      try{ if(sessionStorage.getItem(key)) return; sessionStorage.setItem(key,'1') }catch(_){}
+      fetch('/.netlify/functions/log-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'QR Scan ('+src+')',sheet:'Activity Log',timestamp:new Date().toLocaleString('en-US'),email:'',address:'',bbl:sp.m==='bbl'?sp.v:'',bin:sp.m==='bin'?sp.v:''})}).catch(()=>{})
+    }catch(e){}
   }
   async function copyShareLink(btn){
     const url=shareUrlFor(window._printBBL,window._printBIN)||location.href
