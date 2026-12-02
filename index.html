@@ -3831,9 +3831,12 @@
   //   YYYY-BIN-FTF-321       Article 321 notice, No Civil Penalty
   const RED_TONE={bg:'#FEF2F2',bd:'#DC2626',fg:'#7F1D1D'}
   const AMBER_TONE={bg:'#FFFBEB',bd:'#F59E0B',fg:'#92400E'}
-  function violationGuide(v){
+  function violationGuide(v,ll84){
     const code=(v.violation_type_code||'').toUpperCase()
     const fx=(v.variant||'')==='FTX'
+    // Example amount in the text is always the estimate calculated for this same violation (FTX only), never a fixed figure.
+    const _yr=ll97ApplicableYear(v), _est=(fx&&_yr)?ll97FtxEstimate(ll84,_yr):null
+    const eg=(_est&&_est.status==='over')?' (e.g. '+fmtMoney(_est.amount)+')':''
     if(code==='LL97320' && !fx) return {...RED_TONE,
       remark:'Failure to file an annual buildings emissions report as required by Ad Code Sec. 28-320.3.7 in accordance with 1 RCNY § 103-14.',
       title:'LL97 Article 320 · Notice of Violation (failure to file)',
@@ -3849,7 +3852,7 @@
     if(code==='LL97320N') return {...RED_TONE,
       remark:'Not available on DOB\'s page for this record format.',
       title:fx?'LL97 Article 320 · Violation (emissions limit), penalty Due':'LL97 Article 320 · Violation (failure to file), penalty Due',
-      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount (e.g. $21,175.33 on one emissions-limit record), so check it. Each record covers one reporting year (the Applicable year shown on this card), so a building can carry this and a separate NOD-… record for a different year. OATH files the case approx. 6 months after the notice is issued by DOB, and the penalty is set there.',
+      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount'+eg+', so check it. OATH files the case approx. 6 months after the notice is issued by DOB, and the penalty is set there.',
       adviceLabel:'Suggested action',
       advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Each reporting year is a separate violation.'}
     if(code==='LL97321') return {...RED_TONE,
@@ -4004,7 +4007,7 @@
       const est=lbl=>`<span style="color:#6b7280">${lbl}</span>`
       if(v.variant==='FTX' && yr){
         const e=ll97FtxEstimate(ll84,yr)
-        const basis=`Estimated from ${e.dataYear} (YYYY-1) emissions above the limit × $268/tCO₂e (limit uses property areas from the latest LL84 filing)`
+        const basis=`Estimated from ${e.dataYear} emissions above the limit × $268/tCO₂e (limit uses property areas from the latest LL84 filing)`
         out+= e.status==='over'
           ? kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(e.amount)}</strong> (estimate)<br>${est(`${basis}: ${e.over.toFixed(1)} tCO₂e over`)}`)
           : e.status==='under'
@@ -4026,7 +4029,7 @@
       const isLL97321N=code==='LL97321N'
       const isLL97320N=code==='LL97320N'
       const badgeCls=isEgrade||isEarcx||isLL97321?'br':'by'
-      const guide=violationGuide(v)
+      const guide=violationGuide(v,ll84)
       const remarkRow=guide
         ? `<div class="row"><span class="k">Typical DOB remark</span><span class="v" style="text-align:right;max-width:65%;word-break:break-word;font-size:12px">${guide.remark}</span></div>` : ''
       const guideBox=guide
