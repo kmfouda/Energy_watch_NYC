@@ -3849,7 +3849,7 @@
     if(code==='LL97320N') return {...RED_TONE,
       remark:'Not available on DOB\'s page for this record format.',
       title:fx?'LL97 Article 320 · Violation (emissions limit), penalty Due':'LL97 Article 320 · Violation (failure to file), penalty Due',
-      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount (e.g. $21,175.33 on one emissions-limit record), so check it. Each record covers one reporting year (the Applicable year shown on this card), so a building can carry this and a separate NOD-… record for a different year. At one building, OATH filed the case about 6 months after this record was issued, with the penalty set there.',
+      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount (e.g. $21,175.33 on one emissions-limit record), so check it. Each record covers one reporting year (the Applicable year shown on this card), so a building can carry this and a separate NOD-… record for a different year. OATH files the case approx. 6 months after the notice is issued by DOB, and the penalty is set there.',
       adviceLabel:'Suggested action',
       advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Each reporting year is a separate violation.'}
     if(code==='LL97321') return {...RED_TONE,
@@ -4013,7 +4013,7 @@
       }else if(v.variant==='FTF'){
         const f=ll97FtfEstimate(ll84), od=oathExpectedDate(v.issue_date)
         if(f) out+=kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(f.amount)}</strong> (estimate)<br>${est(`$0.50 × ${f.sqft.toLocaleString('en-US')} sq ft (LL84 property use areas)`)}`)
-        if(od) out+=kv('Expected OATH filing',`about ${od}<br>${est('issue date + 6 months, based on a building where OATH filed 6 months after the DOB record')}`)
+        if(od) out+=kv('Expected OATH filing',`about ${od}<br>${est('OATH files the case approx. 6 months after the notice is issued by DOB')}`)
       }
       return out
     }
