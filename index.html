@@ -1767,6 +1767,18 @@
       </div>`
     }
 
+    // ── Multiple LL84 filings for the same year (DOB's BEAM shows a similar warning) ──
+    let multiFilingHtml=''
+    const mfy=ll84MultiFilingYears(window._ll84Cache||[])
+    if(mfy.length){
+      const yrs=mfy.map(x=>x.year)
+      const yrTxt=yrs.length===1?yrs[0]:yrs.slice(0,-1).join(', ')+' and '+yrs[yrs.length-1]
+      multiFilingHtml=`<div class="risk-warn" style="margin-top:10px">
+        <div style="font-size:15px;flex-shrink:0;margin-top:2px">⚠</div>
+        <div class="risk-warn-text"><strong>Multiple LL84 Filings:</strong> This property has more than one LL84 benchmarking filing for <strong>${yrTxt}</strong>, and they report different energy use. Reported emissions, the comparison to the LL97 limit and the penalty estimates on this page depend on which filing DOB applies, so they may differ from DOB's figures. Ask your energy consultant which filing is correct and whether the extra one needs to be resolved with DOB.</div>
+      </div>`
+    }
+
     // Violation alerts: OATH-bound Article 320 NODs and $10,000 Article 321 violations belong at the top.
     const alertHtml=buildViolationAlerts()
     // Article 321 (CP3) is a one-time filing, so projected future-period penalties don't apply.
@@ -1779,6 +1791,7 @@
       ${pathwayHtml}
       ${art321Html}
       ${binAuditHtml}
+      ${multiFilingHtml}
       ${missedFilingHtml}
       ${riskHtml}
     </div>`
@@ -2425,7 +2438,23 @@
 
   // Deduplicate by report_year — for each year keep the row with the most BINs
   // (some BBLs have multiple filings per year; the one with more BINs is the canonical group record)
+  // Every DISTINCT filing for the year is kept on the chosen row as r.filings. The same filing returned by
+  // both the BIN and BBL queries (or merged twice from the cache) counts once: identity is the energy and
+  // property-use figures, not the query that found it. A year with filings.length>1 has genuinely
+  // different LL84 filings (DOB's BEAM flags such properties), and is surfaced as a warning.
+  function _ll84FilingSig(r){
+    return [r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase,r.natural_gas_use_kbtu,r.fuel_oil_2_use_kbtu,
+      r.fuel_oil_4_use_kbtu,r.district_steam_use_kbtu,r.total_location_based_ghg,r.list_of_all_property_use]
+      .map(x=>x==null?'':String(x).trim()).join('|')
+  }
   function _dedupeLL84(all){
+    const filingsByYear=new Map()
+    all.flatMap(r=>r.filings&&r.filings.length?r.filings:[r]).forEach(r=>{
+      const yr=r.report_year, sig=_ll84FilingSig(r)
+      if(!filingsByYear.has(yr)) filingsByYear.set(yr,new Map())
+      const m=filingsByYear.get(yr)
+      if(!m.has(sig)) m.set(sig,r)
+    })
     const byYear=new Map()
     all.forEach(r=>{
       const yr=r.report_year
@@ -2433,6 +2462,10 @@
       const prev=byYear.get(yr)
       const prevCount=prev?(prev.all_bins||'').split(';').filter(Boolean).length:0
       if(!prev||binCount>prevCount) byYear.set(yr,r)
+    })
+    byYear.forEach((r,yr)=>{
+      const fl=[...(filingsByYear.get(yr)||new Map()).values()].map(f=>{const c={...f};delete c.filings;return c})
+      byYear.set(yr,{...r,filings:fl})
     })
     return [...byYear.values()].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
   }
@@ -3772,6 +3805,12 @@
     return m?parseInt(m[1],10):null
   }
   const fmtMoney=n=>'$'+Math.round(n).toLocaleString('en-US')
+  const fmtFtxEst=e=>e.isRange?fmtMoney(e.amount)+' – '+fmtMoney(e.amountMax):fmtMoney(e.amount)
+  // Years whose LL84 data has more than one distinct filing (see _dedupeLL84), newest first.
+  function ll84MultiFilingYears(ll84){
+    return (ll84||[]).filter(r=>r.filings&&r.filings.length>1)
+      .map(r=>({year:r.report_year,count:r.filings.length})).sort((a,b)=>parseInt(b.year)-parseInt(a.year))
+  }
   // Failure to file: $0.50 x gross sq ft (as described by the site owner from an observed OATH filing).
   // LL84 data here lacks a total GFA field, so sum every listed property use.
   function ll97FtfEstimate(ll84){
@@ -3792,11 +3831,24 @@
   }
   // Limit exceeded (FTX): (tCO2e above the limit in YYYY-1) x $268. Uses the building's LL84 data for the
   // calendar year before the applicable year, with the same coefficients and limits as the LL97 card.
+  // When the YYYY-1 year has more than one distinct LL84 filing, every filing is estimated and the result is a
+  // range (min..max): DOB's amount depends on which filing it applied (50 Pine St 2024: $21,176 vs $29,329).
   function ll97FtxEstimate(ll84, applicableYear){
-    const C=window._ll97Calc
     const dataYear=applicableYear-1
-    const L=(ll84||[]).find(r=>parseInt(r.report_year)===dataYear && (r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase||r.natural_gas_use_kbtu))
-    if(!C||!L) return {dataYear,status:'nodata'}
+    const row=(ll84||[]).find(r=>parseInt(r.report_year)===dataYear)
+    const fl=(row&&row.filings&&row.filings.length?row.filings:(row?[row]:[]))
+      .filter(r=>r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase||r.natural_gas_use_kbtu)
+    if(!window._ll97Calc||!fl.length) return {dataYear,status:'nodata'}
+    const res=fl.map(L=>_ll97FtxOne(ll84,L,dataYear))
+    const over=res.filter(r=>r.status==='over')
+    if(!over.length) return {...res[0],filingCount:fl.length}
+    const amts=over.map(r=>r.amount), ovs=over.map(r=>r.over)
+    return {dataYear,status:'over',filingCount:fl.length,overCount:over.length,
+      amount:Math.min(...amts),amountMax:Math.max(...amts),over:Math.min(...ovs),overMax:Math.max(...ovs),
+      isRange:over.length>1&&Math.round(Math.max(...amts))!==Math.round(Math.min(...amts)),limitYear:over[0].limitYear}
+  }
+  function _ll97FtxOne(ll84,L,dataYear){
+    const C=window._ll97Calc
     const pi=dataYear<2030?0:dataYear<2035?1:dataYear<2040?2:dataYear<2050?3:4
     const num=x=>parseFloat(x)||0
     const em=num(L.electricity_use_grid_purchase_1||L.electricity_use_grid_purchase)*C.ELEC_COEFF[pi]+num(L.natural_gas_use_kbtu)*C.GAS_COEFF
@@ -3836,7 +3888,7 @@
     const fx=(v.variant||'')==='FTX'
     // Example amount in the text is always the estimate calculated for this same violation (FTX only), never a fixed figure.
     const _yr=ll97ApplicableYear(v), _est=(fx&&_yr)?ll97FtxEstimate(ll84,_yr):null
-    const eg=(_est&&_est.status==='over')?' (e.g. '+fmtMoney(_est.amount)+')':''
+    const eg=(_est&&_est.status==='over')?' (e.g. '+fmtFtxEst(_est)+')':''
     if(code==='LL97320' && !fx) return {...RED_TONE,
       remark:'Failure to file an annual buildings emissions report as required by Ad Code Sec. 28-320.3.7 in accordance with 1 RCNY § 103-14.',
       title:'LL97 Article 320 · Notice of Violation (failure to file)',
@@ -4008,10 +4060,11 @@
       if(v.variant==='FTX' && yr){
         const e=ll97FtxEstimate(ll84,yr)
         const basis=`Estimated from ${e.dataYear} emissions above the limit × $268/tCO₂e (limit uses property areas from the latest LL84 filing)`
+        const multi=e.filingCount>1?` This building has ${e.filingCount} different ${e.dataYear} LL84 filings${e.isRange?', so the estimate is a range: DOB\'s amount depends on which filing it applied':''}${e.overCount&&e.overCount<e.filingCount?` (${e.filingCount-e.overCount} of them is not over the limit)`:''}.`:''
         out+= e.status==='over'
-          ? kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(e.amount)}</strong> (estimate)<br>${est(`${basis}: ${e.over.toFixed(1)} tCO₂e over`)}`)
+          ? kv('Estimated penalty',`<strong style="color:#b45309">${fmtFtxEst(e)}</strong> (estimate)<br>${est(`${basis}: ${e.isRange?e.over.toFixed(1)+' – '+e.overMax.toFixed(1):e.over.toFixed(1)} tCO₂e over.${multi}`)}`)
           : e.status==='under'
-          ? kv('Estimated penalty',`No estimate<br>${est(`${basis}. This building's ${e.dataYear} LL84 emissions are not over the limit we calculate, so check DOB's page.`)}`)
+          ? kv('Estimated penalty',`No estimate<br>${est(`${basis}. This building's ${e.dataYear} LL84 emissions are not over the limit we calculate, so check DOB's page.${multi}`)}`)
           : kv('Estimated penalty',`No estimate<br>${est(`${basis}. No ${e.dataYear} LL84 data found for this building.`)}`)
       }else if(v.variant==='FTF'){
         const f=ll97FtfEstimate(ll84), od=oathExpectedDate(v.issue_date)
