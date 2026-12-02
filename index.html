@@ -3193,7 +3193,7 @@
         <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
         <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
         <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
-        <div class="violations-section" style="margin-bottom:14px">${rViolations(violations)}</div>
+        <div class="violations-section" style="margin-bottom:14px">${rViolations(violations,ll84)}</div>
       </div>
 
       <div id="action-btns" style="display:none;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
@@ -3763,6 +3763,56 @@
     return 0   // LL97320 and LL97321N are notices, no fine counted
   }
 
+  // ── Article 320 helpers: applicable year + estimates ────────────────────────
+  // Applicable year comes from the violation number: YYYY-BIN-FTF/FTX-320 (leading YYYY) or
+  // NOD-FTF/FTX-EN-YYYYLL97320-… (YYYY before LL97320). Matches DOB NOW's "Applicable YearMonth".
+  function ll97ApplicableYear(v){
+    const vn=(v.violation_number||'').trim()
+    let m=vn.match(/^(\d{4})-\d+-FT[FX]-320/) || vn.match(/(\d{4})LL97320/)
+    return m?parseInt(m[1],10):null
+  }
+  const fmtMoney=n=>'$'+Math.round(n).toLocaleString('en-US')
+  // Failure to file: $0.50 x gross sq ft (as described by the site owner from an observed OATH filing).
+  // LL84 data here lacks a total GFA field, so sum every listed property use.
+  function ll97FtfEstimate(ll84){
+    const rows=[...(ll84||[])].sort((a,b)=>parseInt(b.report_year)-parseInt(a.report_year))
+    const L=rows.find(r=>r.list_of_all_property_use&&r.list_of_all_property_use!=='Not Available')
+    if(!L) return null
+    let sqft=0
+    L.list_of_all_property_use.split(',').forEach(x=>{const m=x.trim().match(/\(([\d.]+)\)\s*$/); if(m) sqft+=parseFloat(m[1])})
+    sqft=Math.round(sqft)
+    return sqft>0?{sqft,amount:sqft*0.5}:null
+  }
+  // OATH filing has been observed ~6 months after the DOB issue date (one building so far): expected date = issue + 6 months.
+  function oathExpectedDate(raw){
+    const s=String(raw||'').replace(/[^0-9]/g,'').slice(0,8)
+    if(s.length!==8) return null
+    const d=new Date(+s.slice(0,4),+s.slice(4,6)-1+6,+s.slice(6,8))
+    return String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()
+  }
+  // Limit exceeded (FTX): (tCO2e above the limit in YYYY-1) x $268. Uses the building's LL84 data for the
+  // calendar year before the applicable year, with the same coefficients and limits as the LL97 card.
+  function ll97FtxEstimate(ll84, applicableYear){
+    const C=window._ll97Calc
+    const dataYear=applicableYear-1
+    const L=(ll84||[]).find(r=>parseInt(r.report_year)===dataYear && (r.electricity_use_grid_purchase_1||r.electricity_use_grid_purchase||r.natural_gas_use_kbtu))
+    if(!C||!L) return {dataYear,status:'nodata'}
+    const pi=dataYear<2030?0:dataYear<2035?1:dataYear<2040?2:dataYear<2050?3:4
+    const num=x=>parseFloat(x)||0
+    const em=num(L.electricity_use_grid_purchase_1||L.electricity_use_grid_purchase)*C.ELEC_COEFF[pi]+num(L.natural_gas_use_kbtu)*C.GAS_COEFF
+      +num(L.fuel_oil_2_use_kbtu)*C.OIL2_COEFF+num(L.fuel_oil_4_use_kbtu)*C.OIL4_COEFF+num(L.district_steam_use_kbtu)*C.STEAM_COEFF[pi]
+    // Limit: property areas from the building's LATEST LL84 filing (checked against DOB's amount on one building,
+    // 50 Pine St, where DOB's figure only matches this way), emissions: the YYYY-1 filing.
+    const LU=[...ll84].sort((a,b)=>parseInt(b.report_year)-parseInt(a.report_year)).find(r=>r.list_of_all_property_use&&r.list_of_all_property_use!=='Not Available')||L
+    let limit=0
+    ;(LU.list_of_all_property_use&&LU.list_of_all_property_use!=='Not Available'?LU.list_of_all_property_use.split(','):[]).forEach(x=>{
+      const m=x.trim().match(/^(.+?)\s*\(([\d.]+)\)$/); if(!m) return
+      const f=C.getFactors(m[1].trim())[pi]; if(f>0) limit+=Math.round(parseFloat(m[2]))*f
+    })
+    const over=em-limit
+    return over>0?{dataYear,status:'over',over,amount:over*268,limitYear:LU.report_year}:{dataYear,status:'under',over}
+  }
+
   // LL97320 (incl. FTX-EN-LL97320) is a Notice of Violation referred to OATH, the NYC Office of
   // Administrative Trials and Hearings. DOB states no amount: the penalty is set by OATH after a hearing,
   // so it is "not yet determined", not $0. (LL97321N is different: DOB's page shows No Civil Penalty, $0.00.)
@@ -3799,7 +3849,7 @@
     if(code==='LL97320N') return {...RED_TONE,
       remark:'Not available on DOB\'s page for this record format.',
       title:fx?'LL97 Article 320 · Violation (emissions limit), penalty Due':'LL97 Article 320 · Violation (failure to file), penalty Due',
-      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount (e.g. $21,175.33 on one emissions-limit record), so check it. Each record covers one reporting year (check the Applicable YearMonth on DOB\'s page), so a building can carry this and a separate NOD-… record for a different year.',
+      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount (e.g. $21,175.33 on one emissions-limit record), so check it. Each record covers one reporting year (the Applicable year shown on this card), so a building can carry this and a separate NOD-… record for a different year. At one building, OATH filed the case about 6 months after this record was issued, with the penalty set there.',
       adviceLabel:'Suggested action',
       advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Each reporting year is a separate violation.'}
     if(code==='LL97321') return {...RED_TONE,
@@ -3942,10 +3992,31 @@
     </div>`
   }
 
-  function rViolations(violations){
+  function rViolations(violations, ll84){
     // Filtered at fetch: Active safety violations (BENCH, EGRADE, LL97320, LL97321) + open EARCX
     if(!violations.length) return`<div class="card"><div class="card-title">DOB violations (Energy Related) — active</div><div class="ep">No Energy Related Violations (LL84, LL33, or LL87)</div></div>`
 
+    const kv=(k,html)=>`<div class="row"><span class="k">${k}</span><span class="v" style="text-align:right;max-width:65%;font-size:12px">${html}</span></div>`
+    const ll97320Rows=(v,code,ll84)=>{
+      if(code!=='LL97320'&&code!=='LL97320N') return ''
+      const yr=ll97ApplicableYear(v)
+      let out=yr?kv('Applicable year',`<strong>${yr}</strong><br><span style="color:#6b7280">reporting year this violation covers</span>`):''
+      const est=lbl=>`<span style="color:#6b7280">${lbl}</span>`
+      if(v.variant==='FTX' && yr){
+        const e=ll97FtxEstimate(ll84,yr)
+        const basis=`Estimated from ${e.dataYear} (YYYY-1) emissions above the limit × $268/tCO₂e (limit uses property areas from the latest LL84 filing)`
+        out+= e.status==='over'
+          ? kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(e.amount)}</strong> (estimate)<br>${est(`${basis}: ${e.over.toFixed(1)} tCO₂e over`)}`)
+          : e.status==='under'
+          ? kv('Estimated penalty',`No estimate<br>${est(`${basis}. This building's ${e.dataYear} LL84 emissions are not over the limit we calculate, so check DOB's page.`)}`)
+          : kv('Estimated penalty',`No estimate<br>${est(`${basis}. No ${e.dataYear} LL84 data found for this building.`)}`)
+      }else if(v.variant==='FTF'){
+        const f=ll97FtfEstimate(ll84), od=oathExpectedDate(v.issue_date)
+        if(f) out+=kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(f.amount)}</strong> (estimate)<br>${est(`$0.50 × ${f.sqft.toLocaleString('en-US')} sq ft (LL84 property use areas)`)}`)
+        if(od) out+=kv('Expected OATH filing',`about ${od}<br>${est('issue date + 6 months, based on a building where OATH filed 6 months after the DOB record')}`)
+      }
+      return out
+    }
     const vr=v=>{
       const code=(v.violation_type_code||'').toUpperCase()
       const isEgrade=code.includes('EGRADE')
@@ -3995,6 +4066,7 @@
             : pendingOATH
             ? `<div class="row"><span class="k">Civil penalty</span><span class="v" style="color:#b45309;font-weight:600;text-align:right;max-width:65%;font-size:12px">Set by ${OATH_NAME} after a hearing</span></div>`
             : `<div class="row"><span class="k">Civil penalty due</span><span class="v" style="color:#dc2626;font-weight:600">${civilPenalty}</span></div>`}
+          ${ll97320Rows(v,code,ll84)}
           ${desc}
           ${remarkRow}
           ${dispDate}
@@ -4630,6 +4702,8 @@
     const OIL2_COEFF  = 0.00007421
     const OIL4_COEFF  = 0.00007529
     const STEAM_COEFF = [0.00004493,0.00004320,0.00003200,0.00002500,0.00002500]
+    // Shared with rViolations() for the Article 320 FTX estimate (same coefficients and limits as this card).
+    window._ll97Calc={getFactors,ELEC_COEFF,GAS_COEFF,OIL2_COEFF,OIL4_COEFF,STEAM_COEFF}
 
     // Store actuals for the Scenario Planner modal
     window._ll97ScenarioData = {elec, gas, oil2, oil4, steam, uses, year: L.report_year}
