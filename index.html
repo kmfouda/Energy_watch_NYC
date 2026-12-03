@@ -1685,7 +1685,7 @@
       out+=box(RED_TONE,`<strong>LL97 Article 320 Notice${k.nod.length!==1?'s':''} of Violation (${kinds}): penalty to be set by OATH.</strong> DOB shows $0.00 with the penalty status <strong>Due</strong>, but the amount is set by the ${OATH_NAME} at a hearing, so the real exposure is not yet known. Watch for the hearing notice and do not miss the date.`)
     }
     if(k.n320.length){
-      out+=box(RED_TONE,`<strong>${k.n320.length} LL97 Article 320 violation${k.n320.length!==1?'s':''} (non-NOD record): penalty Due.</strong> NYC Open Data does not include the amount, but DOB\'s violation page may list one (we have seen both $0.00 and over $21,000). Check the building\'s DOB page for the exact figure. Each reporting year is a separate violation, so filing the current year does not clear this one.`)
+      out+=box(RED_TONE,`<strong>LL97 Article 320 violation${k.n320.length!==1?'s':''} (non-NOD record): penalty Due.</strong> NYC Open Data does not include the amount, but DOB\'s violation page may list one. Check the building\'s DOB page for the exact figure. Each reporting year is a separate violation, so filing the current year does not clear this one.`)
     }
     if(k.n321.length){
       out+=box(AMBER_TONE,`<strong>LL97 Article 321 notice on record (no civil penalty yet).</strong> A notice carries no fine itself, but it is the step before the $10,000 Article 321 violation. File the one-time compliance report before DOB escalates.`)
@@ -3822,11 +3822,11 @@
     sqft=Math.round(sqft)
     return sqft>0?{sqft,amount:sqft*0.5}:null
   }
-  // OATH filing has been observed ~6 months after the DOB issue date (one building so far): expected date = issue + 6 months.
+  // OATH typically files the case ~8 months after DOB issues the violation (FTF and FTX): expected date = issue + 8 months.
   function oathExpectedDate(raw){
     const s=String(raw||'').replace(/[^0-9]/g,'').slice(0,8)
     if(s.length!==8) return null
-    const d=new Date(+s.slice(0,4),+s.slice(4,6)-1+6,+s.slice(6,8))
+    const d=new Date(+s.slice(0,4),+s.slice(4,6)-1+8,+s.slice(6,8))
     return String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0')+'/'+d.getFullYear()
   }
   // Limit exceeded (FTX): (tCO2e above the limit in YYYY-1) x $268. Uses the building's LL84 data for the
@@ -3904,7 +3904,7 @@
     if(code==='LL97320N') return {...RED_TONE,
       remark:'Not available on DOB\'s page for this record format.',
       title:fx?'LL97 Article 320 · Violation (emissions limit), penalty Due':'LL97 Article 320 · Violation (failure to file), penalty Due',
-      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount'+eg+', so check it. OATH files the case approx. 6 months after the notice is issued by DOB, and the penalty is set there.',
+      explain:'This is <strong>not</strong> just a warning. DOB lists the civil penalty status as <strong>Due</strong> but the amount is not in NYC Open Data. DOB\'s own violation page may show $0.00 or an actual amount'+eg+', so check it. OATH typically files the case approx. 8 months after the violation is issued by DOB, and the penalty is set there.',
       adviceLabel:'Suggested action',
       advice:fx?'Have your Registered Design Professional review the emissions reported for that year and the limit applied. Each reporting year is its own violation.':'File the missing LL97 emissions report for that reporting year. Each reporting year is a separate violation.'}
     if(code==='LL97321') return {...RED_TONE,
@@ -4067,10 +4067,12 @@
           ? kv('Estimated penalty',`No estimate<br>${est(`${basis}. This building's ${e.dataYear} LL84 emissions are not over the limit we calculate, so check DOB's page.${multi}`)}`)
           : kv('Estimated penalty',`No estimate<br>${est(`${basis}. No ${e.dataYear} LL84 data found for this building.`)}`)
       }else if(v.variant==='FTF'){
-        const f=ll97FtfEstimate(ll84), od=oathExpectedDate(v.issue_date)
+        const f=ll97FtfEstimate(ll84)
         if(f) out+=kv('Estimated penalty',`<strong style="color:#b45309">${fmtMoney(f.amount)}</strong> (estimate)<br>${est(`$0.50 × ${f.sqft.toLocaleString('en-US')} sq ft (LL84 property use areas)`)}`)
-        if(od) out+=kv('Expected OATH filing',`about ${od}<br>${est('OATH files the case approx. 6 months after the notice is issued by DOB')}`)
       }
+      // Expected OATH date applies to both FTF and FTX
+      const od=(v.variant==='FTF'||v.variant==='FTX')?oathExpectedDate(v.issue_date):null
+      if(od) out+=kv('Expected OATH filing',`about ${od}<br>${est('OATH typically files the case approx. 8 months after the violation is issued by DOB')}`)
       return out
     }
     const vr=v=>{
