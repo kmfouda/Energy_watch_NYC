@@ -60,6 +60,9 @@ DATASETS = [
 COMMON = ["property_name", "year_built", "latitude", "longitude", "address_1", "address_1_self_reported",
           "postal_code", "borough"]
 PLUTO = "64uk-42ks"
+# NYS Final Disadvantaged Communities (2023), one row per 2010 census tract (geoid)
+DAC = ("https://data.ny.gov", "2e6c-s6fp")
+COUNTY_FIPS = {"1": "061", "2": "005", "3": "047", "4": "081", "5": "085"}
 PAGE = 50000
 
 
@@ -83,13 +86,13 @@ def columns_of(ds_id):
     return {c["fieldName"] for c in meta.get("columns", [])}
 
 
-def fetch_all(ds_id, select, where=None):
+def fetch_all(ds_id, select, where=None, host=OD):
     rows, offset = [], 0
     while True:
         q = {"$select": ",".join(select), "$limit": PAGE, "$offset": offset, "$order": ":id"}
         if where:
             q["$where"] = where
-        page = get_json(f"{OD}/resource/{ds_id}.json?" + urllib.parse.urlencode(q))
+        page = get_json(f"{host}/resource/{ds_id}.json?" + urllib.parse.urlencode(q))
         rows.extend(page)
         print(f"  {ds_id}: {len(rows)} rows", file=sys.stderr)
         if len(page) < PAGE:
@@ -123,6 +126,17 @@ def split_bins(v):
         if re.fullmatch(r"[1-5]\d{6}", p) and p not in out:
             out.append(p)
     return out
+
+
+def tract_geoid(bbl, tract2010):
+    """PLUTO tract2010 ('431', '109.01') + borough → 11-digit 2010 census tract GEOID."""
+    t = str(tract2010 or "").strip()
+    if not t or bbl[0] not in COUNTY_FIPS:
+        return ""
+    whole, _, dec = t.partition(".")
+    if not whole.isdigit() or (dec and not dec.isdigit()):
+        return ""
+    return "36" + COUNTY_FIPS[bbl[0]] + whole.zfill(4) + (dec or "").ljust(2, "0")[:2]
 
 
 def write_json(path, obj):
@@ -190,22 +204,38 @@ def main():
                                       int(yr) if yr.isdigit() else 0))
         meta["datasets"][ds["id"]] = {"rows": len(rows), "maxYear": max(years) if years else None}
 
-    # Coordinates from PLUTO for every lot in the snapshot (map fallback).
+    # Coordinates (map fallback) and 2010 census tract from PLUTO for every lot.
     if fixture is not None:
         pluto = fixture.get(PLUTO, [])
+        dac_rows = fixture.get(DAC[1], [])
     else:
         try:
-            pluto = fetch_all(PLUTO, ["bbl", "latitude", "longitude"], "latitude IS NOT NULL")
-        except Exception as e:  # noqa: BLE001 — coordinates are optional
-            print(f"PLUTO download failed, continuing without coords: {e}", file=sys.stderr)
+            pluto = fetch_all(PLUTO, ["bbl", "latitude", "longitude", "tract2010"])
+        except Exception as e:  # noqa: BLE001 — coordinates/DAC are optional
+            print(f"PLUTO download failed, continuing without coords/DAC: {e}", file=sys.stderr)
             pluto = []
-    pl = 0
+        try:
+            dac_rows = fetch_all(DAC[1], ["geoid", "dac_designation"], host=DAC[0])
+        except Exception as e:  # noqa: BLE001
+            print(f"DAC download failed, continuing without DAC flags: {e}", file=sys.stderr)
+            dac_rows = []
+    dac = {str(r.get("geoid")): (str(r.get("dac_designation", "")).lower().startswith("designated")) for r in dac_rows}
+    pl = nd = ndac = 0
     for p in pluto:
         b = norm_bbl(p.get("bbl"))
-        if b in lots and p.get("latitude") and p.get("longitude"):
+        if b not in lots:
+            continue
+        if p.get("latitude") and p.get("longitude"):
             lots[b]["ll"] = [round(float(p["latitude"]), 6), round(float(p["longitude"]), 6)]
             pl += 1
+        g = tract_geoid(b, p.get("tract2010"))
+        if dac and g in dac:
+            lots[b]["dac"] = 1 if dac[g] else 0
+            nd += 1
+            ndac += dac[g]
     meta["plutoCoords"] = pl
+    meta["dac"] = {"source": "NYS Final Disadvantaged Communities 2023 (data.ny.gov 2e6c-s6fp)",
+                   "tracts": len(dac), "lotsMatched": nd, "lotsInDAC": ndac}
 
     # ── write ──
     tmp = args.out.rstrip("/") + ".tmp"
@@ -216,6 +246,8 @@ def main():
         entry = {"d": {k: v for k, v in e["d"].items()}}
         if "ll" in e:
             entry["ll"] = e["ll"]
+        if "dac" in e:
+            entry["dac"] = e["dac"]
         shards[(b[0], b[1:5])][b] = entry
     for (boro, blk), entries in shards.items():
         used = {ds for e in entries.values() for ds in e["d"]}

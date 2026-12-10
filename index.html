@@ -1564,6 +1564,122 @@
     return window._ll97SummaryData||null
   }
 
+  // ── Article 321 (CP3) one-time compliance: facts shown across the report ────
+  // Sources: NYC DOB LL97 GHG Emissions Violations page; DOB Processing FAQs (2025);
+  // HPD LL97 FAQ. Article 321 buildings file ONE compliance report (2024 data), due
+  // 5/1/2025 with a grace period to 6/30/2025, or 12/31/2025 for owners who requested
+  // an extension by 8/29/2025. They are not fined per ton like Article 320 buildings.
+  const ART321={due:'5/1/2025', graceDue:'6/30/2025', extDue:'12/31/2025', extBy:'8/29/2025', fileFine:10000, complyFine:10000}
+  function isArt321(comp){
+    comp=comp||window._reportCompliance||null
+    return !!comp && comp.ll97!=='N' && Number(comp.ll97Pathway)===3
+  }
+  // What DOB's records say about the filing: 'violation' ($10,000 issued), 'notice', or 'none'
+  function art321RecordStatus(){
+    const k=llViolationCounts()
+    if(k.v321.length) return {key:'violation', count:k.v321.length}
+    if(k.n321.length) return {key:'notice', count:k.n321.length}
+    return {key:'none', count:0}
+  }
+  function art321StatusSentence(openV,civilPenaltyTotal){
+    const st=art321RecordStatus()
+    let t=`This building is covered by <strong>LL97 Article 321 (CP3)</strong>, which requires a <strong>one-time compliance report</strong> rather than annual carbon reports, so it is <strong>not subject to the per-ton LL97 penalties</strong> that apply to Article 320 buildings. The report was due <strong>${ART321.due}</strong> (<strong>${ART321.extDue}</strong> with an approved extension). DOB can issue a <strong>$10,000</strong> penalty for not filing it and another <strong>$10,000</strong> for not demonstrating compliance, up to <strong>$20,000</strong> per building.`
+    if(st.key==='violation') t+=` DOB records show <strong>${st.count===1?'an Article 321 violation':st.count+' Article 321 violations'}</strong> for not filing.`
+    else if(st.key==='notice') t+=` DOB records show an <strong>Article 321 notice</strong>, the step before the $10,000 violation.`
+    else t+=` No Article 321 violation is on record, but public data can't confirm whether the report was filed.`
+    const other=openV-st.count
+    if(other>0) t+=` There ${other===1?'is':'are'} also <strong>${other} other active energy-related violation${other!==1?'s':''}</strong> on record.`
+    return t
+  }
+  // Replaces the LL97 stat card (per-ton fine estimate) for Article 321 buildings
+  function rArt321StatCard(){
+    const st=art321RecordStatus()
+    const tone=st.key==='violation'?{bg:'#fef2f2',bd:'#fecaca',tx:'#991b1b'}:st.key==='notice'?{bg:'#fffbeb',bd:'#fde68a',tx:'#92400e'}:{bg:'#f0f4f8',bd:'#c7d5e3',tx:'#123E6E'}
+    const head=st.key==='violation'?`$${(st.count*ART321.fileFine).toLocaleString()} violation due`:st.key==='notice'?'Notice issued, not filed':'One-time report'
+    const sub=st.key==='none'?'No violation on record · confirm filing in BEAM':'Not filed per DOB records'
+    return`<div class="stat" id="ll97-penalty-stat" style="background:${tone.bg};border:1px solid ${tone.bd}">
+      <div class="stat-label" style="margin-bottom:4px">LL97 Article 321 (CP3)</div>
+      <div style="font-size:16px;font-weight:700;color:${tone.tx};line-height:1.2">${head}</div>
+      <div style="font-size:10.5px;color:#374151;margin:3px 0 6px">${sub}</div>
+      <div style="font-size:10px;color:#6b7280;line-height:1.45">One-time filing, due ${ART321.due} (${ART321.extDue} w/ extension)<br><strong style="color:#374151">$10,000</strong> not filed · <strong style="color:#374151">$10,000</strong> not compliant</div>
+    </div>`
+  }
+  // Full-report panel shown above the LL97 calculator for Article 321 buildings
+  function rArt321Panel(){
+    const st=art321RecordStatus()
+    const s=screenArticle321()
+    const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef2f6;font-size:12.5px"><span style="color:#4b5563">${k}</span><span style="font-weight:600;color:#111827;text-align:right">${v}</span></div>`
+    const statusHtml=st.key==='violation'
+      ?`<span style="color:#991b1b">$${(st.count*ART321.fileFine).toLocaleString()} violation issued for not filing</span>`
+      :st.key==='notice'?`<span style="color:#92400e">Notice issued; $10,000 violation is the next step</span>`
+      :`<span style="color:#123E6E">No Article 321 violation on record</span>`
+    const screenHtml=s?(s.meets
+      ?`Current reported emissions (<strong>${s.current} tCO₂e</strong>) are below the ${s.period} limit (<strong>${s.threshold} tCO₂e</strong>), so the <strong>Performance Pathway</strong> appears available.`
+      :`Current reported emissions (<strong>${s.current} tCO₂e</strong>) exceed the ${s.period} limit (<strong>${s.threshold} tCO₂e</strong>) by ${s.gap} tCO₂e, so the <strong>Prescriptive Pathway</strong> (all applicable PECMs) is the likely route.`):''
+    return`<div class="card" style="margin-bottom:14px;border:1.5px solid #1D5F8C">
+      <div class="card-title">LL97 Article 321 — One-Time Compliance (CP3)</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 10px">This building follows <strong>Article 321</strong>, which applies to buildings with more than 35% rent-regulated units, certain other affordable housing, and houses of worship. It files <strong>one compliance report, one time</strong>, instead of annual LL97 carbon reports, and it is <strong>not fined per ton of emissions</strong>. The emissions calculator below is shown for reference only.</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Filing</div>
+          ${row('Report due',ART321.due)}
+          ${row('Grace period',`through ${ART321.graceDue}`)}
+          ${row('With extension',`${ART321.extDue} <span style="font-weight:400;color:#6b7280">(requested by ${ART321.extBy})</span>`)}
+          ${row('DOB records',statusHtml)}
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px">Penalties</div>
+          ${row('Failure to file the report','$10,000')}
+          ${row('Failure to demonstrate compliance','$10,000')}
+          ${row('Maximum per building','$20,000')}
+          ${row('Per-ton carbon penalty','<span style="color:#059669">Does not apply</span>')}
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:12.5px;color:#374151;line-height:1.6">
+        <strong>Two ways to comply:</strong> the <strong>Performance Pathway</strong> (2024 emissions at or below the 2030–2034 limit) or the <strong>Prescriptive Pathway</strong> (install all applicable prescriptive energy conservation measures, PECMs, verified by a retro-commissioning agent). ${screenHtml}
+        Owners who can't show compliance may apply for <strong>penalty mitigation</strong> (mediated resolution, an unforeseeable event, or an eligible energy conservation project).
+      </div>
+    </div>`
+  }
+  // Switch the report to the Article 321 view once the pathway is known (runs after render
+  // and again when the compliance lookup finishes)
+  function applyArt321UI(){
+    if(!isArt321()) return
+    const stat=document.getElementById('ll97-penalty-stat')
+    if(stat) stat.outerHTML=rArt321StatCard()
+    const slot=document.getElementById('art321-slot')
+    if(slot) slot.innerHTML=rArt321Panel()
+    document.querySelectorAll('.ll97-pen').forEach(el=>{
+      const over=el.dataset.over==='1'
+      el.textContent=over?'Over limit':'Under limit'
+      el.style.color=over?'#b45309':'#059669'
+    })
+    const note=document.getElementById('ll97-pen-note')
+    if(note) note.innerHTML='<strong style="color:#123E6E">Article 321 building:</strong> no per-ton penalty applies. Emissions vs. limits are shown for reference (relevant to the Performance Pathway).'
+    if(window._printSummaryData) window._printSummaryData.art321=true
+  }
+
+  // ── Disadvantaged Community (DAC) section ──────────────────────────────────
+  // window._reportDAC: true / false / null (unknown), from the snapshot's PLUTO
+  // census tract joined to NYS Final Disadvantaged Communities (2023).
+  function rDACSection(){
+    if(window._reportDAC!==true) return ''
+    const prog=(name,desc,url,label)=>`<div style="padding:10px 0;border-bottom:1px solid #eef2f6">
+      <div style="font-size:13px;font-weight:700;color:#123E6E">${name}</div>
+      <div style="font-size:12.5px;color:#374151;line-height:1.55;margin:2px 0 4px">${desc}</div>
+      <a href="${url}" target="_blank" rel="noopener" style="font-size:12px;color:#1D5F8C;font-weight:600">${label} ↗</a>
+    </div>`
+    return`<div class="card" style="margin-bottom:14px;border:1.5px solid #6a8e4e">
+      <div class="card-title">Disadvantaged Community (DAC) — Incentives</div>
+      <p style="font-size:13px;color:#374151;line-height:1.6;margin:0 0 6px">This building is in a census tract designated as a <strong>Disadvantaged Community</strong> under New York State's climate justice criteria. Several state and utility programs reserve funding for DAC buildings or pay higher incentives there, which can offset the cost of LL97 upgrades.</p>
+      ${prog('NYS Clean Heat (Con Edison)','Heat pump incentives for space and water heating, with enhanced incentives for buildings in Disadvantaged Communities.','https://cleanheat.ny.gov/','cleanheat.ny.gov')}
+      ${prog('NYSERDA FlexTech','Cost-shared engineering studies (energy, electrification, carbon reduction). Some DAC facilities, such as schools and hospitals, qualify for up to 100% cost share.','https://www.nyserda.ny.gov/All-Programs/FlexTech-Program','NYSERDA FlexTech')}
+      ${prog('Con Edison Affordable Multifamily Energy Efficiency Program','Incentives for energy efficiency and electrification upgrades in income-qualified multifamily buildings.','https://www.coned.com/en/save-money/rebates-incentives-tax-credits/rebates-incentives-for-multifamily-customers','Con Edison multifamily incentives')}
+      ${prog('NYC Accelerator','Free technical assistance from the City to plan LL97 compliance and find incentives.','https://accelerator.nyc/','accelerator.nyc')}
+      <div style="font-size:11.5px;color:#6b7280;line-height:1.5;margin-top:10px">Check eligibility on the <a href="https://www.nyserda.ny.gov/ny/disadvantaged-communities" target="_blank" rel="noopener" style="color:#1D5F8C">NYS Disadvantaged Communities map</a>. Based on the 2023 DAC criteria; incentive amounts and eligibility change, so confirm with each program before planning around them.</div>
+    </div>`
+  }
+
   // ── Article 321 (CP3) pathway screen ──────────────────────────────────────
   // Article 321 buildings file a one-time compliance report (no annual filing) and
   // choose between two routes. The panel text intentionally shows no filing date:
@@ -1710,6 +1826,8 @@
       statusTxt='This building is <strong>not subject to LL97</strong> carbon reporting requirements.'
       if(hasViolations)
         statusTxt+=` It does have <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''} on record.`
+    } else if(pw===3){
+      statusTxt=art321StatusSentence(openV,civilPenaltyTotal)
     } else if(hasPenalty&&hasViolations){
       statusTxt=`This building appears <strong>non-compliant with LL97</strong> and is estimated to incur approximately <strong>$${Math.round(p0).toLocaleString()}/year</strong> in carbon penalties during the ${d.periods[0]} compliance period. It also has <strong>${openV} active energy-related violation${openV!==1?'s':''}</strong>${civilPenaltyTotal>0?` totaling <strong>$${civilPenaltyTotal.toLocaleString()}</strong> in civil penalties`:''}.`
     } else if(hasPenalty){
@@ -1834,7 +1952,7 @@
     }
 
     // ── Current penalty ──────────────────────────────────────────────────────
-    if(!notSubject&&p0>0)
+    if(!notSubject&&pw!==3&&p0>0)
       actions.push({b:'Immediate',c:'rec-badge--red',t:`Review near-term LL97 compliance strategy — estimated penalty exposure is <strong>${fmtD(p0)}/year</strong> in the current ${d.periods[0]} period.`})
 
     // ── Active violations ────────────────────────────────────────────────────
@@ -1862,8 +1980,12 @@
         actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building is on the <strong>CP1 delayed-start pathway</strong> — compliance begins in 2026 and the <strong>first LL97 carbon report is due 5/1/2027</strong>. Begin emissions tracking and benchmarking now.'})
       else if(pw===2)
         actions.push({b:'Planning',c:'rec-badge--blue',t:'This building qualifies for the <strong>CP2 long-deferral pathway</strong> — compliance begins in 2035. Use this window to evaluate cost-effective retrofit options well ahead of the <strong>5/1/2036</strong> first report.'})
-      else if(pw===3)
-        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'This building follows <strong>Article 321 (CP3)</strong> — a <strong>one-time compliance report</strong> is required via either the Performance Pathway or Prescriptive Pathway (PECMs). Confirm your pathway selection and begin the compliance process now.'})
+      else if(pw===3){
+        const k321=llViolationCounts()
+        if(!k321.v321.length&&!k321.n321.length)
+          actions.push({b:'Immediate',c:'rec-badge--red',t:`<strong>Confirm the one-time Article 321 (CP3) compliance report was filed.</strong> It was due <strong>${ART321.due}</strong> (<strong>${ART321.extDue}</strong> with an approved extension). If it wasn't, DOB can issue a <strong>$10,000</strong> penalty for not filing and another <strong>$10,000</strong> for not demonstrating compliance through the Performance or Prescriptive Pathway. Check the building's status in the BEAM portal.`})
+        actions.push({b:'Near-Term',c:'rec-badge--amber',t:'If the building cannot show compliance yet, ask DOB about <strong>Article 321 penalty mitigation</strong> (mediated resolution, an unforeseeable event, or an eligible energy conservation project) and complete the remaining PECMs as quickly as possible.'})
+      }
       else if(pw===4)
         actions.push({b:'Planning',c:'rec-badge--blue',t:'This building is part of the <strong>City-Owned Portfolio Pathway (CP4)</strong> — compliance is tracked at the portfolio level. Coordinate with your agency\'s LL97 compliance lead and ensure annual 5/1 filings are submitted.'})
     }
@@ -2519,7 +2641,7 @@
       const cols=(f._c||{})[ds]||[]
       d[ds]=rows.map(a=>{const o={};cols.forEach((c,i)=>{if(a[i]!=null)o[c]=a[i]});return o})
     }
-    return {d, ll:e.ll||null}
+    return {d, ll:e.ll||null, dac:e.dac==null?null:!!e.dac}
   }
   async function snapBBLsForBIN(bin){
     if(!/^[1-5]\d{6}$/.test(bin||'')) return []
@@ -2570,6 +2692,10 @@
   }
   async function snapBBLForBIN(bin){
     try{ if(!await snapMeta()) return ''; return (await snapBBLsForBIN(bin))[0]||'' }catch(e){ return '' }
+  }
+  // true/false = lot's census tract is/isn't a NYS Disadvantaged Community; null = unknown
+  async function snapDAC(bbl){
+    try{ if(!await snapMeta()) return null; const lot=await _snapLot(bbl); return lot?lot.dac:null }catch(e){ return null }
   }
   async function snapCoords(bbl){
     try{ if(!await snapMeta()) return null; const lot=await _snapLot(bbl); return lot?.ll||null }catch(e){ return null }
@@ -2898,6 +3024,9 @@
       if(ll){ lat=ll[0]; lng=ll[1] }
     }
 
+    const dac = await snapDAC(bbl)
+    window._reportDAC = dac
+
     if(mySeq !== _searchSeq) return  // user navigated away mid-load — abort silently
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
@@ -2907,7 +3036,7 @@
     const _ck2 = _cacheKey(bbl,bin)
     const _addrTok1 = window._printSearchToken || 0
     // Don't cache a report built from failed lookups — the next search should retry them
-    if(!_failed.length) _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+    if(!_failed.length) _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null,dac})
     _loadHistLL84(bin,bbl,_ck2)
 
     // BIN Completeness Audit runs in background — patches the deadlines card, populates
@@ -2926,6 +3055,7 @@
           if(el) el.outerHTML = rDeadlines(compliance,_bbl2)
           window._reportCompliance = compliance
           if(window._printSummaryData) window._printSummaryData.deadlinesHTML = rDeadlines(compliance,_bbl2)
+          applyArt321UI()
         }
         const cached = _getCached(_ck2)
         if(cached) _setCached(_ck2,{...cached,compliance,audit})
@@ -2955,6 +3085,7 @@
   // Shared cache-hit handler — restores the audit UI so a cached render looks
   // identical to a fresh one.
   function _applyCacheHit(hit){
+    window._reportDAC = hit.dac ?? null
     renderDash(hit)
     if(hit.audit){
       window._binCompletionAudit = hit.audit
@@ -3386,9 +3517,11 @@
         <div class="ll84-section" style="margin-bottom:14px">${rLL84(ll84)}</div>
         <div class="fuel-flow-section" style="margin-bottom:14px">${rFuelFlow(ll84)}</div>
         <div class="ll84-details-section" style="margin-bottom:14px">${rLL84Details(ll84)}</div>
+        <div id="art321-slot"></div>
         <div class="ll97-section" style="margin-bottom:14px">${rLL97(ll84)}</div>
         <div class="ll95-section" style="margin-bottom:6px">${rLL95(ll84)}</div>
         <div class="violations-section" style="margin-bottom:14px">${rViolations(violations,ll84)}</div>
+        <div class="dac-section" id="dac-slot">${rDACSection()}</div>
       </div>
 
       <div id="action-btns" style="display:none;gap:12px;justify-content:center;margin-bottom:20px;flex-wrap:wrap">
@@ -4972,6 +5105,7 @@
         </div>
         <div style="font-size:10px;color:#6b7280">${ratioStr}</div>
       </div>`
+      applyArt321UI()
     },150)
     const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})
     const fmtD=n=>'$'+Math.round(n).toLocaleString('en-US')
@@ -4983,14 +5117,14 @@
         <div style="font-size:10px;font-weight:600;color:#9ca3af;margin-bottom:4px">${p}</div>
         <div style="font-size:11px;color:#6b7280;margin-bottom:4px">Building: <strong>${fmt(buildingEmissions[i])}</strong> tCO₂e</div>
         <div style="font-size:11px;color:#6b7280;margin-bottom:6px">Threshold: <strong>${fmt(thresholds[i])}</strong> tCO₂e</div>
-        <div style="font-size:13px;font-weight:700;color:${over?'#dc2626':'#059669'}">${over?fmtD(penalties[i])+'/yr':'No penalty'}</div>
+        <div class="ll97-pen" data-over="${over?1:0}" style="font-size:13px;font-weight:700;color:${over?'#dc2626':'#059669'}">${over?fmtD(penalties[i])+'/yr':'No penalty'}</div>
       </div>`
     }).join('')
 
     return`<div class="card">
       <div class="card-title">LL97 — Carbon Emissions Calculator &nbsp;·&nbsp; <span class="cc">Utility Consumption: ${L.report_year} LL84 Data</span></div>
 
-      <div style="font-size:11px;color:#9ca3af;margin-bottom:12px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
+      <div id="ll97-pen-note" style="font-size:11px;color:#9ca3af;margin-bottom:12px">LL97 of 2019 (Int. No. 1253-A). Penalty = $268/tCO₂e over limit. Estimates only — consult a qualified professional.</div>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:20px">
         ${periodCards}
       </div>
@@ -5495,7 +5629,11 @@
     const ll97Color=ll97PctVal>100?'#dc2626':ll97PctVal>85?'#d97706':'#059669'
     const ll97Bg=ll97P>0?'#fef2f2':'#f9fafb', ll97Bd=ll97P>0?'#fecaca':'#e5e7eb'
     const barW=ll97PctVal!==null?Math.min(100,ll97PctVal):0
-    const sc4=`<div style="background:${ll97Bg};border:1px solid ${ll97Bd};border-radius:10px;padding:12px">
+    const sc4=isArt321()?`<div style="background:#f0f4f8;border:1px solid #c7d5e3;border-radius:10px;padding:12px">
+      <div style="font-size:8px;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:4px">LL97 Article 321 (CP3)</div>
+      <div style="font-size:13px;font-weight:700;color:#123E6E;line-height:1.2">One-time report</div>
+      <div style="font-size:8.5px;color:#374151;margin-top:4px;line-height:1.45">Due ${ART321.due} (${ART321.extDue} w/ extension)<br>$10,000 not filed · $10,000 not compliant<br>No per-ton carbon penalty</div>
+    </div>`:`<div style="background:${ll97Bg};border:1px solid ${ll97Bd};border-radius:10px;padding:12px">
       <div style="font-size:8px;font-weight:700;text-transform:uppercase;color:#6b7280;margin-bottom:4px">LL97 Carbon Emissions (2024–2029)</div>
       <div style="font-size:14px;font-weight:700;color:${ll97Color};line-height:1.2">${ll97Pct} <span style="font-size:9px;font-weight:400;color:#374151">of limit used</span></div>
       <div style="font-size:14px;font-weight:700;color:${ll97P>0?'#dc2626':'#059669'};margin:2px 0 5px">${ll97P>0?fmtD(ll97P)+'/yr est. fine':'$0 fine'}</div>
