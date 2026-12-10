@@ -1,0 +1,47 @@
+# Daily snapshot of open DOB energy-audit (EARCX) and energy-grade (EGRADE)
+# violations (data/viol), so reports don't wait on the slow live DOB query.
+name: Violations snapshot
+
+on:
+  schedule:
+    - cron: "23 10 * * *"   # daily, ~5-6 AM New York time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build_violations_snapshot.py
+      - .github/workflows/violations-snapshot.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-snapshot-commit
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build snapshot
+        run: python3 scripts/build_violations_snapshot.py --out data/viol
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "violations-snapshot-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/viol
+          if git diff --cached --quiet -- data/viol ':(exclude)data/viol/meta.json'; then
+            echo "No violation changes."
+            exit 0
+          fi
+          git commit -m "Violations snapshot: open EARCX/EGRADE ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin HEAD:main

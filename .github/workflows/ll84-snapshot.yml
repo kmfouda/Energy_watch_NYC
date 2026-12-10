@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ll84-snapshot
+  group: data-snapshot-commit
   cancel-in-progress: false
 
 jobs:

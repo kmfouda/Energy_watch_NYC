@@ -89,7 +89,9 @@ def columns_of(ds_id):
 def fetch_all(ds_id, select, where=None, host=OD):
     rows, offset = [], 0
     while True:
-        q = {"$select": ",".join(select), "$limit": PAGE, "$offset": offset, "$order": ":id"}
+        q = {"$limit": PAGE, "$offset": offset, "$order": ":id"}
+        if select:
+            q["$select"] = ",".join(select)
         if where:
             q["$where"] = where
         page = get_json(f"{host}/resource/{ds_id}.json?" + urllib.parse.urlencode(q))

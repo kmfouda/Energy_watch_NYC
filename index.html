@@ -2693,6 +2693,21 @@
   async function snapBBLForBIN(bin){
     try{ if(!await snapMeta()) return ''; return (await snapBBLsForBIN(bin))[0]||'' }catch(e){ return '' }
   }
+  // Open EARCX/EGRADE DOB violations from the daily snapshot (/data/viol), built by
+  // scripts/build_violations_snapshot.py. Returns rows like the live 3h2n-5cm9 query,
+  // or null when the snapshot is unavailable (caller then queries live).
+  let _violMetaP=null
+  async function snapViolations({bin,bbl}){
+    try{
+      if(!_violMetaP) _violMetaP=fetch('/data/viol/meta.json').then(r=>r.ok?r.json():null).catch(()=>null)
+      const meta=await _violMetaP; if(!meta) return null
+      let rows
+      if(bin){ const f=await _snapGet(`/data/viol/bin/${bin.slice(0,3)}.json`); rows=f[bin]||[] }
+      else { const f=await _snapGet(`/data/viol/lot/${bbl[0]}/${bbl.slice(1,5)}.json`); rows=f[bbl]||[] }
+      dbLog('ok',`Snapshot violations (${meta.generated.slice(0,10)}): ${rows.length} open EARCX/EGRADE for ${bin?'BIN '+bin:'BBL '+bbl}`)
+      return rows
+    }catch(e){ dbLog('warn','Violations snapshot unavailable, using live API: '+e.message); return null }
+  }
   // true/false = lot's census tract is/isn't a NYS Disadvantaged Community; null = unknown
   async function snapDAC(bbl){
     try{ if(!await snapMeta()) return null; const lot=await _snapLot(bbl); return lot?lot.dac:null }catch(e){ return null }
@@ -4231,7 +4246,12 @@
     // building's open/active violations (~0.3s) and apply the same type filter here.
     const _has=(v,...codes)=>codes.some(c=>String(v||'').includes(c))
     let egradeP
-    if(bin){
+    const _snapV=await snapViolations({bin,bbl})
+    if(_snapV){
+      egradeP=Promise.resolve(bin
+        ? _snapV.filter(r=>_has(r.violation_type_code,'EARCX')).slice(0,200)
+        : _snapV.filter(r=>_has(r.violation_type_code,'EGRADE','EARCX')).slice(0,100))
+    } else if(bin){
       egradeP=nycFetch('3h2n-5cm9.json',
         `bin='${bin}' AND (disposition_date IS NULL OR disposition_date='')`,
         'issue_date DESC', 1000).then(rows=>rows.filter(r=>_has(r.violation_type_code,'EARCX')).slice(0,200))
