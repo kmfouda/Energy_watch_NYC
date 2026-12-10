@@ -2202,26 +2202,38 @@
   async function nycFetch(dataset,where,order,limit=50){
     // Now calls /.netlify/functions/query-nyc-data instead of direct API
     dbLog('info',`→ ${dataset} | ${where}`)
+    // A failed call used to look exactly like "no data" (empty array), which produced
+    // reports full of N/A. Failures are now recorded in window._failedDs so the report
+    // can say the data is incomplete, and quick transient errors get one retry.
+    const fail=(why)=>{ try{(window._failedDs=window._failedDs||new Set()).add(dataset)}catch(_){}; dbLog('err',`✗ ${dataset} ${why}`) }
     try{
-      const r=await fetch('/.netlify/functions/query-nyc-data',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({dataset,where,order,limit})
-      })
+      let r, t0=Date.now()
+      for(let attempt=0; attempt<2; attempt++){
+        t0=Date.now()
+        r=await fetch('/.netlify/functions/query-nyc-data',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({dataset,where,order,limit})
+        })
+        // Retry once only if it failed fast (a hiccup); a timeout would just time out again
+        if(r.ok || r.status<500 || Date.now()-t0>4000) break
+        dbLog('warn',`↻ ${dataset} HTTP ${r.status}, retrying`)
+        await new Promise(res=>setTimeout(res,600))
+      }
       if(!r.ok){
-        dbLog('err',`✗ ${dataset} HTTP ${r.status}`)
+        fail(`HTTP ${r.status} after ${((Date.now()-t0)/1000).toFixed(1)}s`)
         console.warn(dataset,r.status)
         return[]
       }
       const d=await r.json()
       if(!Array.isArray(d)){
-        dbLog('err',`✗ ${dataset} non-array response`)
+        fail('non-array response')
         return[]
       }
       dbLog('ok',`✓ ${dataset} → ${d.length} rows`)
       return d
     }catch(e){
-      dbLog('err',`✗ ${dataset} error: ${e.message}`)
+      fail(`error: ${e.message}`)
       console.error(dataset,e)
       return[]
     }
@@ -2253,6 +2265,9 @@
     const hn=m[1].trim()
     const st=m[2].trim().toUpperCase().replace(/'/g,"''")
     const boro=parseBoro(raw)
+
+    const snapHit=await snapGeocode(hn,m[2].trim(),boro?.code)
+    if(snapHit){ dbLog('ok',`Address resolved from snapshot: BBL ${snapHit.bbl}`); return snapHit }
 
     let where=`upper(address_1) LIKE '${hn} ${st}%'`
     if(boro) where+=` AND borough='${boro.name.toUpperCase()}'`
@@ -2470,6 +2485,110 @@
     return [...byYear.values()].sort((a,b)=>parseInt(a.report_year)-parseInt(b.report_year))
   }
 
+  // ── Static LL84 snapshot (/data/ll84) ────────────────────────────────────────
+  // LL84 on NYC Open Data changes about once a year, so a copy is published with
+  // the site (built monthly by scripts/build_ll84_snapshot.py via GitHub Actions).
+  // Reading it is instant and can't time out the way the Netlify → Open Data call
+  // can. Rows keep their Open Data column names, so normalizeLL84() is unchanged.
+  // Every snap* helper returns null when the snapshot is unavailable; callers then
+  // fall back to the live API.
+  const _SNAP='/data/ll84'
+  let _snapMetaP=null
+  function snapMeta(){
+    if(!_snapMetaP) _snapMetaP=fetch(_SNAP+'/meta.json').then(r=>r.ok?r.json():null).catch(()=>null)
+    return _snapMetaP
+  }
+  const _snapFiles=new Map()
+  function _snapGet(path){
+    if(!_snapFiles.has(path)){
+      _snapFiles.set(path, fetch(path).then(r=>{
+        if(r.status===404) return {}            // no buildings in this shard
+        if(!r.ok) throw new Error('snapshot HTTP '+r.status)
+        return r.json()
+      }).catch(e=>{ _snapFiles.delete(path); throw e }))
+    }
+    return _snapFiles.get(path)
+  }
+  // Raw entry for one lot: {d:{datasetId:[rowObj]}, ll:[lat,lng]} or null
+  async function _snapLot(bbl){
+    if(!/^[1-5]\d{9}$/.test(bbl||'')) return null
+    const f=await _snapGet(`${_SNAP}/lots/${bbl[0]}/${bbl.slice(1,5)}.json`)
+    const e=f[bbl]; if(!e) return null
+    const d={}
+    for(const [ds,rows] of Object.entries(e.d||{})){
+      const cols=(f._c||{})[ds]||[]
+      d[ds]=rows.map(a=>{const o={};cols.forEach((c,i)=>{if(a[i]!=null)o[c]=a[i]});return o})
+    }
+    return {d, ll:e.ll||null}
+  }
+  async function snapBBLsForBIN(bin){
+    if(!/^[1-5]\d{6}$/.test(bin||'')) return []
+    const f=await _snapGet(`${_SNAP}/bins/${bin.slice(0,3)}.json`)
+    return f[bin]||[]
+  }
+  // Same rows the live queries would return: rows declaring this BBL, UNION rows
+  // listing this BIN. → {datasetId:[rawRow]} for every LL84 dataset, or null.
+  async function snapLL84(bin,bbl){
+    if(!await snapMeta()) return null
+    try{
+      const bbls=new Set(bbl?[bbl]:[])
+      if(bin) (await snapBBLsForBIN(bin)).forEach(b=>bbls.add(b))
+      const lots=await Promise.all([...bbls].map(_snapLot))
+      const out={}, seen=new Set()
+      LL84_DATASETS.forEach(ds=>{
+        out[ds.id]=[]
+        lots.forEach(lot=>(lot?.d[ds.id]||[]).forEach(r=>{
+          const byBbl=bbl && normBBL(r[ds.bblField]||'')===bbl
+          const byBin=bin && String(r[ds.binField]||'').split(/[;,]/).map(s=>s.trim()).includes(bin)
+          if(!(byBbl||byBin)) return
+          const k=ds.id+'|'+r._i; if(seen.has(k)) return; seen.add(k)
+          out[ds.id].push(r)
+        }))
+      })
+      dbLog('ok',`Snapshot LL84: ${LL84_DATASETS.map(ds=>out[ds.id].length).join('/')} rows (BBL ${bbl||'—'} / BIN ${bin||'—'})`)
+      return out
+    }catch(e){
+      dbLog('warn','Snapshot unavailable, using live API: '+e.message)
+      return null
+    }
+  }
+  // First BIN of the newest LL84 filing on this lot ('' if none / unavailable)
+  async function snapBINForBBL(bbl){
+    try{
+      if(!await snapMeta()) return ''
+      const lot=await _snapLot(bbl); if(!lot) return ''
+      for(const ds of [...LL84_DATASETS].reverse()){
+        const rows=(lot.d[ds.id]||[]).filter(r=>normBBL(r[ds.bblField]||'')===bbl)
+          .sort((a,b)=>String(b[ds.schema.year]).localeCompare(String(a[ds.schema.year])))
+        for(const r of rows){
+          const n=String(r[ds.binField]||'').split(/[;,]/).map(s=>s.trim()).find(s=>/^[1-5]\d{6}$/.test(s))
+          if(n) return n
+        }
+      }
+    }catch(e){}
+    return ''
+  }
+  async function snapBBLForBIN(bin){
+    try{ if(!await snapMeta()) return ''; return (await snapBBLsForBIN(bin))[0]||'' }catch(e){ return '' }
+  }
+  async function snapCoords(bbl){
+    try{ if(!await snapMeta()) return null; const lot=await _snapLot(bbl); return lot?.ll||null }catch(e){ return null }
+  }
+  // Address → {bin,bbl,lat,lng} from the snapshot's address index, or null.
+  // Mirrors the live query: upper(address_1) LIKE '<hn> <street>%' (+ borough), newest year first.
+  async function snapGeocode(hn,street,boroCode){
+    try{
+      if(!await snapMeta()) return null
+      const prefix=(hn+' '+street).toUpperCase().replace(/\s+/g,' ')
+      const boros=boroCode?[boroCode]:['1','2','3','4','5']
+      const lists=await Promise.all(boros.map(b=>_snapGet(`${_SNAP}/addr/${b}/${prefix[0]}.json`).then(x=>Array.isArray(x)?x:[])))
+      const hits=lists.flat().filter(a=>a[0].startsWith(prefix)).sort((a,b)=>b[5]-a[5])
+      if(!hits.length) return null
+      const [,bbl,bin,lat,lng]=hits[0]
+      return {bin:bin||'', bbl, lat:lat??null, lng:lng??null}
+    }catch(e){ return null }
+  }
+
   // Fast path: fetch only 5zyy-y8am (covers 2022, 2023, 2024) — runs before render
   // Limit 30: some BBLs have multiple filings per year; dedup picks the one with most BINs
   //
@@ -2482,6 +2601,8 @@
   async function fetchLatestLL84(bin,bbl){
     const ds=LL84_DATASETS[LL84_DATASETS.length-1]
     try{
+      const snap=await snapLL84(bin,bbl)
+      if(snap) return _dedupeLL84(snap[ds.id].map(r=>normalizeLL84(r,ds.schema,ds.bblField)))
       const bq=_binQL(ds,bin)
       const [byBin,byBbl]=await Promise.all([
         bq  ? nycFetch(ds.id+'.json',bq,ds.schema.year+' DESC',30).catch(()=>[]) : Promise.resolve([]),
@@ -2498,7 +2619,9 @@
   // This replaced a hardcoded _BIN_ALIASES map that patched one building by hand.
   async function _loadHistLL84(bin,bbl,cacheKey){
     try{
+      const snap=await snapLL84(bin,bbl)
       const hist=(await Promise.all(LL84_DATASETS.slice(0,-1).map(async ds=>{
+        if(snap) return snap[ds.id].map(r=>normalizeLL84(r,ds.schema,ds.bblField))
         try{
           const bq=_binQL(ds,bin)
           const [byBin,byBbl]=await Promise.all([
@@ -2769,13 +2892,22 @@
     const borough = BORO_NAMES[bbl?.[0]] || ''
     const zip = ll84last?.postal_code || ''
 
+    // Map coordinates: LL84 row first (renderDash), then the snapshot's PLUTO lot centroid
+    if(lat==null && !(ll84last?.latitude)){
+      const ll=await snapCoords(bbl)
+      if(ll){ lat=ll[0]; lng=ll[1] }
+    }
+
     if(mySeq !== _searchSeq) return  // user navigated away mid-load — abort silently
 
     renderDash({bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+    const _failed=[...(window._failedDs||[])]
+    if(_failed.length) showIncompleteBanner(_failed)
 
     const _ck2 = _cacheKey(bbl,bin)
     const _addrTok1 = window._printSearchToken || 0
-    _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
+    // Don't cache a report built from failed lookups — the next search should retry them
+    if(!_failed.length) _setCached(_ck2,{bbl,bin,address,borough,zip,lat,lng,violations,ll84,compliance:null})
     _loadHistLL84(bin,bbl,_ck2)
 
     // BIN Completeness Audit runs in background — patches the deadlines card, populates
@@ -2805,6 +2937,21 @@
     })
   }
 
+  // Shown above the report when one or more NYC Open Data lookups failed, so a
+  // timeout is never presented as "no violations" or "no LL84 data".
+  function showIncompleteBanner(failed){
+    const names={'3h2n-5cm9':'DOB violations','855j-jady':'DOB safety violations','5zyy-y8am':'LL84 benchmarking',
+      '7x5e-2fxh':'LL84 benchmarking','usc3-8zwd':'LL84 benchmarking','wcm8-aq5w':'LL84 benchmarking'}
+    const what=[...new Set(failed.map(d=>names[d.replace('.json','')]||'city data'))].join(', ')
+    const r=document.getElementById('results'); if(!r) return
+    const old=document.getElementById('incomplete-banner'); if(old) old.remove()
+    const div=document.createElement('div')
+    div.id='incomplete-banner'
+    div.style.cssText='display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:16px;background:#fff7ed;border:1px solid #fdba74;border-radius:10px;font-size:13px;color:#9a3412'
+    div.innerHTML=`<span style="font-size:16px">⚠️</span><div style="flex:1"><b>Some NYC data didn't load</b> (${what}). The city's server was slow to respond, so parts of this report may be missing.</div><button type="button" onclick="location.reload()" style="padding:7px 14px;border-radius:8px;border:1px solid #ea580c;background:#fff;color:#c2410c;font-weight:600;cursor:pointer">Try again</button>`
+    r.prepend(div)
+  }
+
   // Shared cache-hit handler — restores the audit UI so a cached render looks
   // identical to a fresh one.
   function _applyCacheHit(hit){
@@ -2820,6 +2967,7 @@
     // If called from doSearch with an existing token, inherit it so the post-geocode
     // handoff doesn't re-anoint a superseded request as "current".
     const mySeq = (_inheritedSeq != null) ? _inheritedSeq : ++_searchSeq
+    if(_inheritedSeq == null) window._failedDs=new Set()
     if(mySeq !== _searchSeq) return  // already superseded — bail before any UI mutation
     const btn=document.getElementById('sbtn')
     btn.disabled=true;btn.textContent='Loading…'
@@ -2841,11 +2989,13 @@
       if(bin&&!bbl){
         // Try CBL first (authoritative), then Violations as fallback
         bbl = await lookupBBLByBIN(bin)
+        if(!bbl) bbl = await snapBBLForBIN(bin)
         if(!bbl){
           const v1=await nycFetch('3h2n-5cm9.json',`bin='${bin}'`,'issue_date DESC',1)
           if(v1[0]) bbl=buildBBL(v1[0].boro,v1[0].block,v1[0].lot)
         }
       }
+      if(bbl&&!bin) bin=await snapBINForBBL(bbl)
       if(bbl&&!bin){
         const blockPad=bbl.slice(1,6)
         const lotPad5=bbl.slice(6).padStart(5,'0')
@@ -2869,6 +3019,7 @@
     const raw=document.getElementById('q').value.trim()
     if(!raw)return
     const mySeq = ++_searchSeq  // capture this request's identity
+    window._failedDs=new Set()  // data sources that failed during this search
     const btn=document.getElementById('sbtn')
     btn.disabled=true;btn.textContent='Loading…'
     document.body.classList.remove('report-unlocked')
@@ -2909,9 +3060,14 @@
         const lotPad5  = lotPad4.padStart(5,'0')       // "00016" — 5 digits (violations format)
 
         // BIN resolved from violations only — address/zip/borough come from LL84
-        const whereViol = "boro='" + boroCode + "' AND block='" + blockPad + "' AND lot='" + lotPad5 + "'"
-        const vRes=await nycFetch('3h2n-5cm9.json', whereViol, 'issue_date DESC', 1)
-        bin=vRes[0]?.bin||''
+        // Snapshot first (instant); the violations lookup below is slow and can time out
+        bin=await snapBINForBBL(bbl)
+        if(bin) dbLog('ok','BIN resolved from snapshot: '+bin)
+        else {
+          const whereViol = "boro='" + boroCode + "' AND block='" + blockPad + "' AND lot='" + lotPad5 + "'"
+          const vRes=await nycFetch('3h2n-5cm9.json', whereViol, 'issue_date DESC', 1)
+          bin=vRes[0]?.bin||''
+        }
         dbLog(bin?'ok':'warn',bin?'BIN resolved: '+bin:'No BIN — LL84/LL95 will still load')
         borough=boroName
 
@@ -2922,6 +3078,12 @@
         // Catches BINs that are officially catalogued but have no violations and aren't in
         // any LL84 filing yet — exactly the case our Multi-BIN audit warns about.
         bbl = await lookupBBLByBIN(bin)
+
+        // FALLBACK 0: LL84 snapshot (instant)
+        if(!bbl){
+          bbl = await snapBBLForBIN(bin)
+          if(bbl) dbLog('ok','BBL resolved from snapshot: '+bbl)
+        }
 
         // FALLBACK 1: DOB Violations API
         if(!bbl){

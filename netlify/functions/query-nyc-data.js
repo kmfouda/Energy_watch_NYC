@@ -35,14 +35,21 @@ exports.handler = async function(event) {
     const orderEnc = encodeURIComponent(order)
     const url = `${OD}/${dataset}?$where=${whereEnc}&$order=${orderEnc}&$limit=${limit}`
 
-    const timeoutPromise = new Promise((_, rej) =>
-      setTimeout(() => rej(new Error(`Timeout: ${dataset}`)), 20000)
-    )
-
-    const response = await Promise.race([
-      fetch(url, { headers: { 'Accept': 'application/json' } }),
-      timeoutPromise
-    ])
+    // Netlify kills synchronous functions at ~10s and returns a bare 500. Give up
+    // at 8.5s instead so the browser gets a clear 504 it can report honestly.
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 8500)
+    let response
+    try {
+      response = await fetch(url, { headers: { 'Accept': 'application/json' }, signal: ctrl.signal })
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        return { statusCode: 504, body: JSON.stringify({ error: `NYC Open Data timeout: ${dataset}` }) }
+      }
+      throw e
+    } finally {
+      clearTimeout(timer)
+    }
 
     if (!response.ok) {
       return {

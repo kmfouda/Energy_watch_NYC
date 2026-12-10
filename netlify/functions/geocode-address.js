@@ -29,13 +29,14 @@ exports.handler = async function(event) {
     const fullAddress = address + (borough ? ', ' + borough : '') + ', New York'
 
     const timeoutPromise = new Promise((_, rej) =>
-      setTimeout(() => rej(new Error('Geocoding timeout')), 10000)
+      setTimeout(() => rej(new Error('Geocoding timeout')), 8000)
     )
 
     const response = await Promise.race([
       fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(fullAddress)}&format=json&limit=1&countrycodes=us`,
-        { headers: { 'Accept-Language': 'en' } }
+        // Nominatim's usage policy rejects requests (HTTP 403) without an identifying User-Agent
+        { headers: { 'Accept-Language': 'en', 'User-Agent': 'NYCEnergyWatch/1.0 (https://nycenergy.watch; info@nycenergy.watch)' } }
       ),
       timeoutPromise
     ])
