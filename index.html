@@ -1788,25 +1788,34 @@
       n320:c('LL97320N'), v321:c('LL97321'), n321:c('LL97321N')
     }
   }
-  // Article 320 failure-to-file status for each LL97 reporting year whose deadline has passed.
-  // The DOB violation number carries the FILING year (e.g. NOD-FTF-EN-2026LL97320-… = the 2026
-  // filing, i.e. the calendar-year 2025 report); the legacy notice format starts with it
-  // (2025-<BIN>-FTF-320). Filing year N covers calendar year N-1. Only active records are loaded.
+  // Article 320 failure-to-file status for each LL97 reporting year.
+  // DOB first issues a notice numbered <FILING YEAR>-<BIN>-FTF-320 (e.g. 2025-5122717-FTF-320 =
+  // the 2025 filing = calendar-year 2024 report), then escalates it to a Notice of Violation
+  // numbered NOD-FTF-EN-<ISSUE YEAR>LL97320-… . The year in a NOD number is when it was issued,
+  // NOT the reporting year (verified Dec 2026: 3,305 of 3,307 NOD-2026 records sit on BINs that
+  // already had a 2025 notice), so a NOD inherits the year of the notice on the same BIN.
+  // DOB_FTF_ISSUED_THROUGH = last filing year for which DOB has started issuing failure-to-file
+  // notices; later years show "not issued yet" instead of a misleading "no violation".
+  const DOB_FTF_ISSUED_THROUGH=2025
   function ll97FilingStatusByYear(){
     const vs=(window._reportViolations||[]).filter(v=>/^LL97320N?$/.test(v.violation_type_code||'') && v.variant==='FTF')
+    const noticeYear=n=>{const m=/^(20\d\d)-\d+-FTF/.exec(n||'');return m?+m[1]:null}
+    const binYears={}
+    vs.forEach(v=>{const y=noticeYear(v.violation_number);if(y)(binYears[v.bin]=binYears[v.bin]||[]).push(y)})
     const filingYear=v=>{
-      const n=v.violation_number||''
-      let m=/(20\d\d)LL97/.exec(n)||/^(20\d\d)-\d+-FTF/.exec(n)
-      if(m) return +m[1]
-      const d=new Date(v.issue_date); return isNaN(d)?null:d.getFullYear()
+      const y=noticeYear(v.violation_number); if(y) return y
+      const ys=binYears[v.bin]; if(ys&&ys.length) return Math.max(...ys)
+      const d=new Date(v.issue_date); return isNaN(d)?null:d.getFullYear()-1
     }
-    // Last filing year whose final deadline (Aug 29 with extension) has passed; the first was 2025
+    // Filing years whose final deadline (Aug 29 with extension) has passed; the first was 2025
     const now=new Date(), lastFY=now>=new Date(now.getFullYear(),7,30)?now.getFullYear():now.getFullYear()-1
     const out=[]
     for(let fy=2025; fy<=lastFY; fy++){
+      if(fy>DOB_FTF_ISSUED_THROUGH){ out.push({cy:fy-1, pending:true}); continue }
       const hits=vs.filter(v=>filingYear(v)===fy)
       const d=hits.map(v=>new Date(v.issue_date)).filter(x=>!isNaN(x)).sort((a,b)=>a-b)[0]
-      out.push({cy:fy-1, ftf:hits.length>0, date:d?`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`:''})
+      const nod=hits.some(v=>/^NOD/.test(v.violation_number||''))
+      out.push({cy:fy-1, ftf:hits.length>0, nod, date:d?`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`:''})
     }
     return out
   }
@@ -4385,9 +4394,11 @@
     // LL97 filing status per reporting year (Article 320), from DOB failure-to-file records
     if(compliance?.ll97==='Y' && Number(compliance?.ll97Pathway)!==3){
       const st=ll97FilingStatusByYear()
-      if(st.length) lines.push(`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d1d5db"><div style="font-weight:700;color:#374151">LL97 reports on DOB record</div>${st.map(r=>`<div>${r.ftf
-        ?`<span style="font-weight:600;color:#991b1b">✗ CY${r.cy}</span> — Failure-to-file violation issued ${r.date}`
-        :`<span style="font-weight:600;color:#047857">✓ CY${r.cy}</span> — No failure-to-file violation`}</div>`).join('')}<div style="color:#6b7280;font-style:italic;font-size:10px;line-height:1.4">From DOB violation records; no violation doesn't confirm the report was filed.</div></div>`)
+      if(st.length) lines.push(`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d1d5db"><div style="font-weight:700;color:#374151">LL97 reports on DOB record</div>${st.map(r=>`<div>${r.pending
+        ?`<span style="font-weight:600;color:#6b7280">• CY${r.cy}</span> — DOB hasn't issued failure-to-file notices for this year yet`
+        :r.ftf
+        ?`<span style="font-weight:600;color:#991b1b">✗ CY${r.cy}</span> — Failure-to-file ${r.nod?'notice escalated to a Notice of Violation':'notice'} (first issued ${r.date})`
+        :`<span style="font-weight:600;color:#047857">✓ CY${r.cy}</span> — No failure-to-file notice`}</div>`).join('')}<div style="color:#6b7280;font-style:italic;font-size:10px;line-height:1.4">From DOB violation records; no violation doesn't confirm the report was filed.</div></div>`)
     }
 
     return`<div class="stat" id="deadlines-stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
