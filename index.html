@@ -1788,6 +1788,28 @@
       n320:c('LL97320N'), v321:c('LL97321'), n321:c('LL97321N')
     }
   }
+  // Article 320 failure-to-file status for each LL97 reporting year whose deadline has passed.
+  // The DOB violation number carries the FILING year (e.g. NOD-FTF-EN-2026LL97320-… = the 2026
+  // filing, i.e. the calendar-year 2025 report); the legacy notice format starts with it
+  // (2025-<BIN>-FTF-320). Filing year N covers calendar year N-1. Only active records are loaded.
+  function ll97FilingStatusByYear(){
+    const vs=(window._reportViolations||[]).filter(v=>/^LL97320N?$/.test(v.violation_type_code||'') && v.variant==='FTF')
+    const filingYear=v=>{
+      const n=v.violation_number||''
+      let m=/(20\d\d)LL97/.exec(n)||/^(20\d\d)-\d+-FTF/.exec(n)
+      if(m) return +m[1]
+      const d=new Date(v.issue_date); return isNaN(d)?null:d.getFullYear()
+    }
+    // Last filing year whose final deadline (Aug 29 with extension) has passed; the first was 2025
+    const now=new Date(), lastFY=now>=new Date(now.getFullYear(),7,30)?now.getFullYear():now.getFullYear()-1
+    const out=[]
+    for(let fy=2025; fy<=lastFY; fy++){
+      const hits=vs.filter(v=>filingYear(v)===fy)
+      const d=hits.map(v=>new Date(v.issue_date)).filter(x=>!isNaN(x)).sort((a,b)=>a-b)[0]
+      out.push({cy:fy-1, ftf:hits.length>0, date:d?`${d.getMonth()+1}/${d.getDate()}/${d.getFullYear()}`:''})
+    }
+    return out
+  }
   function buildViolationAlerts(){
     const k=llViolationCounts()
     const box=(tone,html)=>`<div style="margin-top:10px;padding:9px 11px;background:${tone.bg};border-left:3px solid ${tone.bd};border-radius:0 6px 6px 0;font-size:12px;line-height:1.6;color:${tone.fg}">${html}</div>`
@@ -4358,6 +4380,14 @@
       lines.push(`<div><span style="font-weight:600;color:#991b1b">${yr?'12/31/'+yr:'—'}</span> — LL87 Energy Audit &amp; Retro-commissioning</div>`)
     } else if(compliance?.ll87==='N'){
       lines.push(`<div style="color:#6b7280"><em>Building is NOT subject to LL87</em></div>`)
+    }
+
+    // LL97 filing status per reporting year (Article 320), from DOB failure-to-file records
+    if(compliance?.ll97==='Y' && !isArt321){
+      const st=ll97FilingStatusByYear()
+      if(st.length) lines.push(`<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d1d5db"><div style="font-weight:700;color:#374151">LL97 reports on DOB record</div>${st.map(r=>`<div>${r.ftf
+        ?`<span style="font-weight:600;color:#991b1b">✗ CY${r.cy}</span> — Failure-to-file violation issued ${r.date}`
+        :`<span style="font-weight:600;color:#047857">✓ CY${r.cy}</span> — No failure-to-file violation`}</div>`).join('')}<div style="color:#6b7280;font-style:italic;font-size:10px;line-height:1.4">From DOB violation records; no violation doesn't confirm the report was filed.</div></div>`)
     }
 
     return`<div class="stat" id="deadlines-stat" style="padding:10px 12px;border:1.5px solid #6a8e4e">
